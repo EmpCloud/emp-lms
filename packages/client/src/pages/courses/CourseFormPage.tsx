@@ -275,12 +275,13 @@ export default function CourseFormPage() {
           </div>
           <div className="space-y-5 p-6">
             <Field label={t("courseForm.title")} error={errors.title?.message} required>
-              <input {...register("title")} className={inputCls} placeholder={t("courseForm.titlePlaceholder")} />
+              <input {...register("title")} aria-label={t("courseForm.title")} className={inputCls} placeholder={t("courseForm.titlePlaceholder")} />
             </Field>
 
             <Field label={t("courseForm.shortDescription")} error={errors.short_description?.message}>
               <input
                 {...register("short_description")}
+                aria-label={t("courseForm.shortDescription")}
                 className={inputCls}
                 placeholder={t("courseForm.shortDescriptionPlaceholder")}
                 maxLength={300}
@@ -290,6 +291,7 @@ export default function CourseFormPage() {
             <Field label={t("courseForm.description")} error={errors.description?.message} required>
               <textarea
                 {...register("description")}
+                aria-label={t("courseForm.description")}
                 rows={5}
                 className={cn(inputCls, "resize-y")}
                 placeholder={t("courseForm.descriptionPlaceholder")}
@@ -309,7 +311,7 @@ export default function CourseFormPage() {
           <div className="space-y-5 p-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t("courseForm.category")} error={errors.category_id?.message} required>
-                <select {...register("category_id")} className={inputCls}>
+                <select {...register("category_id")} aria-label={t("courseForm.category")} className={inputCls}>
                   <option value="">{t("courseForm.selectCategory")}</option>
                   {categories
                     .filter((c: any) => c && typeof c === "object" && c.id)
@@ -328,7 +330,7 @@ export default function CourseFormPage() {
               </Field>
 
               <Field label={t("courseForm.difficultyLabel")} error={errors.difficulty?.message} required>
-                <select {...register("difficulty")} className={inputCls}>
+                <select {...register("difficulty")} aria-label={t("courseForm.difficultyLabel")} className={inputCls}>
                   <option value="">{t("courseForm.selectDifficulty")}</option>
                   <option value="beginner">{t("courseForm.difficulty.beginner")}</option>
                   <option value="intermediate">{t("courseForm.difficulty.intermediate")}</option>
@@ -344,6 +346,7 @@ export default function CourseFormPage() {
                   <input
                     type="number"
                     {...register("duration")}
+                    aria-label={t("courseForm.durationLabel")}
                     className={cn(inputCls, "pl-9")}
                     placeholder={t("courseForm.durationPlaceholder")}
                     min={1}
@@ -357,6 +360,7 @@ export default function CourseFormPage() {
                   <input
                     type="number"
                     {...register("passing_score")}
+                    aria-label={t("courseForm.passingScoreLabel")}
                     className={cn(inputCls, "pl-9")}
                     placeholder={t("courseForm.passingScorePlaceholder")}
                     min={0}
@@ -382,6 +386,7 @@ export default function CourseFormPage() {
                 <Field label={t("courseForm.thumbnailUrl")} error={errors.thumbnail_url?.message}>
                   <input
                     {...register("thumbnail_url")}
+                    aria-label={t("courseForm.thumbnailUrl")}
                     className={inputCls}
                     placeholder={t("courseForm.thumbnailUrlPlaceholder")}
                   />
@@ -417,6 +422,7 @@ export default function CourseFormPage() {
                 <TagIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
                   {...register("tags")}
+                  aria-label={t("courseForm.tags")}
                   className={cn(inputCls, "pl-9")}
                   placeholder={t("courseForm.tagsPlaceholder")}
                 />
@@ -535,7 +541,7 @@ export default function CourseFormPage() {
             {watch("is_compliance") && (
               <div className="grid grid-cols-1 gap-4 rounded-lg border border-purple-100 bg-purple-50/40 p-4 sm:grid-cols-2">
                 <Field label={t("courseForm.complianceType")} error={errors.compliance_type?.message}>
-                  <select {...register("compliance_type")} className={inputCls}>
+                  <select {...register("compliance_type")} aria-label={t("courseForm.complianceType")} className={inputCls}>
                     <option value="">{t("courseForm.selectType")}</option>
                     <option value="policy">{t("courseForm.complianceTypes.policy")}</option>
                     <option value="training">{t("courseForm.complianceTypes.training")}</option>
@@ -547,6 +553,7 @@ export default function CourseFormPage() {
                 <Field label={t("courseForm.complianceCode")} error={errors.compliance_code?.message}>
                   <input
                     {...register("compliance_code")}
+                    aria-label={t("courseForm.complianceCode")}
                     className={inputCls}
                     placeholder={t("courseForm.complianceCodePlaceholder")}
                     maxLength={50}

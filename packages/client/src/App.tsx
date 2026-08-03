@@ -132,8 +132,41 @@ function RootRedirect() {
   return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />;
 }
 
+const PAGE_TITLES: Array<[RegExp, string]> = [
+  [/^\/login$/, "Sign In"],
+  [/^\/dashboard$/, "Dashboard"],
+  [/^\/courses\/new$/, "Create Course"],
+  [/^\/courses\/[^/]+\/edit$/, "Edit Course"],
+  [/^\/courses\/[^/]+\/builder$/, "Course Builder"],
+  [/^\/courses\/[^/]+\/learn$/, "Course Player"],
+  [/^\/courses(?:\/.*)?$/, "Courses"],
+  [/^\/my-learning$/, "My Learning"],
+  [/^\/learning-paths(?:\/.*)?$/, "Learning Paths"],
+  [/^\/quizzes\/manage$/, "Manage Quizzes"],
+  [/^\/quizzes(?:\/.*)?$/, "Quiz"],
+  [/^\/certifications$/, "Certifications"],
+  [/^\/compliance$/, "Compliance"],
+  [/^\/ilt(?:\/.*)?$/, "Instructor-Led Training"],
+  [/^\/analytics$/, "Analytics"],
+  [/^\/marketplace$/, "Marketplace"],
+  [/^\/discussions$/, "Discussions"],
+  [/^\/bulk-enroll$/, "Bulk Enrollment"],
+  [/^\/settings$/, "Settings"],
+  [/^\/users$/, "Users"],
+  [/^\/leaderboard$/, "Leaderboard"],
+];
+
+function usePageTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const title = PAGE_TITLES.find(([pattern]) => pattern.test(pathname))?.[1] ?? "Page Not Found";
+    document.title = `${title} — EMP LMS`;
+  }, [pathname]);
+}
+
 // ---------- App ----------
 export default function App() {
+  usePageTitle();
   return (
     <SSOGate>
       <Suspense fallback={<LoadingSpinner />}>

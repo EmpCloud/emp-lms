@@ -108,38 +108,30 @@ export async function listAllQuizzes(
   const page = options?.page || 1;
   const limit = options?.limit || 50;
 
-  const filters: Record<string, any> = {};
+  const offset = (page - 1) * limit;
+  const where = ["c.org_id = ?"];
+  const params: any[] = [orgId];
   if (options?.course_id) {
-    const course = await db.findOne<any>("courses", {
-      id: options.course_id,
-      org_id: orgId,
-    });
-    if (!course) {
-      return { data: [], total: 0, page, limit };
-    }
-    filters.course_id = options.course_id;
-  } else {
-    const orgCourses = await db.findMany<any>("courses", {
-      filters: { org_id: orgId },
-      limit: 10000,
-      page: 1,
-    });
-    const courseIds = (orgCourses.data ?? []).map((c: any) => c.id);
-    if (courseIds.length === 0) {
-      return { data: [], total: 0, page, limit };
-    }
-    filters.course_id = courseIds;
+    where.push("q.course_id = ?");
+    params.push(options.course_id);
   }
-
-  const result = await db.findMany<any>("quizzes", {
-    filters,
-    sort: { field: "created_at", order: "desc" },
-    limit,
-    page,
-  });
+  const whereSql = where.join(" AND ");
+  const [data, countRows] = await Promise.all([
+    db.raw<any[]>(
+      `SELECT q.*, c.title AS course_title FROM quizzes q
+       INNER JOIN courses c ON c.id = q.course_id
+       WHERE ${whereSql} ORDER BY q.created_at DESC LIMIT ? OFFSET ?`,
+      [...params, limit, offset],
+    ),
+    db.raw<any[]>(
+      `SELECT COUNT(*) AS total FROM quizzes q
+       INNER JOIN courses c ON c.id = q.course_id WHERE ${whereSql}`,
+      params,
+    ),
+  ]);
   // findMany already computed the total — db.count can't take the array
   // course_id filter the org-wide branch builds.
-  return { data: result.data, total: result.total, page, limit };
+  return { data: data ?? [], total: Number(countRows?.[0]?.total ?? 0), page, limit };
 }
 
 export async function getQuiz(orgId: number, quizId: string) {
