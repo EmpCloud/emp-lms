@@ -217,12 +217,14 @@ function AssignmentModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const submitted = new FormData(e.currentTarget as HTMLFormElement);
+    const dueDate = String(submitted.get("due_date") ?? form.due_date);
     // BUG-11: collect per-field errors and show them inline so a blank submit
     // gives clear feedback instead of appearing to do nothing.
     const nextErrors: Record<string, string> = {};
     if (!form.name.trim()) nextErrors.name = t("compliance.errName");
     if (!form.course_id) nextErrors.course_id = t("compliance.errCourse");
-    if (!form.due_date) nextErrors.due_date = t("compliance.errDueDate");
+    if (!dueDate) nextErrors.due_date = t("compliance.errDueDate");
     if (!isEdit && needsIds && selectedIds.length === 0) {
       nextErrors.selectedIds =
         form.assigned_to_type === "department"
@@ -236,7 +238,7 @@ function AssignmentModal({
         await updateAssignment.mutateAsync({
           id: assignment.id,
           name: form.name,
-          due_date: form.due_date,
+          due_date: dueDate,
           description: form.description || undefined,
         });
         toast.success(t("compliance.updated"));
@@ -246,7 +248,7 @@ function AssignmentModal({
           course_id: form.course_id,
           assigned_to_type: form.assigned_to_type,
           assigned_to_ids: needsIds ? selectedIds : [],
-          due_date: form.due_date,
+          due_date: dueDate,
           description: form.description || undefined,
         });
         toast.success(t("compliance.created"));
@@ -350,6 +352,7 @@ function AssignmentModal({
               </label>
               <input
                 type="date"
+                name="due_date"
                 value={form.due_date}
                 onChange={(e) => setForm((p) => ({ ...p, due_date: e.target.value }))}
                 className={inputCls}
