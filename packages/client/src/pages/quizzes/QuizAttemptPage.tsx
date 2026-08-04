@@ -139,10 +139,24 @@ export default function QuizAttemptPage() {
       const res = await submitMutation.mutateAsync({
         quizId: id!,
         enrollment_id: enrollmentId,
-        answers: Object.entries(answers).map(([question_id, answer]) => ({
-          question_id,
-          answer,
-        })),
+        answers: Object.entries(answers).map(([question_id, answer]) => {
+          const question = questions.find((item) => item.id === question_id);
+          switch (question?.type) {
+            case "mcq":
+            case "true_false":
+              return { question_id, selected_options: [answer] };
+            case "multi_select":
+              return { question_id, selected_options: Array.isArray(answer) ? answer : [answer] };
+            case "matching":
+              return { question_id, matching_pairs: answer };
+            case "ordering":
+              return { question_id, ordered_ids: answer };
+            case "fill_blank":
+            case "essay":
+            default:
+              return { question_id, text_answer: String(answer ?? "") };
+          }
+        }),
       });
       setResult(res.data);
       setSubmitted(true);
@@ -154,7 +168,7 @@ export default function QuizAttemptPage() {
           t("quizAttempt.submitFailed"),
       );
     }
-  }, [submitMutation, id, enrollmentId, answers]);
+  }, [submitMutation, id, enrollmentId, answers, questions]);
 
   if (isLoading) {
     return (
