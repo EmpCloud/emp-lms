@@ -42,6 +42,8 @@ interface QuizData {
   time_limit_minutes?: number;
   passingScore?: number;
   passing_score?: number;
+  maxAttempts?: number;
+  max_attempts?: number;
   showAnswers?: boolean | number;
   show_answers?: boolean | number;
   questions: Question[];
@@ -70,6 +72,14 @@ export default function QuizAttemptPage() {
     progressData?.data?.enrollment?.id ??
     progressData?.data?.enrollment?.enrollment_id ??
     progressData?.data?.enrollmentId;
+  const { data: attemptsData, isLoading: attemptsLoading } = useQuery({
+    queryKey: ["quizzes", id, "attempts"],
+    queryFn: () => apiGet<any[]>(`/quizzes/${id}/attempts`),
+    enabled: !!id,
+  });
+  const attempts = attemptsData?.data ?? [];
+  const maxAttempts = quiz?.maxAttempts ?? quiz?.max_attempts ?? 0;
+  const attemptLimitReached = maxAttempts > 0 && attempts.length >= maxAttempts;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
@@ -81,10 +91,10 @@ export default function QuizAttemptPage() {
   // Initialize timer when quiz loads
   const timeLimitMinutes = quiz?.timeLimitMinutes ?? quiz?.time_limit_minutes;
   useEffect(() => {
-    if (timeLimitMinutes && !submitted) {
+    if (timeLimitMinutes && !submitted && !attemptsLoading && !attemptLimitReached) {
       setTimeLeft(timeLimitMinutes * 60);
     }
-  }, [timeLimitMinutes, submitted]);
+  }, [timeLimitMinutes, submitted, attemptsLoading, attemptLimitReached]);
 
   // Countdown
   useEffect(() => {
@@ -139,10 +149,24 @@ export default function QuizAttemptPage() {
       const res = await submitMutation.mutateAsync({
         quizId: id!,
         enrollment_id: enrollmentId,
-        answers: Object.entries(answers).map(([question_id, answer]) => ({
-          question_id,
-          answer,
-        })),
+        answers: Object.entries(answers).map(([question_id, answer]) => {
+          const question = questions.find((item) => item.id === question_id);
+          switch (question?.type) {
+            case "mcq":
+            case "true_false":
+              return { question_id, selected_options: [answer] };
+            case "multi_select":
+              return { question_id, selected_options: Array.isArray(answer) ? answer : [answer] };
+            case "matching":
+              return { question_id, matching_pairs: answer };
+            case "ordering":
+              return { question_id, ordered_ids: answer };
+            case "fill_blank":
+            case "essay":
+            default:
+              return { question_id, text_answer: String(answer ?? "") };
+          }
+        }),
       });
       setResult(res.data);
       setSubmitted(true);
@@ -154,9 +178,9 @@ export default function QuizAttemptPage() {
           t("quizAttempt.submitFailed"),
       );
     }
-  }, [submitMutation, id, enrollmentId, answers]);
+  }, [submitMutation, id, enrollmentId, answers, questions]);
 
-  if (isLoading) {
+  if (isLoading || attemptsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
@@ -167,6 +191,31 @@ export default function QuizAttemptPage() {
   if (isError || !quiz) {
     return (
       <div className="text-center py-20 text-red-600">{t("quizAttempt.loadError")}</div>
+    );
+  }
+
+  if (attemptLimitReached && !submitted) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-12">
+        <div className="bg-white border rounded-xl p-8 text-center shadow-sm">
+          <AlertTriangle className="mx-auto h-14 w-14 text-amber-500 mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            {t("quizAttempt.attemptLimitReached", { defaultValue: "Attempt limit reached" })}
+          </h2>
+          <p className="text-gray-600 mb-6">
+            {t("quizAttempt.attemptLimitBody", {
+              count: maxAttempts,
+              defaultValue: `You have used all ${maxAttempts} attempts allowed for this quiz.`,
+            })}
+          </p>
+          <button
+            onClick={() => navigate(-1)}
+            className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            {t("quizAttempt.goBack")}
+          </button>
+        </div>
+      </div>
     );
   }
 

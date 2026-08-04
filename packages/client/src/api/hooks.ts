@@ -73,7 +73,7 @@ export function useAllQuizzes(params?: Record<string, any>) {
   return useQuery({ queryKey: ["quizzes", "all", params], queryFn: () => apiGet<any>("/quizzes", params) });
 }
 export function useQuizzes(courseId: string) {
-  return useQuery({ queryKey: ["quizzes", courseId], queryFn: () => apiGet<any>("/quizzes", { course_id: courseId }), enabled: !!courseId });
+  return useQuery({ queryKey: ["quizzes", courseId], queryFn: () => apiGet<any>("/quizzes", { course_id: courseId }), enabled: !!courseId, refetchOnMount: "always" });
 }
 export function useQuiz(id: string) {
   return useQuery({ queryKey: ["quizzes", "detail", id], queryFn: () => apiGet<any>(`/quizzes/${id}`), enabled: !!id });
@@ -89,6 +89,7 @@ export function useSubmitQuiz() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["quizzes"] });
       qc.invalidateQueries({ queryKey: ["enrollments"] });
+      qc.invalidateQueries({ queryKey: ["analytics"] });
     },
   });
 }
@@ -163,13 +164,13 @@ export function useVerifyCertificateByNumber() {
 
 // ── Compliance ────────────────────────────────────────────────────────────
 export function useMyCompliance(params?: Record<string, any>) {
-  return useQuery({ queryKey: ["compliance", "my", params], queryFn: () => apiGet<any>("/compliance/my", params) });
+  return useQuery({ queryKey: ["compliance", "my", params], queryFn: () => apiGet<any>("/compliance/my", params), refetchOnMount: "always" });
 }
 export function useComplianceDashboard() {
-  return useQuery({ queryKey: ["compliance", "dashboard"], queryFn: () => apiGet<any>("/compliance/dashboard") });
+  return useQuery({ queryKey: ["compliance", "dashboard"], queryFn: () => apiGet<any>("/compliance/dashboard"), refetchOnMount: "always" });
 }
 export function useComplianceRecords(params?: Record<string, any>) {
-  return useQuery({ queryKey: ["compliance", "records", params], queryFn: () => apiGet<any>("/compliance/records", params) });
+  return useQuery({ queryKey: ["compliance", "records", params], queryFn: () => apiGet<any>("/compliance/records", params), refetchOnMount: "always" });
 }
 export function useComplianceAssignments(params?: Record<string, any>) {
   return useQuery({ queryKey: ["compliance", "assignments", params], queryFn: () => apiGet<any>("/compliance/assignments", params) });
@@ -226,7 +227,11 @@ export function useILTSessions(params?: Record<string, any>) {
 
 // ── Analytics ─────────────────────────────────────────────────────────────
 export function useOverviewAnalytics() {
-  return useQuery({ queryKey: ["analytics", "overview"], queryFn: () => apiGet<any>("/analytics/overview") });
+  return useQuery({
+    queryKey: ["analytics", "overview"],
+    queryFn: () => apiGet<any>("/analytics/overview"),
+    refetchOnMount: "always",
+  });
 }
 export function useCourseAnalytics(courseId: string) {
   return useQuery({ queryKey: ["analytics", "course", courseId], queryFn: () => apiGet<any>(`/analytics/courses/${courseId}`), enabled: !!courseId });

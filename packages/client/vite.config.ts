@@ -1,24 +1,30 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-export default defineConfig({
-  plugins: [react()],
-  envDir: path.resolve(__dirname, "../.."),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@shared": path.resolve(__dirname, "../shared/src"),
-    },
-  },
-  server: {
-    port: 5183,
-    allowedHosts: true,
-    proxy: {
-      "/api": {
-        target: "http://127.0.0.1:6021",
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const envDir = path.resolve(__dirname, "../..");
+  const env = loadEnv(mode, envDir, "");
+  const apiTarget = env.VITE_API_PROXY_TARGET || `http://127.0.0.1:${env.PORT || "6021"}`;
+
+  return {
+    plugins: [react()],
+    envDir,
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+        "@shared": path.resolve(__dirname, "../shared/src"),
       },
     },
-  },
+    server: {
+      port: 5183,
+      allowedHosts: true,
+      proxy: {
+        "/api": {
+          target: apiTarget,
+          changeOrigin: true,
+        },
+      },
+    },
+  };
 });

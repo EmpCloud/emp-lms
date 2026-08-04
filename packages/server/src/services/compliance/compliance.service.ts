@@ -83,14 +83,27 @@ export async function createAssignment(
 
   for (const targetUserId of affectedUserIds) {
     const recordId = uuidv4();
+    const enrollment = await db.findOne<any>("enrollments", {
+      org_id: orgId,
+      user_id: targetUserId,
+      course_id: data.course_id,
+    });
+    const completedEnrollment = enrollment && (
+      enrollment.status === "completed" ||
+      Number(enrollment.progressPercentage ?? enrollment.progress_percentage) >= 100
+    ) ? enrollment : null;
+    const completedAt = completedEnrollment
+      ? completedEnrollment.completedAt ?? completedEnrollment.completed_at ?? new Date()
+      : null;
     await db.create("compliance_records", {
       id: recordId,
       assignment_id: assignmentId,
       user_id: targetUserId,
       course_id: data.course_id,
       org_id: orgId,
-      status: "not_started",
+      status: completedEnrollment ? "completed" : "not_started",
       due_date: dueDate,
+      completed_at: completedAt,
     });
 
     lmsEvents.emit("compliance.assigned", {
@@ -293,6 +306,34 @@ export async function deactivateAssignment(orgId: number, id: string) {
 // Records
 // ---------------------------------------------------------------------------
 
+async function reconcileCompletedEnrollment(
+  db: ReturnType<typeof getDB>,
+  record: any,
+  orgId: number,
+  userId: number,
+  courseId: string,
+) {
+  if (record.status === "completed") return record;
+  const enrollment = await db.findOne<any>("enrollments", {
+    org_id: orgId,
+    user_id: userId,
+    course_id: courseId,
+  });
+  const isComplete = enrollment && (
+    enrollment.status === "completed" ||
+    Number(enrollment.progressPercentage ?? enrollment.progress_percentage) >= 100
+  );
+  if (!isComplete) return record;
+
+  const completedAt =
+    enrollment.completedAt ?? enrollment.completed_at ?? new Date();
+  await db.update("compliance_records", record.id, {
+    status: "completed",
+    completed_at: completedAt,
+  });
+  return { ...record, status: "completed", completedAt, completed_at: completedAt };
+}
+
 export async function getComplianceRecords(
   orgId: number,
   filters?: {
@@ -323,10 +364,14 @@ export async function getComplianceRecords(
   // Enrich with user name and course title.
   // Adapter camelizes: user_id → userId, course_id → courseId.
   const enriched = await Promise.all(
-    result.data.map(async (record: any) => {
+    result.data.map(async (originalRecord: any) => {
+      let record = originalRecord;
       const uid = record.userId ?? record.user_id;
       const cid = record.courseId ?? record.course_id;
       const aid = record.assignmentId ?? record.assignment_id;
+      if (uid && cid) {
+        record = await reconcileCompletedEnrollment(db, record, orgId, uid, cid);
+      }
       const [user, course] = await Promise.all([
         uid ? findUserById(uid).catch(() => null) : null,
         cid ? db.findById<any>("courses", cid).catch(() => null) : null,
@@ -388,9 +433,13 @@ export async function getUserComplianceRecords(
   // Enrich with course title and assignment name.
   // Adapter camelizes: course_id → courseId, assignment_id → assignmentId.
   const enriched = await Promise.all(
-    result.data.map(async (record: any) => {
+    result.data.map(async (originalRecord: any) => {
+      let record = originalRecord;
       const cid = record.courseId ?? record.course_id;
       const aid = record.assignmentId ?? record.assignment_id;
+      if (cid) {
+        record = await reconcileCompletedEnrollment(db, record, orgId, userId, cid);
+      }
       const [course, assignment] = await Promise.all([
         cid ? db.findById<any>("courses", cid) : null,
         aid ? db.findById<any>("compliance_assignments", aid) : null,
@@ -531,6 +580,27 @@ export async function checkOverdue(orgId: number) {
 
 export async function getComplianceDashboard(orgId: number) {
   const db = getDB();
+
+  // Repair assignments created after the learner completed the course before
+  // calculating the summary cards.
+  const recordsToComplete = await db.raw<any[]>(
+    `SELECT cr.id, e.completed_at
+     FROM compliance_records cr
+     JOIN enrollments e
+       ON e.org_id = cr.org_id
+      AND e.user_id = cr.user_id
+      AND e.course_id = cr.course_id
+     WHERE cr.org_id = ?
+       AND cr.status != 'completed'
+       AND (e.status = 'completed' OR e.progress_percentage >= 100)`,
+    [orgId]
+  );
+  for (const record of recordsToComplete) {
+    await db.update("compliance_records", record.id, {
+      status: "completed",
+      completed_at: record.completed_at ?? new Date(),
+    });
+  }
 
   // MySQL stores boolean as tinyint(1), so pass 1 instead of true
   const totalAssignments = await db.count("compliance_assignments", {

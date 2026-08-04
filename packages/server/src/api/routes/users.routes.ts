@@ -42,7 +42,8 @@ router.get(
       query = query.andWhere((qb) => {
         qb.where("first_name", "like", `%${q}%`)
           .orWhere("last_name", "like", `%${q}%`)
-          .orWhere("email", "like", `%${q}%`);
+          .orWhere("email", "like", `%${q}%`)
+          .orWhereRaw("CONCAT_WS(' ', first_name, last_name) LIKE ?", [`%${q}%`]);
       });
     }
 

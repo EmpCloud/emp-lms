@@ -93,7 +93,12 @@ export async function listQuizzes(orgId: number, courseId: string) {
     sort: { field: "sort_order", order: "asc" },
     limit: 1000,
   });
-  return result.data;
+  return Promise.all(
+    result.data.map(async (quiz: any) => ({
+      ...quiz,
+      questionCount: await db.count("questions", { quiz_id: quiz.id }),
+    }))
+  );
 }
 
 export async function listAllQuizzes(
@@ -118,7 +123,9 @@ export async function listAllQuizzes(
   const whereSql = where.join(" AND ");
   const [data, countRows] = await Promise.all([
     db.raw<any[]>(
-      `SELECT q.*, c.title AS course_title FROM quizzes q
+      `SELECT q.*, c.title AS course_title,
+              (SELECT COUNT(*) FROM questions question WHERE question.quiz_id = q.id) AS questionCount
+       FROM quizzes q
        INNER JOIN courses c ON c.id = q.course_id
        WHERE ${whereSql} ORDER BY q.created_at DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset],
@@ -129,8 +136,6 @@ export async function listAllQuizzes(
       params,
     ),
   ]);
-  // findMany already computed the total — db.count can't take the array
-  // course_id filter the org-wide branch builds.
   return { data: data ?? [], total: Number(countRows?.[0]?.total ?? 0), page, limit };
 }
 

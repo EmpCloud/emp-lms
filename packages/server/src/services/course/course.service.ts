@@ -269,6 +269,9 @@ export async function createCourse(
     duration_minutes?: number;
     is_mandatory?: boolean;
     is_featured?: boolean;
+    is_compliance?: boolean;
+    compliance_type?: string | null;
+    compliance_code?: string | null;
     max_enrollments?: number;
     tags?: string[];
     prerequisites?: string[];
@@ -319,6 +322,9 @@ export async function createCourse(
     status: "draft",
     is_mandatory: data.is_mandatory || false,
     is_featured: data.is_featured || false,
+    is_compliance: data.is_compliance ?? false,
+    compliance_type: data.is_compliance ? data.compliance_type ?? "training" : null,
+    compliance_code: data.is_compliance ? data.compliance_code || null : null,
     max_enrollments: data.max_enrollments || null,
     enrollment_count: 0,
     completion_count: 0,

@@ -87,7 +87,7 @@ export default function LeaderboardPage() {
             const isMe = entry.userId === user?.empcloudUserId;
             return (
               <div
-                key={entry.userId ?? idx}
+                key={`${entry.userId ?? "user"}-podium-${idx}`}
                 className={`flex flex-col items-center ${podiumPos === 1 ? "mb-4" : ""}`}
               >
                 <div
@@ -145,7 +145,7 @@ export default function LeaderboardPage() {
                 const isMe = entry.userId === user?.empcloudUserId;
                 return (
                   <tr
-                    key={entry.userId ?? idx}
+                    key={`${entry.userId ?? "user"}-row-${idx}`}
                     className={isMe ? "bg-brand-50" : "hover:bg-gray-50"}
                   >
                     <td className="whitespace-nowrap px-4 py-3 text-sm font-bold text-gray-900">

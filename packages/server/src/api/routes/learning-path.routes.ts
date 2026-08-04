@@ -65,7 +65,20 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     const { getDB } = await import("../../db/adapters/index.js");
     const db = getDB();
     const rawRows: any = await db.raw(
-      `SELECT learning_path_id, status, progress_percentage FROM learning_path_enrollments WHERE org_id = ? AND user_id = ?`,
+      `SELECT lpe.learning_path_id, lpe.status,
+              CASE WHEN COUNT(lpc.course_id) = 0 THEN lpe.progress_percentage
+                   ELSE AVG(CASE WHEN e.status = 'completed' THEN 100
+                                 ELSE COALESCE(e.progress_percentage, 0) END)
+              END AS progress_percentage
+       FROM learning_path_enrollments lpe
+       LEFT JOIN learning_path_courses lpc
+         ON lpc.learning_path_id = lpe.learning_path_id
+       LEFT JOIN enrollments e
+         ON e.course_id = lpc.course_id
+        AND e.org_id = lpe.org_id
+        AND e.user_id = lpe.user_id
+       WHERE lpe.org_id = ? AND lpe.user_id = ?
+       GROUP BY lpe.learning_path_id, lpe.status, lpe.progress_percentage`,
       [orgId, userId]
     );
     const enrollmentRows = Array.isArray(rawRows) && Array.isArray(rawRows[0]) ? rawRows[0] : Array.isArray(rawRows) ? rawRows : [];
@@ -154,11 +167,18 @@ router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
       return { ...course, status: "locked", course_progress: 0 };
     });
 
+    const liveProgress = pathEnroll && enrichedCourses.length > 0
+      ? enrichedCourses.reduce(
+          (sum: number, course: any) => sum + Number(course.course_progress || 0),
+          0
+        ) / enrichedCourses.length
+      : pathEnroll ? Number(pathEnroll.progress_percentage) : null;
+
     sendSuccess(res, {
       ...path,
       courses: enrichedCourses,
       enrolled: !!pathEnroll,
-      progress: pathEnroll ? Number(pathEnroll.progress_percentage) : null,
+      progress: liveProgress == null ? null : Math.round(liveProgress * 100) / 100,
       enrollment_status: pathEnroll?.status ?? null,
       enrolled_at: pathEnroll?.enrolled_at ?? null,
       completed_at: pathEnroll?.completed_at ?? null,

@@ -218,12 +218,17 @@ function AssignmentModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const submitted = new FormData(e.currentTarget as HTMLFormElement);
+    const submittedDueDate = submitted.get("due_date");
+    const dueDate =
+      (typeof submittedDueDate === "string" ? submittedDueDate.trim() : "") ||
+      form.due_date.trim();
     // BUG-11: collect per-field errors and show them inline so a blank submit
     // gives clear feedback instead of appearing to do nothing.
     const nextErrors: Record<string, string> = {};
     if (!form.name.trim()) nextErrors.name = t("compliance.errName");
     if (!form.course_id) nextErrors.course_id = t("compliance.errCourse");
-    if (!form.due_date) nextErrors.due_date = t("compliance.errDueDate");
+    if (!dueDate) nextErrors.due_date = t("compliance.errDueDate");
     if (!isEdit && needsIds && selectedIds.length === 0) {
       nextErrors.selectedIds =
         form.assigned_to_type === "department"
@@ -237,7 +242,7 @@ function AssignmentModal({
         await updateAssignment.mutateAsync({
           id: assignment.id,
           name: form.name,
-          due_date: form.due_date,
+          due_date: dueDate,
           description: form.description || undefined,
         });
         toast.success(t("compliance.updated"));
@@ -247,7 +252,7 @@ function AssignmentModal({
           course_id: form.course_id,
           assigned_to_type: form.assigned_to_type,
           assigned_to_ids: needsIds ? selectedIds : [],
-          due_date: form.due_date,
+          due_date: dueDate,
           description: form.description || undefined,
         });
         toast.success(t("compliance.created"));
@@ -292,6 +297,7 @@ function AssignmentModal({
               {t("compliance.assignmentName")} <span className="text-red-500">*</span>
             </label>
             <input
+              aria-label={t("compliance.assignmentName")}
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               className={inputCls}
@@ -305,6 +311,7 @@ function AssignmentModal({
               {t("compliance.complianceCourse")} <span className="text-red-500">*</span>
             </label>
             <select
+              aria-label={t("compliance.complianceCourse")}
               value={form.course_id}
               onChange={(e) => setForm((p) => ({ ...p, course_id: e.target.value }))}
               className={`${inputCls} ${isEdit ? "cursor-not-allowed bg-gray-100 text-gray-500" : ""}`}
@@ -335,6 +342,7 @@ function AssignmentModal({
                 {t("compliance.assignTo")} <span className="text-red-500">*</span>
               </label>
               <select
+                aria-label={t("compliance.assignTo")}
                 value={form.assigned_to_type}
                 onChange={(e) => setForm((p) => ({ ...p, assigned_to_type: e.target.value }))}
                 className={`${inputCls} ${isEdit ? "cursor-not-allowed bg-gray-100 text-gray-500" : ""}`}
@@ -350,8 +358,15 @@ function AssignmentModal({
                 {t("compliance.colDueDate")} <span className="text-red-500">*</span>
               </label>
               <input
+                aria-label={t("compliance.colDueDate")}
                 type="date"
+                name="due_date"
                 value={form.due_date}
+                onInput={(e) => {
+                  const value = (e.currentTarget as HTMLInputElement).value;
+                  setForm((p) => ({ ...p, due_date: value }));
+                  if (value) setErrors((current) => ({ ...current, due_date: "" }));
+                }}
                 onChange={(e) => setForm((p) => ({ ...p, due_date: e.target.value }))}
                 className={inputCls}
                 min={dayjs().format("YYYY-MM-DD")}
@@ -427,6 +442,7 @@ function AssignmentModal({
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">{t("compliance.description")}</label>
             <textarea
+              aria-label={t("compliance.description")}
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
               className={`${inputCls} resize-y`}
@@ -714,6 +730,7 @@ function AdminComplianceDashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-gray-900">{t("compliance.complianceRecords")}</h2>
         <select
+          aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter compliance records by status" })}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
@@ -967,6 +984,7 @@ function EmployeeComplianceView() {
         </div>
 
         <select
+          aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter my compliance training by status" })}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"

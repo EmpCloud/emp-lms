@@ -54,7 +54,10 @@ export async function getOverviewDashboard(orgId: number): Promise<any> {
       [orgId]
     ),
     db.raw<any[]>(
-      `SELECT AVG(score) AS avg_score FROM enrollments WHERE org_id = ? AND score IS NOT NULL AND score > 0`,
+      `SELECT AVG(qa.score) AS avg_score
+       FROM quiz_attempts qa
+       JOIN enrollments e ON e.id = qa.enrollment_id
+       WHERE e.org_id = ? AND qa.score IS NOT NULL`,
       [orgId]
     ),
     db.raw<any[]>(
@@ -216,7 +219,11 @@ export async function getCourseAnalytics(
       [courseId, orgId]
     ),
     db.raw<any[]>(
-      `SELECT AVG(score) AS avg_score FROM enrollments WHERE course_id = ? AND org_id = ? AND score IS NOT NULL`,
+      `SELECT AVG(qa.score) AS avg_score
+       FROM quiz_attempts qa
+       JOIN quizzes q ON q.id = qa.quiz_id
+       JOIN courses c ON c.id = q.course_id
+       WHERE q.course_id = ? AND c.org_id = ? AND qa.completed_at IS NOT NULL`,
       [courseId, orgId]
     ),
     db.raw<any[]>(
@@ -298,7 +305,11 @@ export async function getUserAnalytics(
       status: "in_progress",
     }),
     db.raw<any[]>(
-      `SELECT AVG(score) AS avg_score FROM enrollments WHERE org_id = ? AND user_id = ? AND score IS NOT NULL`,
+      `SELECT AVG(qa.score) AS avg_score
+       FROM quiz_attempts qa
+       JOIN quizzes q ON q.id = qa.quiz_id
+       JOIN courses c ON c.id = q.course_id
+       WHERE c.org_id = ? AND qa.user_id = ? AND qa.completed_at IS NOT NULL`,
       [orgId, userId]
     ),
     db.raw<any[]>(
