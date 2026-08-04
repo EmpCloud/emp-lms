@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Settings,
   Save,
@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { apiPut } from "@/api/client";
+import { apiGet, apiPut } from "@/api/client";
 import { useCategories } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import { useTheme } from "@/lib/theme";
 import CourseCategoriesSection from "./CourseCategoriesSection";
 
 interface Preferences {
@@ -82,6 +83,7 @@ function Toggle({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
           checked ? "bg-indigo-600" : "bg-gray-200"
@@ -129,8 +131,11 @@ function SectionCard({
 }
 
 export default function SettingsPage() {
+  const { resolvedTheme, setTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
+  const [savedPrefs, setSavedPrefs] = useState<Preferences>(DEFAULT_PREFS);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [hasReviewedAll, setHasReviewedAll] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -185,6 +190,25 @@ export default function SettingsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    apiGet<Partial<Preferences>>("/users/me/preferences")
+      .then((response) => {
+        if (!active) return;
+        const loaded = { ...DEFAULT_PREFS, ...(response.data ?? {}) };
+        setPrefs(loaded);
+        setSavedPrefs(loaded);
+      })
+      .catch(() => toast.error(t("settings.loadFailed", { defaultValue: "Failed to load preferences" })))
+      .finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, []);
+
+  const isDirty = useMemo(
+    () => JSON.stringify(prefs) !== JSON.stringify(savedPrefs),
+    [prefs, savedPrefs],
+  );
+
   const update = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
     if (key === "language") void i18n.changeLanguage(String(value));
@@ -203,6 +227,7 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       await apiPut("/users/me/preferences", prefs);
+      setSavedPrefs(prefs);
       toast.success(t("settings.saved"));
     } catch {
       toast.error(t("settings.saveFailed"));
@@ -350,6 +375,7 @@ export default function SettingsPage() {
                 <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <select
                   value={prefs.language}
+                  aria-label={t("settings.display.language")}
                   onChange={(e) => update("language", e.target.value)}
                   className={`${inputCls} pl-9`}
                 >
@@ -369,6 +395,7 @@ export default function SettingsPage() {
                 <input
                   type="text"
                   value={prefs.timezone}
+                  aria-label={t("settings.display.timezone")}
                   onChange={(e) => update("timezone", e.target.value)}
                   className={`${inputCls} pl-9`}
                   placeholder={t("settings.display.timezonePlaceholder")}
@@ -387,8 +414,11 @@ export default function SettingsPage() {
             <Toggle
               label={t("settings.display.darkLabel")}
               description={t("settings.display.darkDesc")}
-              checked={prefs.darkMode}
-              onChange={(v) => update("darkMode", v)}
+              checked={resolvedTheme === "dark"}
+              onChange={(v) => {
+                update("darkMode", v);
+                setTheme(v ? "dark" : "light");
+              }}
             />
           </div>
         </div>
@@ -404,14 +434,13 @@ export default function SettingsPage() {
       <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
-            {hasReviewedAll
-              ? t("settings.reviewedHint")
-              : t("settings.scrollHint")}
+            {isDirty
+              ? t("settings.unsavedHint", { defaultValue: "You have unsaved changes." })
+              : t("settings.savedHint", { defaultValue: "Your preferences are up to date." })}
           </p>
           <button
             onClick={handleSave}
-            disabled={saving || !hasReviewedAll}
-            title={!hasReviewedAll ? t("settings.scrollTooltip") : undefined}
+            disabled={loading || saving || !isDirty}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
           >
             {saving ? (

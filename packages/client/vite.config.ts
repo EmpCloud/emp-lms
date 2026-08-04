@@ -16,7 +16,7 @@ export default defineConfig({
     allowedHosts: true,
     proxy: {
       "/api": {
-        target: "http://localhost:4700",
+        target: "http://127.0.0.1:6021",
         changeOrigin: true,
       },
     },

@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clock, Calendar, Play, CheckCircle, Library } from "lucide-react";
+import { BookOpen, Clock, Calendar, Play, CheckCircle, Library, RefreshCw } from "lucide-react";
 import { useMyEnrollments } from "@/api/hooks";
 import { formatDate } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ function getProgress(e: any): number {
 export default function MyLearningPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("in-progress");
-  const { data, isLoading, isError } = useMyEnrollments();
+  const { data, isLoading, isError, isFetching, refetch } = useMyEnrollments();
 
   const enrollments: any[] = data?.data ?? [];
 
@@ -43,8 +43,17 @@ export default function MyLearningPage() {
 
   if (isError) {
     return (
-      <div className="text-center py-20 text-red-600">
-        {t("myLearning.loadError")}
+      <div className="flex flex-col items-center py-20 text-center text-red-600" role="alert">
+        <p>{t("myLearning.loadError")}</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+          {t("common.retry", { defaultValue: "Try again" })}
+        </button>
       </div>
     );
   }

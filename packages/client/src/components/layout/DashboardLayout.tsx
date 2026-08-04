@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { BackToDashboard } from "@/components/BackToDashboard";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 
 interface NavItem {
   // i18n key under the `nav` namespace, resolved via t() at render.
@@ -136,7 +137,7 @@ export default function DashboardLayout() {
     : t("nav.defaultRole");
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-slate-950">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -147,7 +148,7 @@ export default function DashboardLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "lms-sidebar-closed -translate-x-full"
         }`}
       >
@@ -223,7 +224,7 @@ export default function DashboardLayout() {
       {/* Main content area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="flex h-16 items-center gap-4 border-b border-gray-200 bg-white px-4 lg:px-6">
+        <header className="flex h-16 items-center gap-4 border-b border-gray-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:px-6">
           <button
             className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 lg:hidden"
             onClick={() => setSidebarOpen(true)}
@@ -234,6 +235,7 @@ export default function DashboardLayout() {
           <BackToDashboard />
           <div className="flex-1" />
           <div className="flex items-center gap-3">
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <span className="hidden text-sm text-gray-600 sm:inline">{user?.orgName}</span>
             <div className="lg:hidden">

@@ -5,11 +5,13 @@ import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import App from "./App";
 import { useAuthStore } from "@/lib/auth-store";
+import { initializeTheme } from "@/lib/theme";
 import "@/lib/i18n";
 import "./styles/globals.css";
 
 // Hydrate auth state from localStorage before first render
 useAuthStore.getState().loadFromStorage();
+initializeTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {
