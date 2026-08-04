@@ -134,11 +134,48 @@ function RootRedirect() {
   return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />;
 }
 
+const ROUTE_TITLES: Array<[RegExp, string]> = [
+  [/^\/dashboard$/, "Dashboard"],
+  [/^\/courses\/new$/, "Create Course"],
+  [/^\/courses\/[^/]+\/edit$/, "Edit Course"],
+  [/^\/courses\/[^/]+\/builder$/, "Course Builder"],
+  [/^\/courses\/[^/]+\/learn$/, "Course Learning"],
+  [/^\/courses\/[^/]+$/, "Course Details"],
+  [/^\/courses$/, "Courses"],
+  [/^\/my-learning$/, "My Learning"],
+  [/^\/learning-paths\/[^/]+$/, "Learning Path"],
+  [/^\/learning-paths$/, "Learning Paths"],
+  [/^\/quizzes\/manage$/, "Quiz Management"],
+  [/^\/quizzes\/[^/]+/, "Quiz"],
+  [/^\/certifications$/, "Certifications"],
+  [/^\/compliance$/, "Compliance"],
+  [/^\/ilt\/[^/]+$/, "Live Training Session"],
+  [/^\/ilt$/, "Live Training"],
+  [/^\/analytics$/, "Analytics"],
+  [/^\/marketplace$/, "Marketplace"],
+  [/^\/discussions$/, "Discussions"],
+  [/^\/bulk-enroll$/, "Bulk Enrollment"],
+  [/^\/settings$/, "Settings"],
+  [/^\/users$/, "Users"],
+  [/^\/leaderboard$/, "Leaderboard"],
+  [/^\/login$/, "Sign In"],
+];
+
+function RouteTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = ROUTE_TITLES.find(([pattern]) => pattern.test(pathname))?.[1];
+    document.title = page ? `${page} — EMP LMS` : "EMP LMS — Learning Management System";
+  }, [pathname]);
+  return null;
+}
+
 // ---------- App ----------
 export default function App() {
   return (
     <SSOGate>
       <Suspense fallback={<LoadingSpinner />}>
+        <RouteTitle />
         <Routes>
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
