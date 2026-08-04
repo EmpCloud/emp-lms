@@ -127,7 +127,7 @@ export default function DashboardLayout() {
 
   const firstName = user?.firstName ?? "";
   const lastName = user?.lastName ?? "";
-  const displayName = `${firstName} ${lastName}`.trim() || "User";
+  const displayName = `${firstName} ${lastName}`.trim() || t("nav.userFallback");
   // Prefer a translated role label; fall back to a prettified version of the
   // raw role for any role not in the `roles` namespace.
   const prettifyRole = (r: string) =>
@@ -148,8 +148,8 @@ export default function DashboardLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "lms-sidebar-closed -translate-x-full"
         }`}
       >
         {/* Brand */}
