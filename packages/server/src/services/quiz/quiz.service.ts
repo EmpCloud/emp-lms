@@ -142,9 +142,15 @@ export async function listAllQuizzes(
     limit,
     page,
   });
+  const quizzesWithCounts = await Promise.all(
+    result.data.map(async (quiz: any) => ({
+      ...quiz,
+      questionCount: await db.count("questions", { quiz_id: quiz.id }),
+    }))
+  );
   // findMany already computed the total — db.count can't take the array
   // course_id filter the org-wide branch builds.
-  return { data: result.data, total: result.total, page, limit };
+  return { data: quizzesWithCounts, total: result.total, page, limit };
 }
 
 export async function getQuiz(orgId: number, quizId: string) {

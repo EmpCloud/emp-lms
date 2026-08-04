@@ -555,7 +555,7 @@ export default function CourseDetailPage() {
                     {q.title}
                   </p>
                   <p className="mt-0.5 text-xs text-gray-500">
-                    {t("courseDetail.questionCount", { count: q.questionCount ?? 0 })}
+                    {t("courseDetail.questionCount", { count: q.questionCount ?? q.question_count ?? 0 })}
                     {q.timeLimit ? ` \u00b7 ${t("courseDetail.minutesShort", { count: q.timeLimit })}` : ""}
                   </p>
                 </div>
