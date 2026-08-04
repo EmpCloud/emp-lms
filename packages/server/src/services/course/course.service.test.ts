@@ -252,6 +252,24 @@ describe("createCourse", () => {
       slug: "custom-slug",
     }));
   });
+
+  it("should persist compliance fields when creating a compliance course", async () => {
+    mockDB.findOne.mockResolvedValue(null);
+    mockDB.create.mockImplementation(async (_table: string, value: any) => value);
+
+    await createCourse(1, 42, {
+      title: "Security Compliance",
+      is_compliance: true,
+      compliance_type: "training",
+      compliance_code: "SEC-101",
+    });
+
+    expect(mockDB.create).toHaveBeenCalledWith("courses", expect.objectContaining({
+      is_compliance: true,
+      compliance_type: "training",
+      compliance_code: "SEC-101",
+    }));
+  });
 });
 
 // ── updateCourse ─────────────────────────────────────────────────────────
