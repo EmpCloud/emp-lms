@@ -73,7 +73,7 @@ export function useAllQuizzes(params?: Record<string, any>) {
   return useQuery({ queryKey: ["quizzes", "all", params], queryFn: () => apiGet<any>("/quizzes", params) });
 }
 export function useQuizzes(courseId: string) {
-  return useQuery({ queryKey: ["quizzes", courseId], queryFn: () => apiGet<any>("/quizzes", { course_id: courseId }), enabled: !!courseId });
+  return useQuery({ queryKey: ["quizzes", courseId], queryFn: () => apiGet<any>("/quizzes", { course_id: courseId }), enabled: !!courseId, refetchOnMount: "always" });
 }
 export function useQuiz(id: string) {
   return useQuery({ queryKey: ["quizzes", "detail", id], queryFn: () => apiGet<any>(`/quizzes/${id}`), enabled: !!id });
