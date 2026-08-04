@@ -296,6 +296,7 @@ function AssignmentModal({
               {t("compliance.assignmentName")} <span className="text-red-500">*</span>
             </label>
             <input
+              aria-label={t("compliance.assignmentName")}
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               className={inputCls}
@@ -309,6 +310,7 @@ function AssignmentModal({
               {t("compliance.complianceCourse")} <span className="text-red-500">*</span>
             </label>
             <select
+              aria-label={t("compliance.complianceCourse")}
               value={form.course_id}
               onChange={(e) => setForm((p) => ({ ...p, course_id: e.target.value }))}
               className={`${inputCls} ${isEdit ? "cursor-not-allowed bg-gray-100 text-gray-500" : ""}`}
@@ -339,6 +341,7 @@ function AssignmentModal({
                 {t("compliance.assignTo")} <span className="text-red-500">*</span>
               </label>
               <select
+                aria-label={t("compliance.assignTo")}
                 value={form.assigned_to_type}
                 onChange={(e) => setForm((p) => ({ ...p, assigned_to_type: e.target.value }))}
                 className={`${inputCls} ${isEdit ? "cursor-not-allowed bg-gray-100 text-gray-500" : ""}`}
@@ -354,6 +357,7 @@ function AssignmentModal({
                 {t("compliance.colDueDate")} <span className="text-red-500">*</span>
               </label>
               <input
+                aria-label={t("compliance.colDueDate")}
                 type="date"
                 name="due_date"
                 value={form.due_date}
@@ -437,6 +441,7 @@ function AssignmentModal({
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">{t("compliance.description")}</label>
             <textarea
+              aria-label={t("compliance.description")}
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
               className={`${inputCls} resize-y`}

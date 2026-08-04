@@ -230,6 +230,7 @@ function InstructorPicker({
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
         <input
+          aria-label={t("ilt.fieldInstructor")}
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -420,6 +421,7 @@ export function SessionFormModal({
               {t("ilt.fieldTitle")} <span className="text-red-500">*</span>
             </label>
             <input
+              aria-label={t("ilt.fieldTitle")}
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -431,6 +433,7 @@ export function SessionFormModal({
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">{t("ilt.fieldDescription")}</label>
             <textarea
+              aria-label={t("ilt.fieldDescription")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
@@ -458,6 +461,7 @@ export function SessionFormModal({
               {t("ilt.linkedCourse")}
             </label>
             <select
+              aria-label={t("ilt.linkedCourse")}
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
               className={inputClass}
@@ -477,6 +481,7 @@ export function SessionFormModal({
                 {t("ilt.startTime")} <span className="text-red-500">*</span>
               </label>
               <input
+                aria-label={t("ilt.startTime")}
                 type="datetime-local"
                 name="start_time"
                 value={startLocal}
@@ -489,6 +494,7 @@ export function SessionFormModal({
                 {t("ilt.endTime")} <span className="text-red-500">*</span>
               </label>
               <input
+                aria-label={t("ilt.endTime")}
                 type="datetime-local"
                 name="end_time"
                 value={endLocal}
@@ -502,6 +508,7 @@ export function SessionFormModal({
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">{t("ilt.location")}</label>
               <input
+                aria-label={t("ilt.location")}
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
@@ -512,6 +519,7 @@ export function SessionFormModal({
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">{t("ilt.maxAttendees")}</label>
               <input
+                aria-label={t("ilt.maxAttendees")}
                 type="number"
                 min={1}
                 value={maxAttendees}
@@ -525,6 +533,7 @@ export function SessionFormModal({
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">{t("ilt.meetingUrl")}</label>
             <input
+              aria-label={t("ilt.meetingUrl")}
               type="url"
               value={meetingUrl}
               onChange={(e) => setMeetingUrl(e.target.value)}
@@ -536,6 +545,7 @@ export function SessionFormModal({
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">{t("ilt.materialsUrl")}</label>
             <input
+              aria-label={t("ilt.materialsUrl")}
               type="url"
               value={materialsUrl}
               onChange={(e) => setMaterialsUrl(e.target.value)}
