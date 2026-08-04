@@ -248,9 +248,9 @@ function InstructorPicker({
           ) : users.length === 0 ? (
             <p className="p-3 text-sm text-gray-500">{t("ilt.noEmployees")}</p>
           ) : (
-            users.map((u) => (
+            users.map((u, index) => (
               <button
-                key={u.id}
+                key={`${u.id}-${u.email ?? index}`}
                 type="button"
                 onClick={() => {
                   onChange(u.id, `${u.first_name} ${u.last_name}`);
