@@ -25,6 +25,30 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+const DEFAULT_CATEGORIES = [
+  { name: "Technology", slug: "technology", description: "Technical and software skills" },
+  { name: "Professional Skills", slug: "professional-skills", description: "Workplace and career development" },
+  { name: "Leadership", slug: "leadership", description: "Management and leadership development" },
+  { name: "Compliance", slug: "compliance", description: "Required policy and compliance training" },
+];
+
+/** Ensure a new organization can create its first course without manual DB seeding. */
+export async function ensureDefaultCategories(orgId: number) {
+  const db = getDB();
+  if (await db.count("course_categories", { org_id: orgId })) return;
+  await db.createMany<any>(
+    "course_categories",
+    DEFAULT_CATEGORIES.map((category, sortOrder) => ({
+      id: uuidv4(),
+      org_id: orgId,
+      ...category,
+      parent_id: null,
+      sort_order: sortOrder,
+      is_active: true,
+    })),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // List categories with course count
 // ---------------------------------------------------------------------------

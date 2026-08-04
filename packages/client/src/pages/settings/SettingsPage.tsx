@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Settings,
   Save,
@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { apiPut } from "@/api/client";
+import { apiGet, apiPut } from "@/api/client";
 import { useCategories } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import { useTheme } from "@/lib/theme";
 import CourseCategoriesSection from "./CourseCategoriesSection";
 
 interface Preferences {
@@ -51,10 +52,14 @@ const DIFFICULTY_OPTIONS = [
 
 const LANGUAGE_OPTIONS = [
   { value: "en", label: "English" },
+  { value: "hi", label: "हिन्दी" },
   { value: "es", label: "Spanish" },
   { value: "fr", label: "French" },
   { value: "de", label: "German" },
+  { value: "ar", label: "العربية" },
   { value: "pt", label: "Portuguese" },
+  { value: "ja", label: "日本語" },
+  { value: "zh", label: "中文" },
 ];
 
 function Toggle({
@@ -78,6 +83,7 @@ function Toggle({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
           checked ? "bg-indigo-600" : "bg-gray-200"
@@ -125,23 +131,87 @@ function SectionCard({
 }
 
 export default function SettingsPage() {
-  const { t } = useTranslation();
+  const { resolvedTheme, setTheme } = useTheme();
+  const { t, i18n } = useTranslation();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
+  const [savedPrefs, setSavedPrefs] = useState<Preferences>(DEFAULT_PREFS);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
+  const [hasReviewedAll, setHasReviewedAll] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const { data: catData } = useCategories();
   const categories: any[] = catData?.data ?? [];
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+
+  useEffect(() => {
+    const language = i18n.resolvedLanguage || i18n.language || "en";
+    setPrefs((prev) => (prev.language === language ? prev : { ...prev, language }));
+  }, [i18n.language, i18n.resolvedLanguage]);
 
   // Only enable Save once the user has scrolled past the last section.
   // The layout's <main> has overflow-y-auto, so we need to find that scroll
   // container and listen on it rather than the window. When the sentinel is
   // within ~40px of the top of its scroll container (the bottom of the
   // visible area has reached the sentinel), the user has reached the end.
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    // Walk up the DOM to find the nearest scrollable ancestor.
+    let scrollParent: HTMLElement | null = el.parentElement;
+    while (scrollParent && scrollParent !== document.body) {
+      const style = getComputedStyle(scrollParent);
+      const overflowY = style.overflowY;
+      if ((overflowY === "auto" || overflowY === "scroll") && scrollParent.scrollHeight > scrollParent.clientHeight) {
+        break;
+      }
+      scrollParent = scrollParent.parentElement;
+    }
+
+    const check = () => {
+      const rect = el.getBoundingClientRect();
+      // Reached the end when the sentinel is at or above the viewport bottom
+      const viewportBottom = window.innerHeight;
+      if (rect.top <= viewportBottom) {
+        setHasReviewedAll(true);
+      }
+    };
+
+    // Initial check — in case the page is short enough to already be at the end.
+    check();
+
+    const target: HTMLElement | Window = scrollParent ?? window;
+    target.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      target.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiGet<Partial<Preferences>>("/users/me/preferences")
+      .then((response) => {
+        if (!active) return;
+        const loaded = { ...DEFAULT_PREFS, ...(response.data ?? {}) };
+        setPrefs(loaded);
+        setSavedPrefs(loaded);
+      })
+      .catch(() => toast.error(t("settings.loadFailed", { defaultValue: "Failed to load preferences" })))
+      .finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, []);
+
+  const isDirty = useMemo(
+    () => JSON.stringify(prefs) !== JSON.stringify(savedPrefs),
+    [prefs, savedPrefs],
+  );
+
   const update = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
-    setIsDirty(true);
+    if (key === "language") void i18n.changeLanguage(String(value));
   };
 
   const toggleCategory = (catId: string) => {
@@ -151,14 +221,13 @@ export default function SettingsPage() {
         ? prev.preferredCategories.filter((c) => c !== catId)
         : [...prev.preferredCategories, catId],
     }));
-    setIsDirty(true);
   };
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await apiPut("/users/me/preferences", prefs);
-      setIsDirty(false);
+      setSavedPrefs(prefs);
       toast.success(t("settings.saved"));
     } catch {
       toast.error(t("settings.saveFailed"));
@@ -306,6 +375,7 @@ export default function SettingsPage() {
                 <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <select
                   value={prefs.language}
+                  aria-label={t("settings.display.language")}
                   onChange={(e) => update("language", e.target.value)}
                   className={`${inputCls} pl-9`}
                 >
@@ -325,6 +395,7 @@ export default function SettingsPage() {
                 <input
                   type="text"
                   value={prefs.timezone}
+                  aria-label={t("settings.display.timezone")}
                   onChange={(e) => update("timezone", e.target.value)}
                   className={`${inputCls} pl-9`}
                   placeholder={t("settings.display.timezonePlaceholder")}
@@ -343,8 +414,11 @@ export default function SettingsPage() {
             <Toggle
               label={t("settings.display.darkLabel")}
               description={t("settings.display.darkDesc")}
-              checked={prefs.darkMode}
-              onChange={(v) => update("darkMode", v)}
+              checked={resolvedTheme === "dark"}
+              onChange={(v) => {
+                update("darkMode", v);
+                setTheme(v ? "dark" : "light");
+              }}
             />
           </div>
         </div>
@@ -353,17 +427,20 @@ export default function SettingsPage() {
       {/* ── Course Categories (admins only) ──────────────────────────── */}
       {isAdmin && <CourseCategoriesSection />}
 
+      {/* Sentinel — flips hasReviewedAll to true when it scrolls into view */}
+      <div ref={sentinelRef} aria-hidden className="h-1" />
+
       {/* ── Sticky Save Bar ──────────────────────────────────────────── */}
       <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             {isDirty
               ? t("settings.unsavedHint", { defaultValue: "You have unsaved changes." })
-              : t("settings.reviewedHint")}
+              : t("settings.savedHint", { defaultValue: "Your preferences are up to date." })}
           </p>
           <button
             onClick={handleSave}
-            disabled={saving || !isDirty}
+            disabled={loading || saving || !isDirty}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
           >
             {saving ? (

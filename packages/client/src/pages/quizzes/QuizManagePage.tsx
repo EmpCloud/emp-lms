@@ -48,8 +48,6 @@ export default function QuizManagePage() {
 
   const isAdmin = isAdminRole(user?.role);
 
-  // The org-wide GET /quizzes endpoint fails server-side when filtering by the
-  // org's course ids, so we list quizzes per course and merge the results.
   const coursesQuery = useQuery({
     queryKey: ["courses", { perPage: 100 }],
     queryFn: () => apiGet<any[]>("/courses", { perPage: 100 }),
@@ -59,26 +57,16 @@ export default function QuizManagePage() {
     id: c.id,
     title: c.title,
   }));
-  const courseKey = courses.map((c) => c.id).join(",");
-
   const quizzesQuery = useQuery({
-    queryKey: ["quizzes", "manage", courseKey],
-    enabled: isAdmin && coursesQuery.isSuccess,
-    queryFn: async () => {
-      const lists = await Promise.all(
-        courses.map(async (c) => {
-          const res = await apiGet<any[]>("/quizzes", { course_id: c.id });
-          return (res.data ?? []).map((q: any) => ({ ...q, courseTitle: c.title }));
-        })
-      );
-      return lists
-        .flat()
-        .sort((a: any, b: any) =>
-          String(getField(b, "created_at") ?? "").localeCompare(String(getField(a, "created_at") ?? ""))
-        );
-    },
+    queryKey: ["quizzes", "manage"],
+    enabled: isAdmin,
+    queryFn: () => apiGet<any[]>("/quizzes", { limit: 100 }),
   });
-  const quizzes: any[] = quizzesQuery.data ?? [];
+  const courseNames = new Map(courses.map((course) => [course.id, course.title]));
+  const quizzes: any[] = (quizzesQuery.data?.data ?? []).map((quiz: any) => {
+    const courseId = getField<string>(quiz, "course_id");
+    return { ...quiz, courseTitle: courseId ? courseNames.get(courseId) ?? "—" : "—" };
+  });
 
   const deleteMutation = useMutation({
     mutationFn: (quizId: string) => apiDelete(`/quizzes/${quizId}`),

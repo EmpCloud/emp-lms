@@ -100,6 +100,9 @@ router.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const orgId = req.user!.empcloudOrgId;
+      if (["super_admin", "org_admin", "hr_admin"].includes(req.user!.role)) {
+        await categoryService.ensureDefaultCategories(orgId);
+      }
       const categories = await categoryService.listCategories(orgId);
       sendSuccess(res, categories);
     } catch (err) {
