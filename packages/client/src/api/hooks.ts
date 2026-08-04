@@ -167,10 +167,10 @@ export function useMyCompliance(params?: Record<string, any>) {
   return useQuery({ queryKey: ["compliance", "my", params], queryFn: () => apiGet<any>("/compliance/my", params) });
 }
 export function useComplianceDashboard() {
-  return useQuery({ queryKey: ["compliance", "dashboard"], queryFn: () => apiGet<any>("/compliance/dashboard") });
+  return useQuery({ queryKey: ["compliance", "dashboard"], queryFn: () => apiGet<any>("/compliance/dashboard"), refetchOnMount: "always" });
 }
 export function useComplianceRecords(params?: Record<string, any>) {
-  return useQuery({ queryKey: ["compliance", "records", params], queryFn: () => apiGet<any>("/compliance/records", params) });
+  return useQuery({ queryKey: ["compliance", "records", params], queryFn: () => apiGet<any>("/compliance/records", params), refetchOnMount: "always" });
 }
 export function useComplianceAssignments(params?: Record<string, any>) {
   return useQuery({ queryKey: ["compliance", "assignments", params], queryFn: () => apiGet<any>("/compliance/assignments", params) });

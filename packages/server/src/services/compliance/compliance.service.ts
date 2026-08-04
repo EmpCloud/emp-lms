@@ -83,12 +83,15 @@ export async function createAssignment(
 
   for (const targetUserId of affectedUserIds) {
     const recordId = uuidv4();
-    const completedEnrollment = await db.findOne<any>("enrollments", {
+    const enrollment = await db.findOne<any>("enrollments", {
       org_id: orgId,
       user_id: targetUserId,
       course_id: data.course_id,
-      status: "completed",
     });
+    const completedEnrollment = enrollment && (
+      enrollment.status === "completed" ||
+      Number(enrollment.progressPercentage ?? enrollment.progress_percentage) >= 100
+    ) ? enrollment : null;
     const completedAt = completedEnrollment
       ? completedEnrollment.completedAt ?? completedEnrollment.completed_at ?? new Date()
       : null;
@@ -315,9 +318,12 @@ async function reconcileCompletedEnrollment(
     org_id: orgId,
     user_id: userId,
     course_id: courseId,
-    status: "completed",
   });
-  if (!enrollment) return record;
+  const isComplete = enrollment && (
+    enrollment.status === "completed" ||
+    Number(enrollment.progressPercentage ?? enrollment.progress_percentage) >= 100
+  );
+  if (!isComplete) return record;
 
   const completedAt =
     enrollment.completedAt ?? enrollment.completed_at ?? new Date();
@@ -574,6 +580,27 @@ export async function checkOverdue(orgId: number) {
 
 export async function getComplianceDashboard(orgId: number) {
   const db = getDB();
+
+  // Repair assignments created after the learner completed the course before
+  // calculating the summary cards.
+  const recordsToComplete = await db.raw<any[]>(
+    `SELECT cr.id, e.completed_at
+     FROM compliance_records cr
+     JOIN enrollments e
+       ON e.org_id = cr.org_id
+      AND e.user_id = cr.user_id
+      AND e.course_id = cr.course_id
+     WHERE cr.org_id = ?
+       AND cr.status != 'completed'
+       AND (e.status = 'completed' OR e.progress_percentage >= 100)`,
+    [orgId]
+  );
+  for (const record of recordsToComplete) {
+    await db.update("compliance_records", record.id, {
+      status: "completed",
+      completed_at: record.completed_at ?? new Date(),
+    });
+  }
 
   // MySQL stores boolean as tinyint(1), so pass 1 instead of true
   const totalAssignments = await db.count("compliance_assignments", {
