@@ -729,6 +729,7 @@ function AdminComplianceDashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-gray-900">{t("compliance.complianceRecords")}</h2>
         <select
+          aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter compliance records by status" })}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
