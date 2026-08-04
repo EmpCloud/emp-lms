@@ -138,25 +138,18 @@ function registerEventListeners(): void {
   lmsEvents.on("enrollment.completed", async (data) => {
     logger.info(`Enrollment completed: user=${data.userId} course=${data.courseId}`);
 
-    // Issue certificate if course has a certificate template
+    // Issue a certificate for every completed course. The certificate service
+    // resolves an optional course/org template and supports a record without a
+    // PDF template, so completion must not be gated on a default template.
     try {
-      const { getDB } = await import("./db/adapters");
-      const db = getDB();
-      const templates = await db.raw<any[]>(
-        `SELECT id FROM certificate_templates WHERE org_id = ? AND is_default = 1 LIMIT 1`,
-        [data.orgId]
+      const { issueCertificate } = await import("./services/certification/certification.service");
+      await issueCertificate(
+        data.orgId,
+        data.userId,
+        data.courseId,
+        data.enrollmentId
       );
-      if (templates.length > 0) {
-        const { issueCertificate } = await import("./services/certification/certification.service");
-        await issueCertificate(
-          data.orgId,
-          data.userId,
-          data.courseId,
-          data.enrollmentId,
-          templates[0].id
-        );
-        logger.info(`Certificate issued for user=${data.userId} course=${data.courseId}`);
-      }
+      logger.info(`Certificate issued for user=${data.userId} course=${data.courseId}`);
     } catch (err) {
       logger.error(`Failed to issue certificate on enrollment completion:`, err);
     }
