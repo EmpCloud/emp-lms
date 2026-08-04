@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   MessageSquare,
@@ -26,10 +27,15 @@ export default function DiscussionsPage() {
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
 
-  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [selectedCourseId, setSelectedCourseId] = useState(
+    () => searchParams.get("course_id") ?? "",
+  );
   const [expandedThread, setExpandedThread] = useState<string | null>(null);
-  const [showNewForm, setShowNewForm] = useState(false);
+  const [showNewForm, setShowNewForm] = useState(
+    () => searchParams.get("create") === "1",
+  );
   const [page, setPage] = useState(1);
 
   // New discussion form state

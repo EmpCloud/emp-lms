@@ -558,6 +558,15 @@ export default function CourseDetailPage() {
 
       {activeTab === "Discussions" && (
         <div className="space-y-3">
+          <div className="flex justify-end">
+            <Link
+              to={`/discussions?course_id=${id}&create=1`}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              <MessageSquare className="h-4 w-4" />
+              {t("courseDetail.startDiscussion", { defaultValue: "Start a discussion" })}
+            </Link>
+          </div>
           {discussions.length > 0 ? (
             discussions.map((d: any) => (
               <div
