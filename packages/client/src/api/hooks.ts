@@ -89,6 +89,7 @@ export function useSubmitQuiz() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["quizzes"] });
       qc.invalidateQueries({ queryKey: ["enrollments"] });
+      qc.invalidateQueries({ queryKey: ["analytics"] });
     },
   });
 }
@@ -226,7 +227,11 @@ export function useILTSessions(params?: Record<string, any>) {
 
 // ── Analytics ─────────────────────────────────────────────────────────────
 export function useOverviewAnalytics() {
-  return useQuery({ queryKey: ["analytics", "overview"], queryFn: () => apiGet<any>("/analytics/overview") });
+  return useQuery({
+    queryKey: ["analytics", "overview"],
+    queryFn: () => apiGet<any>("/analytics/overview"),
+    refetchOnMount: "always",
+  });
 }
 export function useCourseAnalytics(courseId: string) {
   return useQuery({ queryKey: ["analytics", "course", courseId], queryFn: () => apiGet<any>(`/analytics/courses/${courseId}`), enabled: !!courseId });

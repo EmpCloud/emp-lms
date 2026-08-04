@@ -56,9 +56,8 @@ export async function getOverviewDashboard(orgId: number): Promise<any> {
     db.raw<any[]>(
       `SELECT AVG(qa.score) AS avg_score
        FROM quiz_attempts qa
-       JOIN quizzes q ON q.id = qa.quiz_id
-       JOIN courses c ON c.id = q.course_id
-       WHERE c.org_id = ? AND qa.completed_at IS NOT NULL`,
+       JOIN enrollments e ON e.id = qa.enrollment_id
+       WHERE e.org_id = ? AND qa.score IS NOT NULL`,
       [orgId]
     ),
     db.raw<any[]>(
