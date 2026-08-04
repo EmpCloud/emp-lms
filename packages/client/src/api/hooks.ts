@@ -164,7 +164,7 @@ export function useVerifyCertificateByNumber() {
 
 // ── Compliance ────────────────────────────────────────────────────────────
 export function useMyCompliance(params?: Record<string, any>) {
-  return useQuery({ queryKey: ["compliance", "my", params], queryFn: () => apiGet<any>("/compliance/my", params) });
+  return useQuery({ queryKey: ["compliance", "my", params], queryFn: () => apiGet<any>("/compliance/my", params), refetchOnMount: "always" });
 }
 export function useComplianceDashboard() {
   return useQuery({ queryKey: ["compliance", "dashboard"], queryFn: () => apiGet<any>("/compliance/dashboard"), refetchOnMount: "always" });
