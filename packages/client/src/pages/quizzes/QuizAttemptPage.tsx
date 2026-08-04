@@ -194,7 +194,7 @@ export default function QuizAttemptPage() {
     );
   }
 
-  if (attemptLimitReached) {
+  if (attemptLimitReached && !submitted) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="bg-white border rounded-xl p-8 text-center shadow-sm">
