@@ -342,11 +342,15 @@ export function SessionFormModal({
     e.preventDefault();
     setError(null);
 
+    const submitted = new FormData(e.currentTarget as HTMLFormElement);
+    const submittedStart = String(submitted.get("start_time") ?? startLocal);
+    const submittedEnd = String(submitted.get("end_time") ?? endLocal);
+
     if (!title.trim()) return setError(t("ilt.errTitleRequired"));
     if (instructorId == null) return setError(t("ilt.errInstructorRequired"));
-    if (!startLocal || !endLocal) return setError(t("ilt.errTimesRequired"));
-    const start = new Date(startLocal);
-    const end = new Date(endLocal);
+    if (!submittedStart || !submittedEnd) return setError(t("ilt.errTimesRequired"));
+    const start = new Date(submittedStart);
+    const end = new Date(submittedEnd);
     if (end <= start) return setError(t("ilt.errEndAfterStart"));
     const max = maxAttendees.trim() === "" ? null : Number(maxAttendees);
     if (max != null && (!Number.isInteger(max) || max <= 0)) {
@@ -474,6 +478,7 @@ export function SessionFormModal({
               </label>
               <input
                 type="datetime-local"
+                name="start_time"
                 value={startLocal}
                 onChange={(e) => setStartLocal(e.target.value)}
                 className={inputClass}
@@ -485,6 +490,7 @@ export function SessionFormModal({
               </label>
               <input
                 type="datetime-local"
+                name="end_time"
                 value={endLocal}
                 onChange={(e) => setEndLocal(e.target.value)}
                 className={inputClass}

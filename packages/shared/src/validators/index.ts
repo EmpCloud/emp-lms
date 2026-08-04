@@ -242,16 +242,16 @@ export const createComplianceAssignmentSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export const createILTSessionSchema = z.object({
-  course_id: z.string().uuid(),
+  course_id: z.string().uuid().nullable().optional(),
   title: z.string().min(2).max(300),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   instructor_id: z.number().int(),
-  location: z.string().max(500).optional(),
-  meeting_url: z.string().url().optional(),
+  location: z.string().max(500).nullable().optional(),
+  meeting_url: z.string().url().nullable().optional(),
   start_time: z.string(),
   end_time: z.string(),
-  max_attendees: z.number().int().positive(),
-  materials_url: z.string().url().optional(),
+  max_attendees: z.number().int().positive().nullable().optional(),
+  materials_url: z.string().url().nullable().optional(),
 });
 
 export const updateILTSessionSchema = createILTSessionSchema.partial().omit({ course_id: true });
