@@ -205,9 +205,28 @@ export default function CourseDetailPage() {
   const isAdmin = isAdminRole(currentUser?.role);
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>("Modules & Lessons");
+  const [ratingValue, setRatingValue] = useState(0);
+  const [ratingReview, setRatingReview] = useState("");
 
   const { data: courseRes, isLoading } = useCourse(id!);
   const enroll = useEnroll();
+  const submitRating = useMutation({
+    mutationFn: () => apiPost("/ratings", {
+      course_id: id,
+      rating: ratingValue,
+      review: ratingReview.trim() || undefined,
+    }),
+    onSuccess: () => {
+      toast.success(t("courseDetail.ratingSubmitted", { defaultValue: "Rating submitted" }));
+      setRatingValue(0);
+      setRatingReview("");
+      qc.invalidateQueries({ queryKey: ["ratings", id] });
+      qc.invalidateQueries({ queryKey: ["course", id] });
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.error?.message || t("courseDetail.ratingFailed", { defaultValue: "Unable to submit rating" }));
+    },
+  });
 
   const publishCourse = useMutation({
     mutationFn: () => apiPost(`/courses/${id}/publish`, {}),
@@ -596,7 +615,47 @@ export default function CourseDetailPage() {
       )}
 
       {activeTab === "Ratings" && (
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <div className="space-y-6 rounded-2xl bg-white p-6 shadow-sm">
+          <div className="border-b border-gray-100 pb-6">
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t("courseDetail.rateCourse", { defaultValue: "Rate this course" })}
+            </h3>
+            <div className="mt-3 flex gap-1" role="radiogroup" aria-label={t("courseDetail.rateCourse", { defaultValue: "Rate this course" })}>
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={ratingValue === value}
+                  aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                  onClick={() => setRatingValue(value)}
+                  className="rounded p-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <Star className={cn("h-7 w-7", value <= ratingValue ? "fill-amber-400 text-amber-400" : "text-gray-300")} />
+                </button>
+              ))}
+            </div>
+            <label htmlFor="course-rating-review" className="mt-4 block text-sm font-medium text-gray-700">
+              {t("courseDetail.ratingReview", { defaultValue: "Review (optional)" })}
+            </label>
+            <textarea
+              id="course-rating-review"
+              value={ratingReview}
+              onChange={(event) => setRatingReview(event.target.value)}
+              rows={3}
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            />
+            <button
+              type="button"
+              disabled={!ratingValue || submitRating.isPending}
+              onClick={() => submitRating.mutate()}
+              className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitRating.isPending
+                ? t("common.saving", { defaultValue: "Saving..." })
+                : t("courseDetail.submitRating", { defaultValue: "Submit rating" })}
+            </button>
+          </div>
           {ratings.length > 0 ? (
             <RatingDistribution ratings={ratings} />
           ) : (
