@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { apiGet, apiPut } from "@/api/client";
 import { useCategories } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import { useTheme } from "@/lib/theme";
 import CourseCategoriesSection from "./CourseCategoriesSection";
 
 interface Preferences {
@@ -126,6 +127,7 @@ function SectionCard({
 }
 
 export default function SettingsPage() {
+  const { resolvedTheme, setTheme } = useTheme();
   const { t } = useTranslation();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
   const [savedPrefs, setSavedPrefs] = useState<Preferences>(DEFAULT_PREFS);
@@ -402,8 +404,11 @@ export default function SettingsPage() {
             <Toggle
               label={t("settings.display.darkLabel")}
               description={t("settings.display.darkDesc")}
-              checked={prefs.darkMode}
-              onChange={(v) => update("darkMode", v)}
+              checked={resolvedTheme === "dark"}
+              onChange={(v) => {
+                update("darkMode", v);
+                setTheme(v ? "dark" : "light");
+              }}
             />
           </div>
         </div>
