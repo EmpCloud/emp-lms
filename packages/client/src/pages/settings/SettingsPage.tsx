@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Settings,
   Save,
@@ -128,8 +128,7 @@ export default function SettingsPage() {
   const { t } = useTranslation();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
   const [saving, setSaving] = useState(false);
-  const [hasReviewedAll, setHasReviewedAll] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
   const { data: catData } = useCategories();
   const categories: any[] = catData?.data ?? [];
   const user = useAuthStore((s) => s.user);
@@ -140,44 +139,9 @@ export default function SettingsPage() {
   // container and listen on it rather than the window. When the sentinel is
   // within ~40px of the top of its scroll container (the bottom of the
   // visible area has reached the sentinel), the user has reached the end.
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-
-    // Walk up the DOM to find the nearest scrollable ancestor.
-    let scrollParent: HTMLElement | null = el.parentElement;
-    while (scrollParent && scrollParent !== document.body) {
-      const style = getComputedStyle(scrollParent);
-      const overflowY = style.overflowY;
-      if ((overflowY === "auto" || overflowY === "scroll") && scrollParent.scrollHeight > scrollParent.clientHeight) {
-        break;
-      }
-      scrollParent = scrollParent.parentElement;
-    }
-
-    const check = () => {
-      const rect = el.getBoundingClientRect();
-      // Reached the end when the sentinel is at or above the viewport bottom
-      const viewportBottom = window.innerHeight;
-      if (rect.top <= viewportBottom) {
-        setHasReviewedAll(true);
-      }
-    };
-
-    // Initial check — in case the page is short enough to already be at the end.
-    check();
-
-    const target: HTMLElement | Window = scrollParent ?? window;
-    target.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      target.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
-
   const update = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
+    setIsDirty(true);
   };
 
   const toggleCategory = (catId: string) => {
@@ -187,12 +151,14 @@ export default function SettingsPage() {
         ? prev.preferredCategories.filter((c) => c !== catId)
         : [...prev.preferredCategories, catId],
     }));
+    setIsDirty(true);
   };
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await apiPut("/users/me/preferences", prefs);
+      setIsDirty(false);
       toast.success(t("settings.saved"));
     } catch {
       toast.error(t("settings.saveFailed"));
@@ -387,21 +353,17 @@ export default function SettingsPage() {
       {/* ── Course Categories (admins only) ──────────────────────────── */}
       {isAdmin && <CourseCategoriesSection />}
 
-      {/* Sentinel — flips hasReviewedAll to true when it scrolls into view */}
-      <div ref={sentinelRef} aria-hidden className="h-1" />
-
       {/* ── Sticky Save Bar ──────────────────────────────────────────── */}
       <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
-            {hasReviewedAll
-              ? t("settings.reviewedHint")
-              : t("settings.scrollHint")}
+            {isDirty
+              ? t("settings.unsavedHint", { defaultValue: "You have unsaved changes." })
+              : t("settings.reviewedHint")}
           </p>
           <button
             onClick={handleSave}
-            disabled={saving || !hasReviewedAll}
-            title={!hasReviewedAll ? t("settings.scrollTooltip") : undefined}
+            disabled={saving || !isDirty}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
           >
             {saving ? (
