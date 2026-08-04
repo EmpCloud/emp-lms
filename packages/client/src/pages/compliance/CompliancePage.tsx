@@ -218,7 +218,10 @@ function AssignmentModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const submitted = new FormData(e.currentTarget as HTMLFormElement);
-    const dueDate = String(submitted.get("due_date") ?? form.due_date);
+    const submittedDueDate = submitted.get("due_date");
+    const dueDate =
+      (typeof submittedDueDate === "string" ? submittedDueDate.trim() : "") ||
+      form.due_date.trim();
     // BUG-11: collect per-field errors and show them inline so a blank submit
     // gives clear feedback instead of appearing to do nothing.
     const nextErrors: Record<string, string> = {};
@@ -354,6 +357,11 @@ function AssignmentModal({
                 type="date"
                 name="due_date"
                 value={form.due_date}
+                onInput={(e) => {
+                  const value = (e.currentTarget as HTMLInputElement).value;
+                  setForm((p) => ({ ...p, due_date: value }));
+                  if (value) setErrors((current) => ({ ...current, due_date: "" }));
+                }}
                 onChange={(e) => setForm((p) => ({ ...p, due_date: e.target.value }))}
                 className={inputCls}
                 min={dayjs().format("YYYY-MM-DD")}
