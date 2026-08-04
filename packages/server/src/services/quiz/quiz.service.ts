@@ -93,7 +93,12 @@ export async function listQuizzes(orgId: number, courseId: string) {
     sort: { field: "sort_order", order: "asc" },
     limit: 1000,
   });
-  return result.data;
+  return Promise.all(
+    result.data.map(async (quiz: any) => ({
+      ...quiz,
+      questionCount: await db.count("questions", { quiz_id: quiz.id }),
+    }))
+  );
 }
 
 export async function listAllQuizzes(
