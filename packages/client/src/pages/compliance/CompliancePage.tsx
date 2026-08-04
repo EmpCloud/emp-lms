@@ -983,6 +983,7 @@ function EmployeeComplianceView() {
         </div>
 
         <select
+          aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter my compliance training by status" })}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
