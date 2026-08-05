@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Award,
@@ -322,7 +322,7 @@ function AdminCertificationsView() {
       )}
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-amber-50/70 p-12 text-center dark:from-slate-900 dark:to-amber-950/20">
           <Award className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">
             {allCerts.length === 0 ? t("certifications.noCertsIssued") : t("certifications.noMatches")}
@@ -372,12 +372,15 @@ function EmployeeCertificationsView() {
       </div>
 
       {certificates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-amber-50/70 p-12 text-center dark:from-slate-900 dark:to-amber-950/20">
           <Award className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("certifications.noCertsYet")}</h3>
           <p className="mt-1 text-sm text-gray-500">
             {t("certifications.noCertsYetBody")}
           </p>
+          <Link to="/courses" className="mt-5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+            Browse courses
+          </Link>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

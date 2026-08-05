@@ -91,13 +91,13 @@ export default function MarketplacePage() {
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-violet-50/60 p-12 text-center dark:from-slate-900 dark:to-violet-950/30">
           <Store className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("marketplace.noContentFound")}</h3>
           <p className="mt-1 text-sm text-gray-500">{t("marketplace.adjustFilters")}</p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item: any) => {
             const type = item.content_type ?? item.type;
             const thumbnail = item.thumbnail_url ?? item.thumbnail;
@@ -115,8 +115,8 @@ export default function MarketplacePage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Store className="h-10 w-10 text-gray-300" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 to-violet-950">
+                      <Store className="h-10 w-10 text-violet-300" />
                     </div>
                   )}
                   {type && <div className="absolute left-2 top-2"><TypeBadge type={type} /></div>}

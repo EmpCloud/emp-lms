@@ -32,6 +32,11 @@ export default function MyLearningPage() {
     { key: "completed", label: t("myLearning.tabCompleted") },
     { key: "all", label: t("common.all") },
   ];
+  const completedCount = enrollments.filter((item) => getProgress(item) >= 100).length;
+  const inProgressCount = enrollments.length - completedCount;
+  const averageProgress = enrollments.length
+    ? Math.round(enrollments.reduce((sum, item) => sum + getProgress(item), 0) / enrollments.length)
+    : 0;
 
   if (isLoading) {
     return (
@@ -62,6 +67,24 @@ export default function MyLearningPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">{t("myLearning.title")}</h1>
 
+      <div className="mb-7 grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/50">
+          <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-300" />
+          <p className="mt-3 text-2xl font-bold text-gray-900">{inProgressCount}</p>
+          <p className="text-sm text-gray-500">In progress</p>
+        </div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
+          <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+          <p className="mt-3 text-2xl font-bold text-gray-900">{completedCount}</p>
+          <p className="text-sm text-gray-500">Completed</p>
+        </div>
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/50">
+          <Library className="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
+          <p className="mt-3 text-2xl font-bold text-gray-900">{averageProgress}%</p>
+          <p className="text-sm text-gray-500">Average progress</p>
+        </div>
+      </div>
+
       {/* Tabs */}
       <div className="border-b border-gray-200 mb-6">
         <nav className="flex gap-6 -mb-px">
@@ -84,7 +107,7 @@ export default function MyLearningPage() {
       {/* Empty state — copy depends on which tab is active and whether the
           user has any enrollments at all. */}
       {filtered.length === 0 && (
-        <div className="text-center py-20">
+        <div className="rounded-2xl border border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-indigo-50/60 py-16 text-center dark:from-slate-900 dark:to-indigo-950/30">
           <Library className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-gray-600 mb-4">
             {enrollments.length === 0

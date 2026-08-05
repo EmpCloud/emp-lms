@@ -152,7 +152,7 @@ export default function ILTPage() {
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         </div>
       ) : sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-blue-50/60 p-12 text-center dark:from-slate-900 dark:to-blue-950/30">
           <CalendarDays className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("ilt.noSessionsFound")}</h3>
           <p className="mt-1 text-sm text-gray-500">
@@ -162,9 +162,14 @@ export default function ILTPage() {
                 ? t("ilt.noPastSessions")
                 : t("ilt.noMySessions")}
           </p>
+          {isAdmin && (
+            <button type="button" onClick={() => setShowCreate(true)} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+              <Plus className="h-4 w-4" /> {t("ilt.createSession")}
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {sessions.map((session) => {
             const full = isSessionFull(session);
             const canRegister =
