@@ -316,16 +316,6 @@ export default function CourseCategoriesSection() {
             <p className="mt-1 text-xs text-gray-500">
               {t("settings.categories.emptyBody")}
             </p>
-            {!showAdd && (
-              <button
-                type="button"
-                onClick={() => setShowAdd(true)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
-              >
-                <Plus className="h-4 w-4" />
-                {t("settings.categories.addCategory")}
-              </button>
-            )}
           </div>
         ) : (
           <ul className="divide-y divide-gray-100">
