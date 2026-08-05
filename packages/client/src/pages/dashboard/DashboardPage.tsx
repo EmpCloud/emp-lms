@@ -307,6 +307,15 @@ export default function DashboardPage() {
     certificates: showOrganizationMetrics ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned"),
     streak: t("dashboard.currentStreak"),
   };
+  const midpoint = Math.max(1, Math.floor(chartData.length / 2));
+  const previousCompletion = chartData.length > 1
+    ? Math.round(chartData.slice(0, midpoint).reduce((sum, item) => sum + item.completion, 0) / midpoint)
+    : 0;
+  const currentRows = chartData.slice(midpoint);
+  const currentCompletion = currentRows.length
+    ? Math.round(currentRows.reduce((sum, item) => sum + item.completion, 0) / currentRows.length)
+    : (chartData[0]?.completion ?? 0);
+  const completionChange = currentCompletion - previousCompletion;
 
   if (isLoading) {
     return (
@@ -468,9 +477,19 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Completion chart */}
         <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            {t("dashboard.completionRates")}
-          </h2>
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {t("dashboard.completionRates")}
+            </h2>
+            {chartData.length > 1 && (
+              <div className="text-right" title="Compares the latter half of the selected period with the earlier half">
+                <p className="text-sm font-semibold text-gray-800">{currentCompletion}% average</p>
+                <p className={`text-xs ${completionChange >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  {completionChange >= 0 ? "+" : ""}{completionChange} points vs previous period
+                </p>
+              </div>
+            )}
+          </div>
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={320}>
               <BarChart data={chartData} margin={{ bottom: 48 }}>
@@ -506,6 +525,19 @@ export default function DashboardPage() {
           ) : (
             <div className="flex h-64 items-center justify-center text-sm text-gray-400">
               {t("dashboard.noCompletionData")}
+            </div>
+          )}
+          {chartData.length > 0 && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Course / period breakdown</p>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {chartData.slice(0, 6).map((item, index) => (
+                  <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate text-gray-600" title={item.name}>{item.name}</span>
+                    <span className="font-medium text-gray-900">{item.completion}%</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
