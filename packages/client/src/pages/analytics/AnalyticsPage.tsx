@@ -156,18 +156,24 @@ export default function AnalyticsPage() {
           <div className="h-72">
             {topCourses.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topCourses} layout="vertical" margin={{ left: 10, right: 20 }}>
+                <BarChart data={topCourses} layout="vertical" margin={{ left: 16, right: 24 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                   <XAxis type="number" tick={{ fontSize: 12 }} stroke="#9ca3af" allowDecimals={false} />
                   <YAxis
                     dataKey="name"
                     type="category"
-                    width={140}
+                    width={190}
                     tick={{ fontSize: 11 }}
                     stroke="#9ca3af"
                     interval={0}
+                    tickFormatter={(name: string) =>
+                      name.length > 24 ? `${name.slice(0, 23)}…` : name
+                    }
                   />
-                  <Tooltip contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }} />
+                  <Tooltip
+                    labelFormatter={(name) => String(name)}
+                    contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
+                  />
                   <Bar dataKey="enrollments" fill="#6366f1" radius={[0, 4, 4, 0]} name={t("analytics.enrollments")} />
                 </BarChart>
               </ResponsiveContainer>
