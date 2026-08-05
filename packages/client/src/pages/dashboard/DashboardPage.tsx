@@ -411,6 +411,29 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {!hasDataError && Number(stats.totalCourses) === 0 && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5">
+          <h2 className="text-base font-semibold text-indigo-950">
+            {isAdmin ? "Set up your learning workspace" : "Start your first course"}
+          </h2>
+          <p className="mt-1 text-sm text-indigo-800">
+            {isAdmin
+              ? "Create a course and invite learners to begin tracking activity here."
+              : "Browse the catalog and enroll to see progress and recommendations."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to={isAdmin ? "/courses/create" : "/courses"} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+              {isAdmin ? "Create your first course" : "Browse courses"}
+            </Link>
+            {isAdmin && (
+              <Link to="/users" className="rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
+                Invite learners
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ── Stats Grid ──────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-gray-700">Overview cards</h2>
@@ -523,8 +546,11 @@ export default function DashboardPage() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-64 items-center justify-center text-sm text-gray-400">
-              {t("dashboard.noCompletionData")}
+            <div className="flex h-64 flex-col items-center justify-center gap-3 text-center text-sm text-gray-400">
+              <p>{t("dashboard.noCompletionData")}</p>
+              <Link to={isAdmin ? "/courses/create" : "/courses"} className="font-medium text-indigo-600 hover:text-indigo-700">
+                {isAdmin ? "Create a course" : "Find a course"}
+              </Link>
             </div>
           )}
           {chartData.length > 0 && (
@@ -585,7 +611,10 @@ export default function DashboardPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-gray-400">{t("dashboard.noRecentActivity")}</p>
+            <div className="rounded-lg bg-gray-50 p-4 text-center">
+              <p className="text-sm text-gray-500">{t("dashboard.noRecentActivity")}</p>
+              <Link to="/my-learning" className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">Open My Learning</Link>
+            </div>
           )}
           <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3">
             <div className="flex items-center gap-1">
