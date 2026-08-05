@@ -568,12 +568,12 @@ export default function CourseFormPage() {
         </section>
 
         {/* ── Sticky Submit Bar ──────────────────────────────────────── */}
-        <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
+        <div className="sticky bottom-0 z-20 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/90 dark:shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.8)]">
           <div className="mx-auto flex max-w-4xl items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => navigate("/courses")}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {t("common.cancel")}
             </button>

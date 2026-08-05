@@ -255,8 +255,10 @@ export default function CourseListPage() {
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-50 to-sky-50">
-                      <BookOpen className="h-10 w-10 text-indigo-300" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner">
+                        <BookOpen className="h-9 w-9 text-indigo-300" />
+                      </div>
                     </div>
                   )}
                   {course.difficulty && (

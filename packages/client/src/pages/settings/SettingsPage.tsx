@@ -465,7 +465,7 @@ export default function SettingsPage() {
       <div ref={sentinelRef} aria-hidden className="h-1" />
 
       {/* ── Sticky Save Bar ──────────────────────────────────────────── */}
-      <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
+      <div className="sticky bottom-0 z-20 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/90 dark:shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.8)]">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             {loadError

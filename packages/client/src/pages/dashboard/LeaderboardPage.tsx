@@ -59,16 +59,16 @@ export default function LeaderboardPage() {
 
       {/* Current User Stats */}
       {myPoints && (
-        <div className="flex flex-wrap gap-4 rounded-lg border border-brand-200 bg-brand-50 p-4">
+        <div className="flex flex-wrap gap-5 rounded-xl border border-brand-200 bg-brand-50 p-5 shadow-sm dark:border-indigo-800/70 dark:bg-gradient-to-r dark:from-slate-900 dark:to-indigo-950/80">
           <div className="flex items-center gap-2">
             <Star className="h-5 w-5 text-brand-600" />
-            <span className="text-sm font-medium text-brand-900">
+            <span className="text-sm font-medium text-brand-900 dark:text-indigo-100">
               {t("leaderboard.yourPoints")} <span className="text-lg font-bold">{formatNumber(myPoints.totalPoints ?? 0)}</span>
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Trophy className="h-5 w-5 text-brand-600" />
-            <span className="text-sm font-medium text-brand-900">
+            <span className="text-sm font-medium text-brand-900 dark:text-indigo-100">
               {t("leaderboard.rankLabel")}{" "}
               <span className="text-lg font-bold">
                 {myPoints.rank != null ? `#${myPoints.rank}` : t("leaderboard.unranked")}
@@ -77,7 +77,7 @@ export default function LeaderboardPage() {
           </div>
           <div className="flex items-center gap-2">
             <Flame className="h-5 w-5 text-orange-500" />
-            <span className="text-sm font-medium text-brand-900">
+            <span className="text-sm font-medium text-brand-900 dark:text-indigo-100">
               {t("leaderboard.streakLabel")} <span className="text-lg font-bold">{t("leaderboard.streakDays", { count: myPoints.streak ?? 0 })}</span>
             </span>
           </div>
@@ -129,9 +129,9 @@ export default function LeaderboardPage() {
           <p className="mt-1 text-sm text-gray-500">{t("leaderboard.emptyBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+            <thead className="bg-gray-50 dark:bg-slate-800/90">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   {t("leaderboard.colRank")}
@@ -150,14 +150,14 @@ export default function LeaderboardPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
               {leaders.map((entry: any, idx: number) => {
                 const rank = entry.rank ?? idx + 1; // BUG-08: real rank (ties share)
                 const isMe = entry.userId === user?.empcloudUserId;
                 return (
                   <tr
                     key={`${entry.userId ?? "user"}-row-${idx}`}
-                    className={isMe ? "bg-brand-50" : "hover:bg-gray-50"}
+                    className={isMe ? "bg-brand-50 dark:bg-indigo-950/60" : "hover:bg-gray-50 dark:bg-slate-900 dark:hover:bg-slate-800/80"}
                   >
                     <td className="whitespace-nowrap px-4 py-3 text-sm font-bold text-gray-900">
                       {rank <= 3 ? (

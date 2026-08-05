@@ -274,7 +274,7 @@ function PathCard({
   return (
     <div
       className={`bg-white border rounded-xl p-5 flex flex-col transition-shadow hover:shadow-md ${
-        mandatory ? "border-red-200 ring-1 ring-red-100" : "border-gray-200"
+        mandatory ? "border-red-200 ring-1 ring-red-100 dark:border-red-800/70 dark:ring-red-900/40" : "border-gray-200"
       }`}
     >
       {/* Badges */}
