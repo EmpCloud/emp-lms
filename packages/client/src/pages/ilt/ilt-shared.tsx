@@ -204,10 +204,10 @@ function InstructorPicker({
   const { data, isLoading } = useQuery({
     queryKey: ["users", "search", debounced],
     queryFn: () =>
-      apiGet<SearchUser[]>("/users/search", { q: debounced, limit: 20, includeSelf: 1 }),
+      apiGet<{ items: SearchUser[] }>("/users/search", { q: debounced, page_size: 20, includeSelf: 1 }),
     enabled: open,
   });
-  const users = data?.data ?? [];
+  const users = data?.data?.items ?? [];
 
   if (value != null) {
     return (

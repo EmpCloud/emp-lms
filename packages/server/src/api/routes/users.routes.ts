@@ -7,7 +7,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { authenticate, authorize } from "../middleware/auth.middleware";
 import { getEmpCloudDB } from "../../db/empcloud";
-import { sendPaginated, sendSuccess } from "../../utils/response";
+import { sendSuccess } from "../../utils/response";
 
 const router = Router();
 
@@ -50,8 +50,8 @@ router.get(
     const orgId = req.user!.empcloudOrgId;
     const callerId = req.user!.empcloudUserId;
     const q = String(req.query.q ?? "").trim();
-    const limitRaw = Number(req.query.limit);
-    const limit = Number.isInteger(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 50) : 20;
+    const limitRaw = Number(req.query.page_size ?? req.query.limit);
+    const limit = Number.isInteger(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 200) : 20;
     const pageRaw = Number(req.query.page);
     const page = Number.isInteger(pageRaw) && pageRaw > 0 ? pageRaw : 1;
     // includeSelf=1 keeps the caller in results (e.g. assigning yourself
@@ -81,7 +81,14 @@ router.get(
         .offset((page - 1) * limit),
     ]);
 
-    sendPaginated(res, users, Number(countRow?.total ?? 0), page, limit);
+    const total = Number(countRow?.total ?? 0);
+    sendSuccess(res, {
+      items: users,
+      total,
+      page,
+      page_size: limit,
+      total_pages: Math.ceil(total / limit),
+    });
   } catch (err) {
     next(err);
   }

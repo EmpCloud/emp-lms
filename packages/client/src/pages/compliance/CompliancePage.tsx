@@ -557,8 +557,8 @@ function AdminComplianceDashboard() {
   const { data: coursesData } = useCourses({ limit: 100 });
   const complianceCourses = (coursesData?.data ?? []).filter((course: any) => course.isCompliance ?? course.is_compliance);
   useEffect(() => {
-    apiGet<any[]>("/users/search", { page: 1, limit: 100, includeSelf: 1 })
-      .then((response) => setEmployees(response.data ?? []))
+    apiGet<{ items: any[] }>("/users/search", { page: 1, page_size: 100, includeSelf: 1 })
+      .then((response) => setEmployees(response.data?.items ?? []))
       .catch(() => setEmployees([]));
   }, []);
   const { data: dashboardData, isLoading: dashLoading } = useComplianceDashboard();

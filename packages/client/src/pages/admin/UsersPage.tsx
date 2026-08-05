@@ -15,6 +15,14 @@ interface OrgUser {
   role: string;
 }
 
+interface PaginatedUsers {
+  items: OrgUser[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "Super Admin",
   org_admin: "Org Admin",
@@ -53,16 +61,11 @@ export default function UsersPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["org-users", debounced, page, pageSize],
     queryFn: () =>
-      apiGet<OrgUser[]>("/users/search", { q: debounced, page, limit: pageSize, includeSelf: 1 }),
+      apiGet<PaginatedUsers>("/users/search", { q: debounced, page, page_size: pageSize, includeSelf: 1 }),
     enabled: isAdmin,
   });
-  const users = Array.isArray(data?.data) ? data!.data! : [];
-  const { data: countData } = useQuery({
-    queryKey: ["org-users-count", debounced],
-    queryFn: () => apiGet<{ total: number }>("/users/count", { q: debounced, includeSelf: 1 }),
-    enabled: isAdmin,
-  });
-  const total = countData?.data?.total ?? data?.meta?.total ?? users.length;
+  const users = data?.data?.items ?? [];
+  const total = data?.data?.total ?? 0;
 
   if (!isAdmin) {
     return (
