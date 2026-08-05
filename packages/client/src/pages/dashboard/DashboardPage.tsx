@@ -422,7 +422,7 @@ export default function DashboardPage() {
               : "Browse the catalog and enroll to see progress and recommendations."}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to={isAdmin ? "/courses/create" : "/courses"} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+            <Link to={isAdmin ? "/courses/new" : "/courses"} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
               {isAdmin ? "Create your first course" : "Browse courses"}
             </Link>
             {isAdmin && (
@@ -548,7 +548,7 @@ export default function DashboardPage() {
           ) : (
             <div className="flex h-64 flex-col items-center justify-center gap-3 text-center text-sm text-gray-400">
               <p>{t("dashboard.noCompletionData")}</p>
-              <Link to={isAdmin ? "/courses/create" : "/courses"} className="font-medium text-indigo-600 hover:text-indigo-700">
+              <Link to={isAdmin ? "/courses/new" : "/courses"} className="font-medium text-indigo-600 hover:text-indigo-700">
                 {isAdmin ? "Create a course" : "Find a course"}
               </Link>
             </div>
