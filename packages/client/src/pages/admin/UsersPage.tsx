@@ -4,6 +4,7 @@ import { useTranslation, Trans } from "react-i18next";
 import { Users, Search, Loader2, Info } from "lucide-react";
 import { apiGet } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import Pagination from "@/components/Pagination";
 
 interface OrgUser {
   id: number;
@@ -39,19 +40,24 @@ export default function UsersPage() {
 
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search.trim()), 250);
     return () => clearTimeout(timer);
   }, [search]);
 
+  useEffect(() => setPage(1), [debounced]);
+
   const { data, isLoading } = useQuery({
-    queryKey: ["org-users", debounced],
+    queryKey: ["org-users", debounced, page, pageSize],
     queryFn: () =>
-      apiGet<OrgUser[]>("/users/search", { q: debounced, limit: 50, includeSelf: 1 }),
+      apiGet<OrgUser[]>("/users/search", { q: debounced, page, limit: pageSize, includeSelf: 1 }),
     enabled: isAdmin,
   });
   const users = Array.isArray(data?.data) ? data!.data! : [];
+  const total = data?.meta?.total ?? users.length;
 
   if (!isAdmin) {
     return (
@@ -172,6 +178,14 @@ export default function UsersPage() {
           </div>
         </div>
       )}
+
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+      />
     </div>
   );
 }
