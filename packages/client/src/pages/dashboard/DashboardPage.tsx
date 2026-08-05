@@ -132,6 +132,8 @@ export default function DashboardPage() {
   const [dashboardScope, setDashboardScope] = useState<"organization" | "personal">(
     isAdmin ? "organization" : "personal",
   );
+  const [activityStatus, setActivityStatus] = useState("all");
+  const [activityPage, setActivityPage] = useState(1);
 
   // Admin gets the full analytics endpoint; employees compute from their
   // own enrollments (the analytics route is admin-only and 403s otherwise).
@@ -175,8 +177,7 @@ export default function DashboardPage() {
       const da = a.updatedAt || a.updated_at || a.enrolledAt || a.enrolled_at || "";
       const db2 = b.updatedAt || b.updated_at || b.enrolledAt || b.enrolled_at || "";
       return db2 > da ? 1 : -1;
-    })
-    .slice(0, 5);
+    });
   const nextEnrollment = recentEnrollments.find((enrollment: any) => {
     const progress = Number(
       enrollment.progressPercentage ?? enrollment.progress_percentage ?? enrollment.progress ?? 0,
@@ -188,6 +189,21 @@ export default function DashboardPage() {
   const continueLearningTo = nextCourseId
     ? `/courses/${nextCourseId}/learn`
     : "/my-learning";
+  const filteredActivity = recentEnrollments.filter((enrollment: any) => {
+    if (activityStatus === "all") return true;
+    const progress = Number(
+      enrollment.progressPercentage ?? enrollment.progress_percentage ?? enrollment.progress ?? 0,
+    );
+    return activityStatus === "completed"
+      ? enrollment.status === "completed" || progress >= 100
+      : enrollment.status !== "completed" && progress < 100;
+  });
+  const activityPageSize = 5;
+  const activityPageCount = Math.max(1, Math.ceil(filteredActivity.length / activityPageSize));
+  const visibleActivity = filteredActivity.slice(
+    (activityPage - 1) * activityPageSize,
+    activityPage * activityPageSize,
+  );
 
   // For employees: derive stats from their own enrollments + certs.
   const raw = analytics?.data ?? {};
@@ -403,12 +419,27 @@ export default function DashboardPage() {
 
         {/* Recent activity */}
         <div className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            {t("dashboard.recentActivity")}
-          </h2>
-          {Array.isArray(recentEnrollments) && recentEnrollments.length > 0 ? (
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {t("dashboard.recentActivity")}
+            </h2>
+            <select
+              aria-label="Filter recent activity by status"
+              value={activityStatus}
+              onChange={(event) => {
+                setActivityStatus(event.target.value);
+                setActivityPage(1);
+              }}
+              className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
+            >
+              <option value="all">All</option>
+              <option value="in-progress">In progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          {visibleActivity.length > 0 ? (
             <ul className="space-y-4">
-              {recentEnrollments
+              {visibleActivity
                 .filter((e: any) => e && typeof e === "object" && e.id)
                 .map((enrollment: any) => (
                 <li key={enrollment.id} className="flex items-start gap-3">
@@ -431,6 +462,32 @@ export default function DashboardPage() {
           ) : (
             <p className="text-sm text-gray-400">{t("dashboard.noRecentActivity")}</p>
           )}
+          <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Previous activity page"
+                disabled={activityPage <= 1}
+                onClick={() => setActivityPage((page) => Math.max(1, page - 1))}
+                className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-xs text-gray-500">{activityPage} / {activityPageCount}</span>
+              <button
+                type="button"
+                aria-label="Next activity page"
+                disabled={activityPage >= activityPageCount}
+                onClick={() => setActivityPage((page) => Math.min(activityPageCount, page + 1))}
+                className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+            <Link to="/my-learning" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+              View all
+            </Link>
+          </div>
         </div>
       </div>
 
