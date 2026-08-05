@@ -49,7 +49,7 @@ function StatCard({
 export default function AnalyticsPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, error, refetch } = useOverviewAnalytics();
+  const { data, isLoading, isError, error, refetch, dataUpdatedAt } = useOverviewAnalytics();
   const analytics = data?.data as any;
 
   if (!isAdminRole(user?.role)) {
@@ -107,9 +107,27 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <BarChart3 className="h-7 w-7 text-brand-600" />
-        <h1 className="text-2xl font-bold text-gray-900">{t("analytics.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BarChart3 className="h-7 w-7 text-brand-600" />
+          <h1 className="text-2xl font-bold text-gray-900">{t("analytics.title")}</h1>
+        </div>
+        <p className="text-xs text-gray-500">
+          Last updated {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        </p>
+      </div>
+
+      <div className="sr-only" aria-label="Analytics chart data tables">
+        <table>
+          <caption>Completion trend</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Completions</th></tr></thead>
+          <tbody>{completionTrend.map((item: any, index: number) => <tr key={`trend-${index}`}><th scope="row">{item.name ?? item.month}</th><td>{item.completion ?? item.completions ?? 0}</td></tr>)}</tbody>
+        </table>
+        <table>
+          <caption>Top courses by enrollment</caption>
+          <thead><tr><th scope="col">Course</th><th scope="col">Enrollments</th></tr></thead>
+          <tbody>{topCourses.map((item: any, index: number) => <tr key={`course-${index}`}><th scope="row">{item.name ?? item.title}</th><td>{item.enrollments ?? 0}</td></tr>)}</tbody>
+        </table>
       </div>
 
       {/* Stats Row */}

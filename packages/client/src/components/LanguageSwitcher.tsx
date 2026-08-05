@@ -39,11 +39,15 @@ export default function LanguageSwitcher() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors text-sm"
         title={t("nav.changeLanguage")}
+        aria-label={t("nav.changeLanguage")}
+        aria-expanded={open}
+        aria-haspopup="menu"
       >
-        <Globe className="h-4 w-4" />
+        <Globe className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline text-xs font-medium">{currentLang.flag}</span>
       </button>
 
