@@ -343,6 +343,8 @@ export async function getComplianceRecords(
     user_id?: number;
     assignment_id?: string;
     course_id?: string;
+    due_date?: string;
+    compliance_type?: string;
   }
 ) {
   const db = getDB();
@@ -358,6 +360,20 @@ export async function getComplianceRecords(
   if (filters?.user_id) queryOptions.filters!.user_id = filters.user_id;
   if (filters?.assignment_id) queryOptions.filters!.assignment_id = filters.assignment_id;
   if (filters?.course_id) queryOptions.filters!.course_id = filters.course_id;
+  if (filters?.due_date) queryOptions.filters!.due_date = filters.due_date;
+  if (filters?.compliance_type) {
+    const matchingCourses = await db.findMany<any>("courses", {
+      page: 1,
+      limit: 10000,
+      filters: { org_id: orgId, compliance_type: filters.compliance_type },
+    });
+    const courseIds = matchingCourses.data.map((course: any) => course.id);
+    if (filters.course_id && !courseIds.includes(filters.course_id)) {
+      queryOptions.filters!.course_id = "__no_matching_course__";
+    } else if (!filters.course_id) {
+      queryOptions.filters!.course_id = courseIds.length ? courseIds : ["__no_matching_course__"];
+    }
+  }
 
   const result = await db.findMany<any>("compliance_records", queryOptions);
 
