@@ -26,6 +26,7 @@ import {
 import { useNavigate, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import toast from "react-hot-toast";
+import Pagination from "@/components/Pagination";
 import {
   useMyCompliance,
   useComplianceDashboard,
@@ -546,14 +547,21 @@ function AdminComplianceDashboard() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editAssignment, setEditAssignment] = useState<any | null>(null);
   const [deleteAssignment, setDeleteAssignment] = useState<any | null>(null);
+  const [recordsPage, setRecordsPage] = useState(1);
+  const [recordsPageSize, setRecordsPageSize] = useState(10);
   const { data: dashboardData, isLoading: dashLoading } = useComplianceDashboard();
-  const recordParams = statusFilter !== "all" ? { status: statusFilter } : undefined;
+  const recordParams = {
+    page: recordsPage,
+    limit: recordsPageSize,
+    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+  };
   const { data: recordsData, isLoading: recordsLoading } = useComplianceRecords(recordParams);
   const { data: assignmentsData } = useComplianceAssignments();
   const deactivateAssignment = useDeactivateComplianceAssignment();
 
   const dashboard = dashboardData?.data as any;
   const records: any[] = recordsData?.data ?? [];
+  const recordsTotal = recordsData?.meta?.total ?? records.length;
   const assignments: any[] = assignmentsData?.data ?? [];
   const isLoading = dashLoading || recordsLoading;
 
@@ -732,7 +740,7 @@ function AdminComplianceDashboard() {
         <select
           aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter compliance records by status" })}
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setRecordsPage(1); }}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
           {STATUS_OPTIONS.map((o) => (
@@ -825,6 +833,14 @@ function AdminComplianceDashboard() {
           </table>
         </div>
       )}
+
+      <Pagination
+        page={recordsPage}
+        pageSize={recordsPageSize}
+        total={recordsTotal}
+        onPageChange={setRecordsPage}
+        onPageSizeChange={(size) => { setRecordsPageSize(size); setRecordsPage(1); }}
+      />
 
       {showCreateModal && <AssignmentModal onClose={() => setShowCreateModal(false)} />}
       {editAssignment && (
@@ -942,10 +958,13 @@ function PolicyAcceptanceCard({
 function EmployeeComplianceView() {
   const { t } = useTranslation();
   const [statusFilter, setStatusFilter] = useState("all");
-  const params = statusFilter !== "all" ? { status: statusFilter } : undefined;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const params = { page, limit: pageSize, ...(statusFilter !== "all" ? { status: statusFilter } : {}) };
   const { data, isLoading, refetch } = useMyCompliance(params);
   const { data: acceptancesData } = usePolicyAcceptances();
   const items: any[] = data?.data ?? [];
+  const total = data?.meta?.total ?? items.length;
   const acceptances: any[] = acceptancesData?.data ?? [];
   const navigate = useNavigate();
 
@@ -986,7 +1005,7 @@ function EmployeeComplianceView() {
         <select
           aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter my compliance training by status" })}
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
           {STATUS_OPTIONS.map((o) => (
@@ -1113,6 +1132,8 @@ function EmployeeComplianceView() {
           </table>
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }
