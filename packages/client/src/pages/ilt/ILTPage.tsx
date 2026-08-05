@@ -11,6 +11,7 @@ import {
   Clock,
   UserCheck,
   Plus,
+  Search,
 } from "lucide-react";
 import dayjs from "dayjs";
 import toast from "react-hot-toast";
@@ -41,6 +42,7 @@ export default function ILTPage() {
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
 
   // Stable "now" so react-query keys don't churn on every render
@@ -86,7 +88,12 @@ export default function ILTPage() {
   );
 
   const sessions: IltSession[] = (data?.data ?? []).map(normalizeSession);
-  const visibleSessions = sessions.slice((page - 1) * pageSize, page * pageSize);
+  const filteredSessions = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return sessions;
+    return sessions.filter((session: any) => [session.title, session.courseTitle, session.instructorName, session.location].some((value) => String(value ?? "").toLowerCase().includes(term)));
+  }, [sessions, search]);
+  const visibleSessions = filteredSessions.slice((page - 1) * pageSize, page * pageSize);
 
   const handleRegister = async (e: React.MouseEvent, sessionId: string) => {
     // The card is wrapped in a <Link>; keep the click from navigating
@@ -131,6 +138,12 @@ export default function ILTPage() {
           </button>
         )}
       </div>
+
+      <label className="relative block max-w-md">
+        <span className="sr-only">Search live training</span>
+        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search sessions, instructors, or locations" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
+      </label>
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
@@ -263,7 +276,7 @@ export default function ILTPage() {
         </div>
       )}
 
-      <Pagination page={page} pageSize={pageSize} total={sessions.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
+      <Pagination page={page} pageSize={pageSize} total={filteredSessions.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       <SessionFormModal
         open={showCreate}

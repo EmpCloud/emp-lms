@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clock, Calendar, Play, CheckCircle, Library, RefreshCw } from "lucide-react";
+import { BookOpen, Clock, Calendar, Play, CheckCircle, Library, RefreshCw, Search } from "lucide-react";
 import { useMyEnrollments } from "@/api/hooks";
 import { formatDate } from "@/lib/utils";
 import Pagination from "@/components/Pagination";
@@ -20,15 +20,18 @@ export default function MyLearningPage() {
   const [tab, setTab] = useState<Tab>("in-progress");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
   const { data, isLoading, isError, isFetching, refetch } = useMyEnrollments();
 
   const enrollments: any[] = data?.data ?? [];
 
   const filtered = useMemo(() => {
-    if (tab === "in-progress") return enrollments.filter((e) => getProgress(e) < 100);
-    if (tab === "completed") return enrollments.filter((e) => getProgress(e) >= 100);
-    return enrollments;
-  }, [enrollments, tab]);
+    const byTab = tab === "in-progress"
+      ? enrollments.filter((e) => getProgress(e) < 100)
+      : tab === "completed" ? enrollments.filter((e) => getProgress(e) >= 100) : enrollments;
+    const term = search.trim().toLowerCase();
+    return term ? byTab.filter((e) => String(e.course_title ?? e.courseTitle ?? "").toLowerCase().includes(term)) : byTab;
+  }, [enrollments, tab, search]);
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "in-progress", label: t("myLearning.tabInProgress") },
@@ -107,6 +110,11 @@ export default function MyLearningPage() {
           ))}
         </nav>
       </div>
+      <label className="relative mb-6 block max-w-md">
+        <span className="sr-only">Search your learning</span>
+        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search courses" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
+      </label>
 
       {/* Empty state — copy depends on which tab is active and whether the
           user has any enrollments at all. */}
