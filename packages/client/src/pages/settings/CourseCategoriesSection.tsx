@@ -120,6 +120,7 @@ export default function CourseCategoriesSection() {
   const [showAdd, setShowAdd] = useState(false);
   const [addName, setAddName] = useState("");
   const [addDesc, setAddDesc] = useState("");
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -139,9 +140,18 @@ export default function CourseCategoriesSection() {
       setShowAdd(false);
       setAddName("");
       setAddDesc("");
+      setCreateError(null);
       invalidate();
     },
-    onError: (err: any) => toast.error(errMsg(err, t("settings.categories.createFailed"))),
+    onError: (err: any) => {
+      const details = err?.response?.data?.error?.details;
+      const detailText = details
+        ? Object.values(details).flat().filter(Boolean).join(" ")
+        : "";
+      const message = detailText || errMsg(err, t("settings.categories.createFailed"));
+      setCreateError(message);
+      toast.error(message);
+    },
   });
 
   const updateMut = useMutation({
@@ -174,6 +184,7 @@ export default function CourseCategoriesSection() {
       toast.error(t("settings.categories.nameRequired"));
       return;
     }
+    setCreateError(null);
     createMut.mutate({ name, description: addDesc.trim() || undefined });
   };
 
@@ -223,6 +234,15 @@ export default function CourseCategoriesSection() {
         {showAdd && (
           <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
             <div className="space-y-3">
+              {createError && (
+                <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <p className="font-medium">{t("settings.categories.createFailed")}</p>
+                  <p className="mt-1">{createError}</p>
+                  <button type="button" onClick={submitAdd} className="mt-2 font-semibold underline">
+                    {t("common.retry", { defaultValue: "Try again" })}
+                  </button>
+                </div>
+              )}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
                   {t("common.name")} <span className="text-red-500">*</span>
@@ -257,6 +277,7 @@ export default function CourseCategoriesSection() {
                     setShowAdd(false);
                     setAddName("");
                     setAddDesc("");
+                    setCreateError(null);
                   }}
                   disabled={createMut.isPending}
                   className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
