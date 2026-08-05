@@ -199,6 +199,7 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/courses" element={<CourseListPage />} />
             <Route path="/courses/new" element={<CourseFormPage />} />
+            <Route path="/courses/create" element={<Navigate to="/courses/new" replace />} />
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/courses/:id/edit" element={<CourseFormPage />} />
             <Route path="/courses/:id/builder" element={<CourseBuilderPage />} />
