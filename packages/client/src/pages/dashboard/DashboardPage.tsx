@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -12,6 +12,7 @@ import {
   LayoutGrid,
   AlertTriangle,
   RefreshCw,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   BarChart,
@@ -134,6 +135,39 @@ export default function DashboardPage() {
   );
   const [activityStatus, setActivityStatus] = useState("all");
   const [activityPage, setActivityPage] = useState(1);
+  const cardIds = ["courses", "enrollments", "completed", "certificates", "streak"];
+  const [hiddenCards, setHiddenCards] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lms-dashboard-hidden-cards") ?? "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [cardOrder, setCardOrder] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lms-dashboard-card-order") ?? "null");
+      return Array.isArray(saved) && saved.length === cardIds.length ? saved : cardIds;
+    } catch {
+      return cardIds;
+    }
+  });
+  const [customizing, setCustomizing] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("lms-dashboard-hidden-cards", JSON.stringify(hiddenCards));
+    localStorage.setItem("lms-dashboard-card-order", JSON.stringify(cardOrder));
+  }, [hiddenCards, cardOrder]);
+  const moveCard = (id: string, direction: -1 | 1) => {
+    setCardOrder((current) => {
+      const index = current.indexOf(id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
 
   // Admin gets the full analytics endpoint; employees compute from their
   // own enrollments (the analytics route is admin-only and 403s otherwise).
@@ -264,6 +298,14 @@ export default function DashboardPage() {
         }));
 
   /* ── Loading state ─────────────────────────────────────────────────── */
+  const cardLabels: Record<string, string> = {
+    courses: t("dashboard.totalCourses"),
+    enrollments: showOrganizationMetrics ? t("dashboard.enrollments") : t("dashboard.myEnrollments"),
+    completed: t("dashboard.completed"),
+    certificates: showOrganizationMetrics ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned"),
+    streak: t("dashboard.currentStreak"),
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-6 p-6">
@@ -359,42 +401,60 @@ export default function DashboardPage() {
       )}
 
       {/* ── Stats Grid ──────────────────────────────────────────────────── */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-gray-700">Overview cards</h2>
+        <button type="button" onClick={() => setCustomizing((value) => !value)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">
+          <SlidersHorizontal className="h-4 w-4" /> Customize
+        </button>
+      </div>
+      {customizing && (
+        <ul className="grid gap-2 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Customize dashboard cards">
+          {cardOrder.map((id, index) => (
+            <li key={id} className="flex items-center gap-2 rounded-lg border border-gray-100 px-3 py-2">
+              <input id={`dashboard-card-${id}`} type="checkbox" checked={!hiddenCards.includes(id)} onChange={() => setHiddenCards((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])} />
+              <label htmlFor={`dashboard-card-${id}`} className="flex-1 text-sm text-gray-700">{cardLabels[id]}</label>
+              <button type="button" aria-label={`Move ${cardLabels[id]} up`} disabled={index === 0} onClick={() => moveCard(id, -1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↑</button>
+              <button type="button" aria-label={`Move ${cardLabels[id]} down`} disabled={index === cardOrder.length - 1} onClick={() => moveCard(id, 1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↓</button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <StatCard
+        {!hiddenCards.includes("courses") && <div style={{ order: cardOrder.indexOf("courses") }}><StatCard
           label={t("dashboard.totalCourses")}
           value={hasDataError ? "—" : (stats?.totalCourses ?? 0)}
           icon={<BookOpen className="h-5 w-5 text-indigo-600" />}
           color="bg-indigo-50"
           to="/courses"
-        />
-        <StatCard
+        /></div>}
+        {!hiddenCards.includes("enrollments") && <div style={{ order: cardOrder.indexOf("enrollments") }}><StatCard
           label={showOrganizationMetrics ? t("dashboard.enrollments") : t("dashboard.myEnrollments")}
           value={hasDataError ? "—" : (stats?.myEnrollments ?? 0)}
           icon={<Users className="h-5 w-5 text-sky-600" />}
           color="bg-sky-50"
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
-        />
-        <StatCard
+        /></div>}
+        {!hiddenCards.includes("completed") && <div style={{ order: cardOrder.indexOf("completed") }}><StatCard
           label={t("dashboard.completed")}
           value={hasDataError ? "—" : (stats?.completed ?? 0)}
           icon={<Award className="h-5 w-5 text-emerald-600" />}
           color="bg-emerald-50"
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
-        />
-        <StatCard
+        /></div>}
+        {!hiddenCards.includes("certificates") && <div style={{ order: cardOrder.indexOf("certificates") }}><StatCard
           label={showOrganizationMetrics ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned")}
           value={hasDataError ? "—" : (stats?.certificatesEarned ?? 0)}
           icon={<Award className="h-5 w-5 text-amber-600" />}
           color="bg-amber-50"
           to={showOrganizationMetrics ? "/certifications" : "/certifications?view=my"}
-        />
-        <StatCard
+        /></div>}
+        {!hiddenCards.includes("streak") && <div style={{ order: cardOrder.indexOf("streak") }}><StatCard
           label={t("dashboard.currentStreak")}
           value={t("dashboard.streakDays", { count: stats?.currentStreak ?? 0 })}
           icon={<Flame className="h-5 w-5 text-rose-600" />}
           color="bg-rose-50"
           to="/leaderboard"
-        />
+        /></div>}
       </div>
 
       {/* ── Chart + Activity ────────────────────────────────────────────── */}
