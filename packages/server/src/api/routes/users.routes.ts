@@ -13,6 +13,33 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get(
+  "/count",
+  authorize("super_admin", "org_admin", "hr_admin"),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const orgId = req.user!.empcloudOrgId;
+      const callerId = req.user!.empcloudUserId;
+      const q = String(req.query.q ?? "").trim();
+      const includeSelf = req.query.includeSelf === "1";
+      let query = getEmpCloudDB()("users").where({ organization_id: orgId, status: 1 });
+      if (!includeSelf) query = query.whereNot("id", callerId);
+      if (q) {
+        query = query.andWhere((qb) => {
+          qb.where("first_name", "like", `%${q}%`)
+            .orWhere("last_name", "like", `%${q}%`)
+            .orWhere("email", "like", `%${q}%`)
+            .orWhereRaw("CONCAT_WS(' ', first_name, last_name) LIKE ?", [`%${q}%`]);
+        });
+      }
+      const row = await query.count<{ total: number }>("id as total").first();
+      sendSuccess(res, { total: Number(row?.total ?? 0) });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 // GET /users/search?q=&limit=20 — admin-only: its consumers (instructor and
 // attendee pickers) are admin flows, and it exposes the org's email directory.
 router.get(

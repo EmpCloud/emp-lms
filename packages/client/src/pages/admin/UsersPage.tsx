@@ -57,7 +57,12 @@ export default function UsersPage() {
     enabled: isAdmin,
   });
   const users = Array.isArray(data?.data) ? data!.data! : [];
-  const total = data?.meta?.total ?? users.length;
+  const { data: countData } = useQuery({
+    queryKey: ["org-users-count", debounced],
+    queryFn: () => apiGet<{ total: number }>("/users/count", { q: debounced, includeSelf: 1 }),
+    enabled: isAdmin,
+  });
+  const total = countData?.data?.total ?? data?.meta?.total ?? users.length;
 
   if (!isAdmin) {
     return (
@@ -173,7 +178,7 @@ export default function UsersPage() {
           </div>
           <div className="border-t border-gray-200 bg-gray-50 px-6 py-3">
             <p className="text-sm text-gray-500">
-              {t("users.showingCount", { count: users.length })}
+              Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total} users
             </p>
           </div>
         </div>
