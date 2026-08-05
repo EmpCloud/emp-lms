@@ -22,6 +22,7 @@ import {
 import CertificateDownload from "@/components/lms/CertificateDownload";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDate } from "@/lib/utils";
+import PageQueryError from "@/components/PageQueryError";
 
 function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
@@ -258,7 +259,7 @@ function AdminCertificationsView() {
   const { t } = useTranslation();
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
   const [search, setSearch] = useState("");
-  const { data, isLoading } = useAllCertificates({ limit: 100 });
+  const { data, isLoading, isError, error, refetch } = useAllCertificates({ limit: 100 });
 
   const allCerts: any[] = data?.data?.data ?? data?.data ?? [];
 
@@ -280,6 +281,10 @@ function AdminCertificationsView() {
         <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
       </div>
     );
+  }
+
+  if (isError) {
+    return <PageQueryError title="Certificates could not be loaded" error={error} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -344,7 +349,7 @@ function AdminCertificationsView() {
 /* ── Employee View: own certificates ────────────────────────────────────── */
 function EmployeeCertificationsView() {
   const { t } = useTranslation();
-  const { data, isLoading } = useMyCertificates();
+  const { data, isLoading, isError, error, refetch } = useMyCertificates();
   const certificates: any[] = data?.data ?? [];
 
   if (isLoading) {
@@ -353,6 +358,10 @@ function EmployeeCertificationsView() {
         <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
       </div>
     );
+  }
+
+  if (isError) {
+    return <PageQueryError title="Certificates could not be loaded" error={error} onRetry={() => void refetch()} />;
   }
 
   return (

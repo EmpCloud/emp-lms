@@ -34,6 +34,19 @@ function errMsg(err: any, fallback: string): string {
   return err?.response?.data?.error?.message || fallback;
 }
 
+function categoryCreateError(err: any): string {
+  const endpoint = "POST /api/v1/courses/categories";
+  const status = err?.response?.status;
+  const serverMessage = err?.response?.data?.error?.message;
+  if (!err?.response) {
+    return `${endpoint} could not reach the LMS API. Confirm that the server and MySQL are running, then try again.`;
+  }
+  if (status >= 500) {
+    return `${endpoint} returned HTTP ${status}. ${serverMessage || "The server could not store the category."} Check the LMS database connection and migrations, then try again.`;
+  }
+  return `${endpoint} returned HTTP ${status ?? "error"}. ${serverMessage || err?.message || "The category was not accepted."}`;
+}
+
 // ── Delete confirmation modal (no native confirm) ───────────────────────────
 function DeleteCategoryModal({
   category,
@@ -148,9 +161,8 @@ export default function CourseCategoriesSection() {
       const detailText = details
         ? Object.values(details).flat().filter(Boolean).join(" ")
         : "";
-      const message = detailText || errMsg(err, t("settings.categories.createFailed"));
+      const message = detailText || categoryCreateError(err);
       setCreateError(message);
-      toast.error(message);
     },
   });
 

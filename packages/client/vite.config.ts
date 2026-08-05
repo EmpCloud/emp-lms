@@ -23,6 +23,19 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: apiTarget,
           changeOrigin: true,
+          configure(proxy) {
+            proxy.on("error", (_error, req, res) => {
+              if (!("writeHead" in res) || res.headersSent) return;
+              res.writeHead(503, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({
+                success: false,
+                error: {
+                  code: "LMS_API_UNAVAILABLE",
+                  message: `The LMS API at ${apiTarget} is unavailable. Start MySQL and the LMS server, then retry ${req.method} ${req.url}.`,
+                },
+              }));
+            });
+          },
         },
       },
     },
