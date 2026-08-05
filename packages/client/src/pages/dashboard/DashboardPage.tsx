@@ -71,16 +71,18 @@ interface StatCardProps {
   value: number | string;
   icon: React.ReactNode;
   color: string;
+  description?: string;
   /** When set, the card becomes a clickable link to this route. */
   to?: string;
 }
 
-function StatCard({ label, value, icon, color, to }: StatCardProps) {
+function StatCard({ label, value, icon, color, description, to }: StatCardProps) {
   const body = (
     <>
       <div className={`mb-3 inline-flex rounded-lg p-2.5 ${color}`}>{icon}</div>
       <p className="text-sm font-medium text-gray-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+      {description && <p className="mt-2 text-xs text-gray-400">{description}</p>}
     </>
   );
 
@@ -425,6 +427,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.totalCourses ?? 0)}
           icon={<BookOpen className="h-5 w-5 text-indigo-600" />}
           color="bg-indigo-50"
+          description="Open the course catalog"
           to="/courses"
         /></div>}
         {!hiddenCards.includes("enrollments") && <div style={{ order: cardOrder.indexOf("enrollments") }}><StatCard
@@ -432,6 +435,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.myEnrollments ?? 0)}
           icon={<Users className="h-5 w-5 text-sky-600" />}
           color="bg-sky-50"
+          description={showOrganizationMetrics ? "View enrollment analytics" : "View your learning"}
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         /></div>}
         {!hiddenCards.includes("completed") && <div style={{ order: cardOrder.indexOf("completed") }}><StatCard
@@ -439,6 +443,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.completed ?? 0)}
           icon={<Award className="h-5 w-5 text-emerald-600" />}
           color="bg-emerald-50"
+          description="Review completed learning"
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         /></div>}
         {!hiddenCards.includes("certificates") && <div style={{ order: cardOrder.indexOf("certificates") }}><StatCard
@@ -446,6 +451,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.certificatesEarned ?? 0)}
           icon={<Award className="h-5 w-5 text-amber-600" />}
           color="bg-amber-50"
+          description="Open certificates"
           to={showOrganizationMetrics ? "/certifications" : "/certifications?view=my"}
         /></div>}
         {!hiddenCards.includes("streak") && <div style={{ order: cardOrder.indexOf("streak") }}><StatCard
@@ -453,6 +459,7 @@ export default function DashboardPage() {
           value={t("dashboard.streakDays", { count: stats?.currentStreak ?? 0 })}
           icon={<Flame className="h-5 w-5 text-rose-600" />}
           color="bg-rose-50"
+          description="See leaderboard details"
           to="/leaderboard"
         /></div>}
       </div>
