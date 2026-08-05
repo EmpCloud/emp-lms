@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { useOverviewAnalytics } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import PageQueryError from "@/components/PageQueryError";
 import { formatNumber } from "@/lib/utils";
 
 const PIE_COLORS = ["#6366f1", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899"];
@@ -48,7 +49,7 @@ function StatCard({
 export default function AnalyticsPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const { data, isLoading } = useOverviewAnalytics();
+  const { data, isLoading, isError, error, refetch } = useOverviewAnalytics();
   const analytics = data?.data as any;
 
   if (!isAdminRole(user?.role)) {
@@ -67,6 +68,10 @@ export default function AnalyticsPage() {
         <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
       </div>
     );
+  }
+
+  if (isError) {
+    return <PageQueryError title="Analytics could not be loaded" error={error} onRetry={() => void refetch()} />;
   }
 
   const stats = [

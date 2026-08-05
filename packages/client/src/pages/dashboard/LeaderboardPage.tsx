@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLeaderboard, useMyPoints } from "@/api/hooks";
 import { useAuthStore } from "@/lib/auth-store";
 import { formatNumber } from "@/lib/utils";
+import PageQueryError from "@/components/PageQueryError";
 
 function initials(name: string) {
   return name
@@ -22,8 +23,8 @@ const PODIUM_STYLES: Record<number, { ring: string; bg: string; text: string }> 
 export default function LeaderboardPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const { data: lbData, isLoading: lbLoading } = useLeaderboard();
-  const { data: ptsData, isLoading: ptsLoading } = useMyPoints();
+  const { data: lbData, isLoading: lbLoading, isError: lbError, error: leaderboardError, refetch: refetchLeaderboard } = useLeaderboard();
+  const { data: ptsData, isLoading: ptsLoading, isError: ptsError, error: pointsError, refetch: refetchPoints } = useMyPoints();
 
   const leaders: any[] = lbData?.data ?? [];
   const myPoints = ptsData?.data as any;
@@ -33,6 +34,16 @@ export default function LeaderboardPage() {
       <div className="flex h-64 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
       </div>
+    );
+  }
+
+  if (lbError || ptsError) {
+    return (
+      <PageQueryError
+        title="Leaderboard could not be loaded"
+        error={leaderboardError ?? pointsError}
+        onRetry={() => { void refetchLeaderboard(); void refetchPoints(); }}
+      />
     );
   }
 
