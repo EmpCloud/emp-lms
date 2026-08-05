@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   RefreshCw,
   SlidersHorizontal,
+  Info,
 } from "lucide-react";
 import {
   BarChart,
@@ -79,10 +80,10 @@ interface StatCardProps {
 function StatCard({ label, value, icon, color, description, to }: StatCardProps) {
   const body = (
     <>
-      <div className={`mb-3 inline-flex rounded-lg p-2.5 ${color}`}>{icon}</div>
-      <p className="text-sm font-medium text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
-      {description && <p className="mt-2 text-xs text-gray-400">{description}</p>}
+      <div className={`mb-2 inline-flex rounded-lg p-2 sm:mb-3 sm:p-2.5 ${color}`}>{icon}</div>
+      <p className="text-xs font-medium text-gray-500 sm:text-sm">{label}</p>
+      <p className="mt-1 text-xl font-bold text-gray-900 sm:text-2xl">{value}</p>
+      {description && <p className="mt-2 hidden text-xs text-gray-400 sm:block">{description}</p>}
     </>
   );
 
@@ -90,7 +91,7 @@ function StatCard({ label, value, icon, color, description, to }: StatCardProps)
     return (
       <Link
         to={to}
-        className="block rounded-2xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-200"
+        className="block h-full rounded-xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:rounded-2xl sm:p-5"
       >
         {body}
       </Link>
@@ -98,7 +99,7 @@ function StatCard({ label, value, icon, color, description, to }: StatCardProps)
   }
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md">
+    <div className="rounded-xl bg-white p-3 shadow-sm transition hover:shadow-md sm:rounded-2xl sm:p-5">
       {body}
     </div>
   );
@@ -316,11 +317,16 @@ export default function DashboardPage() {
     ? Math.round(currentRows.reduce((sum, item) => sum + item.completion, 0) / currentRows.length)
     : (chartData[0]?.completion ?? 0);
   const completionChange = currentCompletion - previousCompletion;
+  const completionIsCount = showOrganizationMetrics;
+  const completionUnit = completionIsCount ? "completions" : "%";
+  const completionDefinition = completionIsCount
+    ? "Monthly number of course completions. This is a count, not the organization completion-rate percentage shown in Analytics."
+    : "Progress percentage for each of your courses during the selected period.";
 
   if (isLoading) {
     return (
       <div className="space-y-6 p-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <StatSkeleton key={i} />
           ))}
@@ -453,7 +459,7 @@ export default function DashboardPage() {
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         {!hiddenCards.includes("courses") && <div style={{ order: cardOrder.indexOf("courses") }}><StatCard
           label={t("dashboard.totalCourses")}
           value={hasDataError ? "—" : (stats?.totalCourses ?? 0)}
@@ -501,14 +507,20 @@ export default function DashboardPage() {
         {/* Completion chart */}
         <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <h2 className="text-lg font-semibold text-gray-900">
-              {t("dashboard.completionRates")}
-            </h2>
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+                {completionIsCount ? "Course completions by month" : t("dashboard.completionRates")}
+                <span title={completionDefinition} aria-label={completionDefinition} tabIndex={0} className="inline-flex rounded text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </h2>
+              <p className="mt-1 text-xs text-gray-500">{completionDefinition}</p>
+            </div>
             {chartData.length > 1 && (
               <div className="text-right" title="Compares the latter half of the selected period with the earlier half">
-                <p className="text-sm font-semibold text-gray-800">{currentCompletion}% average</p>
+                <p className="text-sm font-semibold text-gray-800">{currentCompletion}{completionIsCount ? "" : "%"} average</p>
                 <p className={`text-xs ${completionChange >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-                  {completionChange >= 0 ? "+" : ""}{completionChange} points vs previous period
+                  {completionChange >= 0 ? "+" : ""}{completionChange} {completionIsCount ? "completions" : "points"} vs previous period
                 </p>
               </div>
             )}
@@ -531,11 +543,12 @@ export default function DashboardPage() {
                 <YAxis
                   tick={{ fontSize: 12 }}
                   stroke="#9ca3af"
-                  domain={[0, 100]}
-                  tickFormatter={(v: number) => `${v}%`}
+                  domain={completionIsCount ? [0, "auto"] : [0, 100]}
+                  tickFormatter={(v: number) => completionIsCount ? String(v) : `${v}%`}
                 />
                 <Tooltip
-                  formatter={(value: number) => [`${value}%`, t("dashboard.completion")]}
+                  labelFormatter={(name) => String(name)}
+                  formatter={(value: number) => [completionIsCount ? `${value} completions` : `${value}%`, completionIsCount ? "Completed courses" : t("dashboard.completion")]}
                   contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
                 />
                 <Bar
@@ -555,15 +568,20 @@ export default function DashboardPage() {
           )}
           {chartData.length > 0 && (
             <div className="mt-4 border-t border-gray-100 pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Course / period breakdown</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{completionIsCount ? "Monthly completion breakdown" : "Course progress breakdown"}</p>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {chartData.slice(0, 6).map((item, index) => (
                   <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 text-sm">
                     <span className="truncate text-gray-600" title={item.name}>{item.name}</span>
-                    <span className="font-medium text-gray-900">{item.completion}%</span>
+                    <span className="font-medium text-gray-900">{item.completion}{completionIsCount ? "" : "%"}</span>
                   </li>
                 ))}
               </ul>
+              <table className="sr-only">
+                <caption>{completionIsCount ? "Monthly course completion counts" : "Course progress percentages"}</caption>
+                <thead><tr><th scope="col">Course or period</th><th scope="col">{completionUnit}</th></tr></thead>
+                <tbody>{chartData.map((item, index) => <tr key={`accessible-${item.name}-${index}`}><th scope="row">{item.name}</th><td>{item.completion}</td></tr>)}</tbody>
+              </table>
             </div>
           )}
         </div>
