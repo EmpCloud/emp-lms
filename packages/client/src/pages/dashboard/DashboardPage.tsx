@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -127,6 +128,10 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const [periodDays, setPeriodDays] = useState("90");
+  const [dashboardScope, setDashboardScope] = useState<"organization" | "personal">(
+    isAdmin ? "organization" : "personal",
+  );
 
   // Admin gets the full analytics endpoint; employees compute from their
   // own enrollments (the analytics route is admin-only and 403s otherwise).
@@ -156,7 +161,16 @@ export default function DashboardPage() {
   const myCertsList: any[] = certs?.data ?? [];
 
   // Recent enrollments — sorted by most recent activity
-  const recentEnrollments: any[] = [...myEnrollmentList]
+  const periodStart = periodDays === "all"
+    ? null
+    : Date.now() - Number(periodDays) * 24 * 60 * 60 * 1000;
+  const periodEnrollments = myEnrollmentList.filter((enrollment: any) => {
+    if (!periodStart) return true;
+    const value = enrollment.updatedAt || enrollment.updated_at || enrollment.enrolledAt || enrollment.enrolled_at;
+    const timestamp = value ? new Date(value).getTime() : 0;
+    return timestamp >= periodStart;
+  });
+  const recentEnrollments: any[] = [...periodEnrollments]
     .sort((a: any, b: any) => {
       const da = a.updatedAt || a.updated_at || a.enrolledAt || a.enrolled_at || "";
       const db2 = b.updatedAt || b.updated_at || b.enrolledAt || b.enrolled_at || "";
@@ -177,10 +191,11 @@ export default function DashboardPage() {
 
   // For employees: derive stats from their own enrollments + certs.
   const raw = analytics?.data ?? {};
-  const completedEnrollments = myEnrollmentList.filter(
+  const completedEnrollments = periodEnrollments.filter(
     (e: any) => e.status === "completed",
   );
-  const stats = isAdmin
+  const showOrganizationMetrics = isAdmin && dashboardScope === "organization";
+  const stats = showOrganizationMetrics
     ? {
         totalCourses: raw.total_courses ?? raw.totalCourses ?? 0,
         myEnrollments: raw.total_enrollments ?? raw.myEnrollments ?? 0,
@@ -191,8 +206,8 @@ export default function DashboardPage() {
         completionByMonth: raw.completion_by_month ?? raw.completionByMonth ?? [],
       }
     : {
-        totalCourses: myEnrollmentList.length,
-        myEnrollments: myEnrollmentList.length,
+        totalCourses: periodEnrollments.length,
+        myEnrollments: periodEnrollments.length,
         completed: completedEnrollments.length,
         certificatesEarned: myCertsList.length,
         currentStreak: myStreak,
@@ -210,7 +225,7 @@ export default function DashboardPage() {
           name: r.name ?? r.month ?? "",
           completion: Number(r.completion ?? r.completions ?? 0),
         }))
-      : myEnrollmentList.slice(0, 8).map((e: any) => ({
+      : periodEnrollments.slice(0, 8).map((e: any) => ({
           // Keep the full title in the data — the X axis truncates via
           // tickFormatter and the tooltip shows the complete name.
           name: e.course_title ?? e.courseTitle ?? e.course?.title ?? "Course",
@@ -239,11 +254,41 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 p-6">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">{t("dashboard.title")}</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {t("dashboard.welcome")}
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{t("dashboard.title")}</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {t("dashboard.welcome")}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3" aria-label="Dashboard filters">
+          <label className="text-xs font-medium text-gray-600">
+            Period
+            <select
+              value={periodDays}
+              onChange={(event) => setPeriodDays(event.target.value)}
+              className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+            >
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last 12 months</option>
+              <option value="all">All time</option>
+            </select>
+          </label>
+          {isAdmin && (
+            <label className="text-xs font-medium text-gray-600">
+              Scope
+              <select
+                value={dashboardScope}
+                onChange={(event) => setDashboardScope(event.target.value as "organization" | "personal")}
+                className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
+              >
+                <option value="organization">Organization</option>
+                <option value="personal">My learning</option>
+              </select>
+            </label>
+          )}
+        </div>
       </div>
 
       {hasDataError && (
@@ -281,25 +326,25 @@ export default function DashboardPage() {
           to="/courses"
         />
         <StatCard
-          label={isAdmin ? t("dashboard.enrollments") : t("dashboard.myEnrollments")}
+          label={showOrganizationMetrics ? t("dashboard.enrollments") : t("dashboard.myEnrollments")}
           value={hasDataError ? "—" : (stats?.myEnrollments ?? 0)}
           icon={<Users className="h-5 w-5 text-sky-600" />}
           color="bg-sky-50"
-          to={isAdmin ? "/analytics" : "/my-learning"}
+          to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         />
         <StatCard
           label={t("dashboard.completed")}
           value={hasDataError ? "—" : (stats?.completed ?? 0)}
           icon={<Award className="h-5 w-5 text-emerald-600" />}
           color="bg-emerald-50"
-          to={isAdmin ? "/analytics" : "/my-learning"}
+          to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         />
         <StatCard
-          label={isAdmin ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned")}
+          label={showOrganizationMetrics ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned")}
           value={hasDataError ? "—" : (stats?.certificatesEarned ?? 0)}
           icon={<Award className="h-5 w-5 text-amber-600" />}
           color="bg-amber-50"
-          to={isAdmin ? "/certifications" : "/certifications?view=my"}
+          to={showOrganizationMetrics ? "/certifications" : "/certifications?view=my"}
         />
         <StatCard
           label={t("dashboard.currentStreak")}
