@@ -260,23 +260,23 @@ function AdminCertificationsView() {
   const { t } = useTranslation();
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const { data, isLoading, isError, error, refetch } = useAllCertificates({ limit: 100 });
 
   const allCerts: any[] = data?.data?.data ?? data?.data ?? [];
 
-  const filtered = search.trim()
-    ? allCerts.filter((c: any) => {
+  const filtered = allCerts.filter((c: any) => {
         const q = search.toLowerCase();
-        return (
+        const matchesSearch = !q.trim() || (
           c.certificateNumber?.toLowerCase().includes(q) ||
           c.courseName?.toLowerCase().includes(q) ||
           c.userName?.toLowerCase().includes(q) ||
           c.userEmail?.toLowerCase().includes(q)
         );
-      })
-    : allCerts;
+        return matchesSearch && (statusFilter === "all" || String(c.status ?? "active") === statusFilter);
+      });
   const visibleCertificates = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   if (isLoading) {
@@ -314,7 +314,8 @@ function AdminCertificationsView() {
       </div>
 
       {allCerts.length > 0 && (
-        <div className="relative">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+          <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
@@ -322,6 +323,8 @@ function AdminCertificationsView() {
             placeholder={t("certifications.searchPlaceholder")}
             className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
           />
+          </div>
+          <select aria-label="Filter certificates by status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"><option value="all">All statuses</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select>
         </div>
       )}
 

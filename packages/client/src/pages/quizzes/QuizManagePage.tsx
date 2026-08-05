@@ -10,6 +10,7 @@ import {
   Loader2,
   Plus,
   Trash2,
+  Search,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -48,6 +49,9 @@ export default function QuizManagePage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [courseFilter, setCourseFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
 
   const isAdmin = isAdminRole(user?.role);
 
@@ -70,7 +74,13 @@ export default function QuizManagePage() {
     const courseId = getField<string>(quiz, "course_id");
     return { ...quiz, courseTitle: courseId ? courseNames.get(courseId) ?? "—" : "—" };
   });
-  const visibleQuizzes = quizzes.slice((page - 1) * pageSize, page * pageSize);
+  const filteredQuizzes = quizzes.filter((quiz) => {
+    const term = search.trim().toLowerCase();
+    const courseId = getField<string>(quiz, "course_id");
+    const type = getField<string>(quiz, "quiz_type") ?? quiz.type;
+    return (!term || String(quiz.title ?? "").toLowerCase().includes(term)) && (courseFilter === "all" || courseId === courseFilter) && (typeFilter === "all" || type === typeFilter);
+  });
+  const visibleQuizzes = filteredQuizzes.slice((page - 1) * pageSize, page * pageSize);
 
   const deleteMutation = useMutation({
     mutationFn: (quizId: string) => apiDelete(`/quizzes/${quizId}`),
@@ -124,6 +134,12 @@ export default function QuizManagePage() {
           <Plus className="h-4 w-4" />
           {t("quizzes.createQuiz")}
         </button>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-3">
+        <label className="relative"><span className="sr-only">Search quizzes</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search quizzes" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
+        <select aria-label="Filter quizzes by course" value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All courses</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
+        <select aria-label="Filter quizzes by type" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All types</option><option value="graded">Graded</option><option value="practice">Practice</option><option value="survey">Survey</option></select>
       </div>
 
       {loadError ? (
@@ -259,7 +275,7 @@ export default function QuizManagePage() {
         </div>
       )}
 
-      <Pagination page={page} pageSize={pageSize} total={quizzes.length} onPageChange={(next) => { setExpandedId(null); setPage(next); }} onPageSizeChange={(size) => { setPageSize(size); setPage(1); setExpandedId(null); }} />
+      <Pagination page={page} pageSize={pageSize} total={filteredQuizzes.length} onPageChange={(next) => { setExpandedId(null); setPage(next); }} onPageSizeChange={(size) => { setPageSize(size); setPage(1); setExpandedId(null); }} />
 
       {creating && (
         <QuizFormModal courses={courses} onClose={() => setCreating(false)} />

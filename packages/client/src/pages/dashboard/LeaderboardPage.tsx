@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trophy, Flame, Loader2, Star } from "lucide-react";
+import { Trophy, Flame, Loader2, Star, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLeaderboard, useMyPoints } from "@/api/hooks";
 import { useAuthStore } from "@/lib/auth-store";
@@ -27,6 +27,8 @@ export default function LeaderboardPage() {
   const user = useAuthStore((s) => s.user);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [standingFilter, setStandingFilter] = useState("all");
   const { data: lbData, isLoading: lbLoading, isError: lbError, error: leaderboardError, refetch: refetchLeaderboard } = useLeaderboard();
   const { data: ptsData, isLoading: ptsLoading, isError: ptsError, error: pointsError, refetch: refetchPoints } = useMyPoints();
 
@@ -52,7 +54,12 @@ export default function LeaderboardPage() {
   }
 
   const top3 = leaders.slice(0, 3);
-  const visibleLeaders = leaders.slice((page - 1) * pageSize, page * pageSize);
+  const filteredLeaders = leaders.filter((entry) => {
+    const matchesSearch = String(entry.name ?? "").toLowerCase().includes(search.trim().toLowerCase());
+    const matchesStanding = standingFilter === "all" || (standingFilter === "top10" ? Number(entry.rank) <= 10 : Number(entry.streak ?? 0) > 0);
+    return matchesSearch && matchesStanding;
+  });
+  const visibleLeaders = filteredLeaders.slice((page - 1) * pageSize, page * pageSize);
   const podiumOrder = [1, 0, 2]; // silver, gold, bronze visual order
 
   return (
@@ -60,6 +67,11 @@ export default function LeaderboardPage() {
       <div className="flex items-center gap-3">
         <Trophy className="h-7 w-7 text-brand-600" />
         <h1 className="text-2xl font-bold text-gray-900">{t("leaderboard.title")}</h1>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+        <label className="relative"><span className="sr-only">Search leaderboard</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search learners" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
+        <select aria-label="Filter leaderboard standings" value={standingFilter} onChange={(e) => { setStandingFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All standings</option><option value="top10">Top 10</option><option value="active">Active streak</option></select>
       </div>
 
       {/* Current User Stats */}
@@ -219,7 +231,7 @@ export default function LeaderboardPage() {
           </table>
         </div>
       )}
-      <Pagination page={page} pageSize={pageSize} total={leaders.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
+      <Pagination page={page} pageSize={pageSize} total={filteredLeaders.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }
