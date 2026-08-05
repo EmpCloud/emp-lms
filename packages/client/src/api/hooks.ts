@@ -226,11 +226,12 @@ export function useILTSessions(params?: Record<string, any>) {
 }
 
 // ── Analytics ─────────────────────────────────────────────────────────────
-export function useOverviewAnalytics() {
+export function useOverviewAnalytics(enabled = true) {
   return useQuery({
     queryKey: ["analytics", "overview"],
     queryFn: () => apiGet<any>("/analytics/overview"),
     refetchOnMount: "always",
+    enabled,
   });
 }
 export function useCourseAnalytics(courseId: string) {
