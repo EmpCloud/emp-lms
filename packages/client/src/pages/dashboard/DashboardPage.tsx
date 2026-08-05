@@ -163,6 +163,17 @@ export default function DashboardPage() {
       return db2 > da ? 1 : -1;
     })
     .slice(0, 5);
+  const nextEnrollment = recentEnrollments.find((enrollment: any) => {
+    const progress = Number(
+      enrollment.progressPercentage ?? enrollment.progress_percentage ?? enrollment.progress ?? 0,
+    );
+    return enrollment.status !== "completed" && progress < 100;
+  });
+  const nextCourseId =
+    nextEnrollment?.course_id ?? nextEnrollment?.courseId ?? nextEnrollment?.course?.id;
+  const continueLearningTo = nextCourseId
+    ? `/courses/${nextCourseId}/learn`
+    : "/my-learning";
 
   // For employees: derive stats from their own enrollments + certs.
   const raw = analytics?.data ?? {};
@@ -385,7 +396,7 @@ export default function DashboardPage() {
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <QuickLink
-            to="/courses"
+            to={continueLearningTo}
             icon={<Play className="h-5 w-5 text-indigo-500" />}
             label={t("dashboard.continueLearning")}
           />
