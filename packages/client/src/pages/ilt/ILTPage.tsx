@@ -17,6 +17,7 @@ import toast from "react-hot-toast";
 import { apiGet, apiPost } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDateTime, formatTime } from "@/lib/utils";
+import Pagination from "@/components/Pagination";
 import {
   IltSession,
   normalizeSession,
@@ -38,6 +39,8 @@ export default function ILTPage() {
   const isAdmin = isAdminRole(user?.role);
   const [showCreate, setShowCreate] = useState(isAdmin && searchParams.get("create") === "1");
   const [registeringId, setRegisteringId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const queryClient = useQueryClient();
 
   // Stable "now" so react-query keys don't churn on every render
@@ -83,6 +86,7 @@ export default function ILTPage() {
   );
 
   const sessions: IltSession[] = (data?.data ?? []).map(normalizeSession);
+  const visibleSessions = sessions.slice((page - 1) * pageSize, page * pageSize);
 
   const handleRegister = async (e: React.MouseEvent, sessionId: string) => {
     // The card is wrapped in a <Link>; keep the click from navigating
@@ -134,7 +138,7 @@ export default function ILTPage() {
           {tabs.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => { setActiveTab(tab.key); setPage(1); }}
               className={`whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition ${
                 activeTab === tab.key
                   ? "border-brand-600 text-brand-600"
@@ -170,7 +174,7 @@ export default function ILTPage() {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {sessions.map((session) => {
+          {visibleSessions.map((session) => {
             const full = isSessionFull(session);
             const canRegister =
               activeTab === "upcoming" &&
@@ -258,6 +262,8 @@ export default function ILTPage() {
           })}
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={sessions.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       <SessionFormModal
         open={showCreate}

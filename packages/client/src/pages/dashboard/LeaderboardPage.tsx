@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Trophy, Flame, Loader2, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLeaderboard, useMyPoints } from "@/api/hooks";
 import { useAuthStore } from "@/lib/auth-store";
 import { formatNumber } from "@/lib/utils";
 import PageQueryError from "@/components/PageQueryError";
+import Pagination from "@/components/Pagination";
 
 function initials(name: string) {
   return name
@@ -23,6 +25,8 @@ const PODIUM_STYLES: Record<number, { ring: string; bg: string; text: string }> 
 export default function LeaderboardPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { data: lbData, isLoading: lbLoading, isError: lbError, error: leaderboardError, refetch: refetchLeaderboard } = useLeaderboard();
   const { data: ptsData, isLoading: ptsLoading, isError: ptsError, error: pointsError, refetch: refetchPoints } = useMyPoints();
 
@@ -48,6 +52,7 @@ export default function LeaderboardPage() {
   }
 
   const top3 = leaders.slice(0, 3);
+  const visibleLeaders = leaders.slice((page - 1) * pageSize, page * pageSize);
   const podiumOrder = [1, 0, 2]; // silver, gold, bronze visual order
 
   return (
@@ -151,8 +156,8 @@ export default function LeaderboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
-              {leaders.map((entry: any, idx: number) => {
-                const rank = entry.rank ?? idx + 1; // BUG-08: real rank (ties share)
+              {visibleLeaders.map((entry: any, idx: number) => {
+                const rank = entry.rank ?? (page - 1) * pageSize + idx + 1; // BUG-08: real rank (ties share)
                 const isMe = entry.userId === user?.empcloudUserId;
                 return (
                   <tr
@@ -214,6 +219,7 @@ export default function LeaderboardPage() {
           </table>
         </div>
       )}
+      <Pagination page={page} pageSize={pageSize} total={leaders.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }

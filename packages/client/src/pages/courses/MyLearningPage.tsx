@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpen, Clock, Calendar, Play, CheckCircle, Library, RefreshCw } from "lucide-react";
 import { useMyEnrollments } from "@/api/hooks";
 import { formatDate } from "@/lib/utils";
+import Pagination from "@/components/Pagination";
 
 type Tab = "in-progress" | "completed" | "all";
 
@@ -17,6 +18,8 @@ function getProgress(e: any): number {
 export default function MyLearningPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("in-progress");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { data, isLoading, isError, isFetching, refetch } = useMyEnrollments();
 
   const enrollments: any[] = data?.data ?? [];
@@ -32,6 +35,7 @@ export default function MyLearningPage() {
     { key: "completed", label: t("myLearning.tabCompleted") },
     { key: "all", label: t("common.all") },
   ];
+  const visibleEnrollments = filtered.slice((page - 1) * pageSize, page * pageSize);
   const completedCount = enrollments.filter((item) => getProgress(item) >= 100).length;
   const inProgressCount = enrollments.length - completedCount;
   const averageProgress = enrollments.length
@@ -91,7 +95,7 @@ export default function MyLearningPage() {
           {tabs.map((tabItem) => (
             <button
               key={tabItem.key}
-              onClick={() => setTab(tabItem.key)}
+              onClick={() => { setTab(tabItem.key); setPage(1); }}
               className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
                 tab === tabItem.key
                   ? "border-blue-600 text-blue-600"
@@ -131,7 +135,7 @@ export default function MyLearningPage() {
       {/* Cards grid */}
       {filtered.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((enrollment: any) => {
+          {visibleEnrollments.map((enrollment: any) => {
             const progress = getProgress(enrollment);
             const timeSpent = enrollment.time_spent_minutes ?? enrollment.time_spent;
             const lastAccessed = enrollment.last_accessed_at ?? enrollment.last_accessed;
@@ -198,6 +202,7 @@ export default function MyLearningPage() {
           })}
         </div>
       )}
+      <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }

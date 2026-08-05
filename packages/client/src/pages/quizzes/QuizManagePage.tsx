@@ -19,6 +19,7 @@ import ConfirmModal from "./ConfirmModal";
 import QuizFormModal, { CourseOption } from "./QuizFormModal";
 import QuestionPanel from "./QuestionPanel";
 import { getErrorMessage, getField } from "./quizAdminUtils";
+import Pagination from "@/components/Pagination";
 
 function TypeBadge({ type }: { type: string }) {
   const { t } = useTranslation();
@@ -45,6 +46,8 @@ export default function QuizManagePage() {
   const [editingQuiz, setEditingQuiz] = useState<any | null>(null);
   const [pendingDelete, setPendingDelete] = useState<any | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const isAdmin = isAdminRole(user?.role);
 
@@ -67,6 +70,7 @@ export default function QuizManagePage() {
     const courseId = getField<string>(quiz, "course_id");
     return { ...quiz, courseTitle: courseId ? courseNames.get(courseId) ?? "—" : "—" };
   });
+  const visibleQuizzes = quizzes.slice((page - 1) * pageSize, page * pageSize);
 
   const deleteMutation = useMutation({
     mutationFn: (quizId: string) => apiDelete(`/quizzes/${quizId}`),
@@ -171,7 +175,7 @@ export default function QuizManagePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {quizzes.map((quiz: any) => {
+              {visibleQuizzes.map((quiz: any) => {
                 const timeLimit = getField<number>(quiz, "time_limit_minutes");
                 const expanded = expandedId === quiz.id;
                 return (
@@ -254,6 +258,8 @@ export default function QuizManagePage() {
           </table>
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={quizzes.length} onPageChange={(next) => { setExpandedId(null); setPage(next); }} onPageSizeChange={(size) => { setPageSize(size); setPage(1); setExpandedId(null); }} />
 
       {creating && (
         <QuizFormModal courses={courses} onClose={() => setCreating(false)} />

@@ -23,6 +23,7 @@ import CertificateDownload from "@/components/lms/CertificateDownload";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDate } from "@/lib/utils";
 import PageQueryError from "@/components/PageQueryError";
+import Pagination from "@/components/Pagination";
 
 function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
@@ -259,6 +260,8 @@ function AdminCertificationsView() {
   const { t } = useTranslation();
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { data, isLoading, isError, error, refetch } = useAllCertificates({ limit: 100 });
 
   const allCerts: any[] = data?.data?.data ?? data?.data ?? [];
@@ -274,6 +277,7 @@ function AdminCertificationsView() {
         );
       })
     : allCerts;
+  const visibleCertificates = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   if (isLoading) {
     return (
@@ -314,7 +318,7 @@ function AdminCertificationsView() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder={t("certifications.searchPlaceholder")}
             className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
           />
@@ -335,11 +339,13 @@ function AdminCertificationsView() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((cert: any) => (
+          {visibleCertificates.map((cert: any) => (
             <CertCard key={cert.id} cert={cert} showOwner isAdmin />
           ))}
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       {showVerifyDialog && <VerifyCertificateDialog onClose={() => setShowVerifyDialog(false)} />}
     </div>
@@ -351,6 +357,9 @@ function EmployeeCertificationsView() {
   const { t } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useMyCertificates();
   const certificates: any[] = data?.data ?? [];
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const visibleCertificates = certificates.slice((page - 1) * pageSize, page * pageSize);
 
   if (isLoading) {
     return (
@@ -384,11 +393,12 @@ function EmployeeCertificationsView() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {certificates.map((cert: any) => (
+          {visibleCertificates.map((cert: any) => (
             <CertCard key={cert.id} cert={cert} isAdmin={false} />
           ))}
         </div>
       )}
+      <Pagination page={page} pageSize={pageSize} total={certificates.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }
