@@ -142,22 +142,37 @@ export default function DashboardPage() {
     isLoading: analyticsLoading,
     isError: analyticsError,
     refetch: refetchAnalytics,
+    dataUpdatedAt: analyticsUpdatedAt,
+    isFetching: analyticsFetching,
   } = useOverviewAnalytics(isAdmin);
   const {
     data: allEnrollments,
     isLoading: enrollmentsLoading,
     isError: enrollmentsError,
     refetch: refetchEnrollments,
+    dataUpdatedAt: enrollmentsUpdatedAt,
+    isFetching: enrollmentsFetching,
   } =
     useMyEnrollments({ limit: 100 });
-  const { data: certs } = useMyCertificates();
+  const { data: certs, refetch: refetchCerts } = useMyCertificates();
   // Streak is always a personal metric (the logged-in user's own streak),
   // regardless of admin vs employee.
-  const { data: myPoints } = useMyPoints();
+  const { data: myPoints, refetch: refetchPoints } = useMyPoints();
   const myStreak = (myPoints?.data as any)?.streak ?? 0;
 
   const isLoading = (isAdmin ? analyticsLoading : false) || enrollmentsLoading;
   const hasDataError = enrollmentsError || (isAdmin && analyticsError);
+  const isRefreshing = enrollmentsFetching || (isAdmin && analyticsFetching);
+  const lastUpdatedAt = Math.max(
+    enrollmentsUpdatedAt,
+    isAdmin ? analyticsUpdatedAt : 0,
+  );
+  const refreshDashboard = () => {
+    void refetchEnrollments();
+    void refetchCerts();
+    void refetchPoints();
+    if (isAdmin) void refetchAnalytics();
+  };
 
   const myEnrollmentList: any[] = allEnrollments?.data ?? [];
   const myCertsList: any[] = certs?.data ?? [];
@@ -277,7 +292,7 @@ export default function DashboardPage() {
             {t("dashboard.welcome")}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3" aria-label="Dashboard filters">
+        <div className="flex flex-wrap items-end gap-3" aria-label="Dashboard filters">
           <label className="text-xs font-medium text-gray-600">
             Period
             <select
@@ -304,6 +319,20 @@ export default function DashboardPage() {
               </select>
             </label>
           )}
+          <div className="flex flex-col items-end gap-1">
+            <button
+              type="button"
+              onClick={refreshDashboard}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+            <span className="text-[11px] text-gray-500">
+              {lastUpdatedAt ? `Updated ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Not updated yet"}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -320,10 +349,7 @@ export default function DashboardPage() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              void refetchEnrollments();
-              if (isAdmin) void refetchAnalytics();
-            }}
+            onClick={refreshDashboard}
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
           >
             <RefreshCw className="h-4 w-4" />
