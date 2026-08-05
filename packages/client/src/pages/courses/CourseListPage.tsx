@@ -312,7 +312,7 @@ export default function CourseListPage() {
                   {course.title}
                 </h3>
                 <p className="mt-1 text-xs text-gray-500">
-                  {course.instructor ?? course.instructorName ?? course.instructor_name ?? t("courseList.instructorFallback")}
+                  {course.instructor ?? course.instructorName ?? course.instructor_name ?? "Not assigned"}
                 </p>
 
                 {/* Meta row */}

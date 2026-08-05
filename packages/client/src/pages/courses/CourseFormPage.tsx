@@ -211,7 +211,7 @@ export default function CourseFormPage() {
   const saving = isSubmitting || createCourse.isPending || updateCourse.isPending;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6 pb-24">
+    <div className="mx-auto max-w-4xl space-y-6 p-6 pb-6 sm:pb-24">
       {/* ── Hero Header ────────────────────────────────────────────────── */}
       <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-sm">
         <div className="flex items-start gap-4">
@@ -568,7 +568,7 @@ export default function CourseFormPage() {
         </section>
 
         {/* ── Sticky Submit Bar ──────────────────────────────────────── */}
-        <div className="sticky bottom-0 z-20 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/90 dark:shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.8)]">
+        <div className="-mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/90 dark:shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.8)] sm:sticky sm:bottom-0 sm:z-20">
           <div className="mx-auto flex max-w-4xl items-center justify-end gap-3">
             <button
               type="button"
