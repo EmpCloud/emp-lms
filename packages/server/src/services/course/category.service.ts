@@ -36,17 +36,31 @@ const DEFAULT_CATEGORIES = [
 export async function ensureDefaultCategories(orgId: number) {
   const db = getDB();
   if (await db.count("course_categories", { org_id: orgId })) return;
-  await db.createMany<any>(
-    "course_categories",
-    DEFAULT_CATEGORIES.map((category, sortOrder) => ({
-      id: uuidv4(),
+  // Category GETs can arrive concurrently (React strict mode, multiple
+  // mounted consumers). A bulk insert made both requests observe an empty
+  // table and one then failed the unique org/slug constraint, breaking the
+  // category query and all subsequent course creation. Insert idempotently.
+  for (const [sortOrder, category] of DEFAULT_CATEGORIES.entries()) {
+    const existing = await db.findOne("course_categories", {
       org_id: orgId,
-      ...category,
-      parent_id: null,
-      sort_order: sortOrder,
-      is_active: true,
-    })),
-  );
+      slug: category.slug,
+    });
+    if (existing) continue;
+    try {
+      await db.create<any>("course_categories", {
+        id: uuidv4(),
+        org_id: orgId,
+        ...category,
+        parent_id: null,
+        sort_order: sortOrder,
+        is_active: true,
+      });
+    } catch (error: any) {
+      // A parallel request may have inserted the same default after our
+      // existence check. Only suppress that expected uniqueness race.
+      if (error?.code !== "ER_DUP_ENTRY") throw error;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
