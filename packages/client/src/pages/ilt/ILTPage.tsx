@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -33,11 +33,12 @@ type Tab = "upcoming" | "past" | "my";
 export default function ILTPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<Tab>("upcoming");
-  const [showCreate, setShowCreate] = useState(false);
-  const [registeringId, setRegisteringId] = useState<string | null>(null);
-  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const [showCreate, setShowCreate] = useState(isAdmin && searchParams.get("create") === "1");
+  const [registeringId, setRegisteringId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   // Stable "now" so react-query keys don't churn on every render
   const nowIso = useMemo(() => new Date().toISOString(), []);

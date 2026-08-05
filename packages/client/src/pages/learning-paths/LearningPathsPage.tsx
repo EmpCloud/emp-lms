@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -59,10 +59,11 @@ export default function LearningPathsPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("All");
-  const [showBuilder, setShowBuilder] = useState(false);
+  const [showBuilder, setShowBuilder] = useState(isAdmin && searchParams.get("create") === "1");
   const [editingPath, setEditingPath] = useState<any>(null);
 
   const { data, isLoading, isError, error, refetch } = useLearningPaths();
