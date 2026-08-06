@@ -65,8 +65,14 @@ export default function UsersPage() {
         q: debounced,
         page,
         page_size: pageSize,
+        limit: 200,
         includeSelf: 1,
       }),
+    enabled: isAdmin,
+  });
+  const { data: countData } = useQuery({
+    queryKey: ["org-users-count", debounced],
+    queryFn: () => apiGet<{ total: number }>("/users/count", { q: debounced, includeSelf: 1 }),
     enabled: isAdmin,
   });
   const responseData = data?.data;
@@ -76,9 +82,9 @@ export default function UsersPage() {
       ? legacyUsers.slice((page - 1) * pageSize, page * pageSize)
       : legacyUsers
     : (responseData as PaginatedUsers | undefined)?.items ?? [];
-  const total = Array.isArray(responseData)
+  const total = countData?.data?.total ?? (Array.isArray(responseData)
     ? data?.meta?.total ?? responseData.length
-    : responseData?.total ?? data?.meta?.total ?? 0;
+    : responseData?.total ?? data?.meta?.total ?? 0);
 
   if (!isAdmin) {
     return (
@@ -150,7 +156,8 @@ export default function UsersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <div className="overflow-x-auto">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Users table; scroll horizontally to view more columns">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -200,11 +207,6 @@ export default function UsersPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-          <div className="border-t border-gray-200 bg-gray-50 px-6 py-3">
-            <p className="text-sm text-gray-500">
-              Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total} users
-            </p>
           </div>
         </div>
       )}
