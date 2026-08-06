@@ -89,6 +89,7 @@
     "org_admin": "مدير المؤسسة",
     "super_admin": "مدير عام"
   },
+  "theme": { "colorTheme": "سمة اللون", "useLight": "استخدام السمة الفاتحة", "useDark": "استخدام السمة الداكنة", "useSystem": "استخدام سمة النظام" },
   "pagination": { "label": "ترقيم الصفحات", "showing": "عرض {{first}}–{{last}} من {{total}}", "rowsPerPage": "صفوف لكل صفحة", "previous": "السابق", "next": "التالي" },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -117,7 +118,7 @@
     "scope": "النطاق", "organization": "المؤسسة", "myLearningScope": "تعلمي", "refresh": "تحديث", "updatedAt": "تم التحديث {{time}}", "notUpdatedYet": "لم يتم التحديث بعد",
     "overviewCards": "بطاقات النظرة العامة", "customize": "تخصيص", "customizeCardsAria": "تخصيص بطاقات لوحة المعلومات",
     "openCourseCatalog": "فتح دليل الدورات", "viewEnrollmentAnalytics": "عرض تحليلات التسجيل", "viewYourLearning": "عرض تعلمك", "reviewCompletedLearning": "مراجعة التعلم المكتمل", "openCertificates": "فتح الشهادات", "seeLeaderboardDetails": "عرض تفاصيل لوحة المتصدرين",
-    "courseCompletionsByMonth": "إكمال الدورات حسب الشهر", "monthlyCompletionBreakdown": "تفصيل الإكمال الشهري", "courseProgressBreakdown": "تفصيل تقدم الدورة", "monthlyCompletionCounts": "أعداد إكمال الدورات الشهرية", "courseProgressPercentages": "نسب تقدم الدورة", "courseOrPeriod": "الدورة أو الفترة", "completions": "عمليات الإكمال", "previous": "السابق", "next": "التالي"
+    "courseCompletionsByMonth": "إكمال الدورات حسب الشهر", "monthlyCompletionBreakdown": "تفصيل الإكمال الشهري", "courseProgressBreakdown": "تفصيل تقدم الدورة", "monthlyCompletionCounts": "أعداد إكمال الدورات الشهرية", "courseProgressPercentages": "نسب تقدم الدورة", "courseOrPeriod": "الدورة أو الفترة", "completions": "عمليات الإكمال", "previous": "السابق", "next": "التالي", "monthlyCompletionDescription": "عدد الدورات المكتملة شهريًا. هذا عدد وليس نسبة إكمال المؤسسة المعروضة في التحليلات.", "courseProgressDescription": "نسبة التقدم لكل دورة خلال الفترة المحددة.", "filtersAria": "مرشحات لوحة المعلومات", "activityFilterAria": "تصفية النشاط الحديث حسب الحالة", "previousActivityPage": "صفحة النشاط السابقة", "nextActivityPage": "صفحة النشاط التالية"
   },
   "myLearning": {
     "title": "تعلّمي",

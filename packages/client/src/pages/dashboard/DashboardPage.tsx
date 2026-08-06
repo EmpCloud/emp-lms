@@ -320,8 +320,8 @@ export default function DashboardPage() {
   const completionIsCount = showOrganizationMetrics;
   const completionUnit = completionIsCount ? t("dashboard.completions") : "%";
   const completionDefinition = completionIsCount
-    ? "Monthly number of course completions. This is a count, not the organization completion-rate percentage shown in Analytics."
-    : "Progress percentage for each of your courses during the selected period.";
+    ? t("dashboard.monthlyCompletionDescription")
+    : t("dashboard.courseProgressDescription");
 
   if (isLoading) {
     return (
@@ -351,7 +351,7 @@ export default function DashboardPage() {
             {t("dashboard.welcome")}
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-3" aria-label="Dashboard filters">
+        <div className="flex flex-wrap items-end gap-3" aria-label={t("dashboard.filtersAria")}>
           <label className="text-xs font-medium text-gray-600">
             {t("dashboard.period")}
             <select
@@ -595,7 +595,7 @@ export default function DashboardPage() {
               {t("dashboard.recentActivity")}
             </h2>
             <select
-              aria-label="Filter recent activity by status"
+              aria-label={t("dashboard.activityFilterAria")}
               value={activityStatus}
               onChange={(event) => {
                 setActivityStatus(event.target.value);
@@ -640,7 +640,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                aria-label="Previous activity page"
+                aria-label={t("dashboard.previousActivityPage")}
                 disabled={activityPage <= 1}
                 onClick={() => setActivityPage((page) => Math.max(1, page - 1))}
                 className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"
@@ -650,7 +650,7 @@ export default function DashboardPage() {
               <span className="text-xs text-gray-500">{activityPage} / {activityPageCount}</span>
               <button
                 type="button"
-                aria-label="Next activity page"
+                aria-label={t("dashboard.nextActivityPage")}
                 disabled={activityPage >= activityPageCount}
                 onClick={() => setActivityPage((page) => Math.min(activityPageCount, page + 1))}
                 className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"

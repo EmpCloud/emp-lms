@@ -1,23 +1,26 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { ThemeMode, useTheme } from "@/lib/theme";
+import { useTranslation } from "react-i18next";
 
-const options: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
-  { mode: "light", label: "Use light theme", icon: Sun },
-  { mode: "dark", label: "Use dark theme", icon: Moon },
-  { mode: "system", label: "Use system theme", icon: Monitor },
+const options: Array<{ mode: ThemeMode; labelKey: string; icon: typeof Sun }> = [
+  { mode: "light", labelKey: "theme.useLight", icon: Sun },
+  { mode: "dark", labelKey: "theme.useDark", icon: Moon },
+  { mode: "system", labelKey: "theme.useSystem", icon: Monitor },
 ];
 
 export default function ThemeSwitcher() {
   const { mode, setTheme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <div
       className="flex items-center rounded-lg bg-gray-100 p-1 dark:bg-slate-800"
       role="group"
-      aria-label="Color theme"
+      aria-label={t("theme.colorTheme")}
     >
-      {options.map(({ mode: option, label, icon: Icon }) => {
+      {options.map(({ mode: option, labelKey, icon: Icon }) => {
         const active = mode === option;
+        const label = t(labelKey);
         return (
           <button
             key={option}

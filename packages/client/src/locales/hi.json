@@ -89,6 +89,7 @@
     "org_admin": "संगठन एडमिन",
     "super_admin": "सुपर एडमिन"
   },
+  "theme": { "colorTheme": "रंग थीम", "useLight": "हल्की थीम का उपयोग करें", "useDark": "डार्क थीम का उपयोग करें", "useSystem": "सिस्टम थीम का उपयोग करें" },
   "pagination": { "label": "पृष्ठांकन", "showing": "{{total}} में से {{first}}–{{last}} दिखाए जा रहे हैं", "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ", "previous": "पिछला", "next": "अगला" },
   "dashboard": {
     "title": "डैशबोर्ड",
@@ -117,7 +118,7 @@
     "scope": "दायरा", "organization": "संगठन", "myLearningScope": "मेरी शिक्षा", "refresh": "रीफ़्रेश", "updatedAt": "{{time}} पर अपडेट किया गया", "notUpdatedYet": "अभी तक अपडेट नहीं हुआ",
     "overviewCards": "अवलोकन कार्ड", "customize": "अनुकूलित करें", "customizeCardsAria": "डैशबोर्ड कार्ड अनुकूलित करें",
     "openCourseCatalog": "कोर्स कैटलॉग खोलें", "viewEnrollmentAnalytics": "नामांकन विश्लेषण देखें", "viewYourLearning": "अपनी शिक्षा देखें", "reviewCompletedLearning": "पूर्ण शिक्षा की समीक्षा करें", "openCertificates": "प्रमाणपत्र खोलें", "seeLeaderboardDetails": "लीडरबोर्ड विवरण देखें",
-    "courseCompletionsByMonth": "माह के अनुसार कोर्स पूर्णता", "monthlyCompletionBreakdown": "मासिक पूर्णता विवरण", "courseProgressBreakdown": "कोर्स प्रगति विवरण", "monthlyCompletionCounts": "मासिक कोर्स पूर्णता संख्या", "courseProgressPercentages": "कोर्स प्रगति प्रतिशत", "courseOrPeriod": "कोर्स या अवधि", "completions": "पूर्णताएँ", "previous": "पिछला", "next": "अगला"
+    "courseCompletionsByMonth": "माह के अनुसार कोर्स पूर्णता", "monthlyCompletionBreakdown": "मासिक पूर्णता विवरण", "courseProgressBreakdown": "कोर्स प्रगति विवरण", "monthlyCompletionCounts": "मासिक कोर्स पूर्णता संख्या", "courseProgressPercentages": "कोर्स प्रगति प्रतिशत", "courseOrPeriod": "कोर्स या अवधि", "completions": "पूर्णताएँ", "previous": "पिछला", "next": "अगला", "monthlyCompletionDescription": "हर महीने पूर्ण किए गए कोर्सों की संख्या। यह एक गिनती है, Analytics में दिखाया गया संगठन का पूर्णता प्रतिशत नहीं।", "courseProgressDescription": "चयनित अवधि में आपके प्रत्येक कोर्स की प्रगति का प्रतिशत।", "filtersAria": "डैशबोर्ड फ़िल्टर", "activityFilterAria": "स्थिति के अनुसार हाल की गतिविधि फ़िल्टर करें", "previousActivityPage": "गतिविधि का पिछला पृष्ठ", "nextActivityPage": "गतिविधि का अगला पृष्ठ"
   },
   "myLearning": {
     "title": "मेरी शिक्षा",
