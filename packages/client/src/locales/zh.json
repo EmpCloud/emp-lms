@@ -111,7 +111,7 @@
     "quickLinks": "快捷链接",
     "continueLearning": "继续学习",
     "browseCatalog": "浏览目录",
-    "upcomingIlt": "即将开始的 ILT 课程"
+    "upcomingIlt": "即将开始的 ILT 课程", "period": "时间范围", "last30Days": "过去30天", "last90Days": "过去90天", "last12Months": "过去12个月", "allTime": "全部时间", "scope": "范围", "organization": "组织", "myLearningScope": "我的学习", "refresh": "刷新", "updatedAt": "更新于 {{time}}", "notUpdatedYet": "尚未更新", "overviewCards": "概览卡片", "customize": "自定义", "customizeCardsAria": "自定义仪表板卡片", "openCourseCatalog": "打开课程目录", "viewEnrollmentAnalytics": "查看注册分析", "viewYourLearning": "查看我的学习", "reviewCompletedLearning": "查看已完成学习", "openCertificates": "打开证书", "seeLeaderboardDetails": "查看排行榜详情"
   },
   "myLearning": {
     "title": "我的学习",
@@ -139,7 +139,7 @@
     "allLevels": "所有级别",
     "tabPublished": "已发布",
     "tabDraft": "草稿",
-    "instructorFallback": "讲师",
+    "instructorFallback": "讲师", "notAssigned": "未分配",
     "noCoursesFound": "未找到课程",
     "adjustFilters": "请尝试调整筛选条件或搜索词。",
     "pageInfo": "第 {{page}} 页，共 {{total}} 页",

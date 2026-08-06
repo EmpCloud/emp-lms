@@ -353,28 +353,28 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-wrap items-end gap-3" aria-label="Dashboard filters">
           <label className="text-xs font-medium text-gray-600">
-            Period
+            {t("dashboard.period")}
             <select
               value={periodDays}
               onChange={(event) => setPeriodDays(event.target.value)}
               className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
             >
-              <option value="30">Last 30 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="365">Last 12 months</option>
-              <option value="all">All time</option>
+              <option value="30">{t("dashboard.last30Days")}</option>
+              <option value="90">{t("dashboard.last90Days")}</option>
+              <option value="365">{t("dashboard.last12Months")}</option>
+              <option value="all">{t("dashboard.allTime")}</option>
             </select>
           </label>
           {isAdmin && (
             <label className="text-xs font-medium text-gray-600">
-              Scope
+              {t("dashboard.scope")}
               <select
                 value={dashboardScope}
                 onChange={(event) => setDashboardScope(event.target.value as "organization" | "personal")}
                 className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
               >
-                <option value="organization">Organization</option>
-                <option value="personal">My learning</option>
+                <option value="organization">{t("dashboard.organization")}</option>
+                <option value="personal">{t("dashboard.myLearningScope")}</option>
               </select>
             </label>
           )}
@@ -386,10 +386,12 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
             >
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-              Refresh
+              {t("dashboard.refresh")}
             </button>
             <span className="text-[11px] text-gray-500">
-              {lastUpdatedAt ? `Updated ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Not updated yet"}
+              {lastUpdatedAt
+                ? t("dashboard.updatedAt", { time: new Date(lastUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
+                : t("dashboard.notUpdatedYet")}
             </span>
           </div>
         </div>
@@ -442,13 +444,13 @@ export default function DashboardPage() {
 
       {/* ── Stats Grid ──────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-700">Overview cards</h2>
+        <h2 className="text-sm font-semibold text-gray-700">{t("dashboard.overviewCards")}</h2>
         <button type="button" onClick={() => setCustomizing((value) => !value)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">
-          <SlidersHorizontal className="h-4 w-4" /> Customize
+          <SlidersHorizontal className="h-4 w-4" /> {t("dashboard.customize")}
         </button>
       </div>
       {customizing && (
-        <ul className="grid gap-2 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Customize dashboard cards">
+        <ul className="grid gap-2 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("dashboard.customizeCardsAria")}>
           {cardOrder.map((id, index) => (
             <li key={id} className="flex items-center gap-2 rounded-lg border border-gray-100 px-3 py-2">
               <input id={`dashboard-card-${id}`} type="checkbox" checked={!hiddenCards.includes(id)} onChange={() => setHiddenCards((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])} />
@@ -465,7 +467,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.totalCourses ?? 0)}
           icon={<BookOpen className="h-5 w-5 text-indigo-600" />}
           color="bg-indigo-50"
-          description="Open the course catalog"
+          description={t("dashboard.openCourseCatalog")}
           to="/courses"
         /></div>}
         {!hiddenCards.includes("enrollments") && <div style={{ order: cardOrder.indexOf("enrollments") }}><StatCard
@@ -473,7 +475,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.myEnrollments ?? 0)}
           icon={<Users className="h-5 w-5 text-sky-600" />}
           color="bg-sky-50"
-          description={showOrganizationMetrics ? "View enrollment analytics" : "View your learning"}
+          description={showOrganizationMetrics ? t("dashboard.viewEnrollmentAnalytics") : t("dashboard.viewYourLearning")}
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         /></div>}
         {!hiddenCards.includes("completed") && <div style={{ order: cardOrder.indexOf("completed") }}><StatCard
@@ -481,7 +483,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.completed ?? 0)}
           icon={<Award className="h-5 w-5 text-emerald-600" />}
           color="bg-emerald-50"
-          description="Review completed learning"
+          description={t("dashboard.reviewCompletedLearning")}
           to={showOrganizationMetrics ? "/analytics" : "/my-learning"}
         /></div>}
         {!hiddenCards.includes("certificates") && <div style={{ order: cardOrder.indexOf("certificates") }}><StatCard
@@ -489,7 +491,7 @@ export default function DashboardPage() {
           value={hasDataError ? "—" : (stats?.certificatesEarned ?? 0)}
           icon={<Award className="h-5 w-5 text-amber-600" />}
           color="bg-amber-50"
-          description="Open certificates"
+          description={t("dashboard.openCertificates")}
           to={showOrganizationMetrics ? "/certifications" : "/certifications?view=my"}
         /></div>}
         {!hiddenCards.includes("streak") && <div style={{ order: cardOrder.indexOf("streak") }}><StatCard
@@ -497,7 +499,7 @@ export default function DashboardPage() {
           value={t("dashboard.streakDays", { count: stats?.currentStreak ?? 0 })}
           icon={<Flame className="h-5 w-5 text-rose-600" />}
           color="bg-rose-50"
-          description="See leaderboard details"
+          description={t("dashboard.seeLeaderboardDetails")}
           to="/leaderboard"
         /></div>}
       </div>

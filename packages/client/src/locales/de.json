@@ -111,7 +111,7 @@
     "quickLinks": "Schnellzugriffe",
     "continueLearning": "Weiterlernen",
     "browseCatalog": "Katalog durchsuchen",
-    "upcomingIlt": "Kommende ILT-Sitzungen"
+    "upcomingIlt": "Kommende ILT-Sitzungen", "period": "Zeitraum", "last30Days": "Letzte 30 Tage", "last90Days": "Letzte 90 Tage", "last12Months": "Letzte 12 Monate", "allTime": "Gesamter Zeitraum", "scope": "Bereich", "organization": "Organisation", "myLearningScope": "Mein Lernen", "refresh": "Aktualisieren", "updatedAt": "Aktualisiert {{time}}", "notUpdatedYet": "Noch nicht aktualisiert", "overviewCards": "Übersichtskarten", "customize": "Anpassen", "customizeCardsAria": "Dashboard-Karten anpassen", "openCourseCatalog": "Kurskatalog öffnen", "viewEnrollmentAnalytics": "Anmeldeanalysen anzeigen", "viewYourLearning": "Mein Lernen anzeigen", "reviewCompletedLearning": "Abgeschlossenes Lernen prüfen", "openCertificates": "Zertifikate öffnen", "seeLeaderboardDetails": "Bestenliste anzeigen"
   },
   "myLearning": {
     "title": "Mein Lernen",
@@ -139,7 +139,7 @@
     "allLevels": "Alle Stufen",
     "tabPublished": "Veröffentlicht",
     "tabDraft": "Entwurf",
-    "instructorFallback": "Ausbilder",
+    "instructorFallback": "Ausbilder", "notAssigned": "Nicht zugewiesen",
     "noCoursesFound": "Keine Kurse gefunden",
     "adjustFilters": "Passen Sie Ihre Filter oder Ihren Suchbegriff an.",
     "pageInfo": "Seite {{page}} von {{total}}",

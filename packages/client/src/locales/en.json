@@ -111,7 +111,11 @@
     "quickLinks": "Quick Links",
     "continueLearning": "Continue Learning",
     "browseCatalog": "Browse Catalog",
-    "upcomingIlt": "Upcoming ILT Sessions"
+    "upcomingIlt": "Upcoming ILT Sessions",
+    "period": "Period", "last30Days": "Last 30 days", "last90Days": "Last 90 days", "last12Months": "Last 12 months", "allTime": "All time",
+    "scope": "Scope", "organization": "Organization", "myLearningScope": "My Learning", "refresh": "Refresh", "updatedAt": "Updated {{time}}", "notUpdatedYet": "Not updated yet",
+    "overviewCards": "Overview cards", "customize": "Customize", "customizeCardsAria": "Customize dashboard cards",
+    "openCourseCatalog": "Open the course catalog", "viewEnrollmentAnalytics": "View enrollment analytics", "viewYourLearning": "View your learning", "reviewCompletedLearning": "Review completed learning", "openCertificates": "Open certificates", "seeLeaderboardDetails": "See leaderboard details"
   },
   "myLearning": {
     "title": "My Learning",
@@ -140,6 +144,7 @@
     "tabPublished": "Published",
     "tabDraft": "Draft",
     "instructorFallback": "Instructor",
+    "notAssigned": "Not assigned",
     "noCoursesFound": "No courses found",
     "adjustFilters": "Try adjusting your filters or search term.",
     "pageInfo": "Page {{page}} of {{total}}",

@@ -111,7 +111,11 @@
     "quickLinks": "त्वरित लिंक",
     "continueLearning": "सीखना जारी रखें",
     "browseCatalog": "कैटलॉग ब्राउज़ करें",
-    "upcomingIlt": "आगामी ILT सत्र"
+    "upcomingIlt": "आगामी ILT सत्र",
+    "period": "अवधि", "last30Days": "पिछले 30 दिन", "last90Days": "पिछले 90 दिन", "last12Months": "पिछले 12 महीने", "allTime": "सभी समय",
+    "scope": "दायरा", "organization": "संगठन", "myLearningScope": "मेरी शिक्षा", "refresh": "रीफ़्रेश", "updatedAt": "{{time}} पर अपडेट किया गया", "notUpdatedYet": "अभी तक अपडेट नहीं हुआ",
+    "overviewCards": "अवलोकन कार्ड", "customize": "अनुकूलित करें", "customizeCardsAria": "डैशबोर्ड कार्ड अनुकूलित करें",
+    "openCourseCatalog": "कोर्स कैटलॉग खोलें", "viewEnrollmentAnalytics": "नामांकन विश्लेषण देखें", "viewYourLearning": "अपनी शिक्षा देखें", "reviewCompletedLearning": "पूर्ण शिक्षा की समीक्षा करें", "openCertificates": "प्रमाणपत्र खोलें", "seeLeaderboardDetails": "लीडरबोर्ड विवरण देखें"
   },
   "myLearning": {
     "title": "मेरी शिक्षा",
@@ -140,6 +144,7 @@
     "tabPublished": "प्रकाशित",
     "tabDraft": "ड्राफ़्ट",
     "instructorFallback": "प्रशिक्षक",
+    "notAssigned": "असाइन नहीं किया गया",
     "noCoursesFound": "कोई कोर्स नहीं मिला",
     "adjustFilters": "अपने फ़िल्टर या खोज शब्द समायोजित करने का प्रयास करें।",
     "pageInfo": "पृष्ठ {{page}} / {{total}}",

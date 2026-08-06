@@ -111,7 +111,11 @@
     "quickLinks": "روابط سريعة",
     "continueLearning": "متابعة التعلم",
     "browseCatalog": "تصفح الكتالوج",
-    "upcomingIlt": "جلسات ILT القادمة"
+    "upcomingIlt": "جلسات ILT القادمة",
+    "period": "الفترة", "last30Days": "آخر 30 يومًا", "last90Days": "آخر 90 يومًا", "last12Months": "آخر 12 شهرًا", "allTime": "كل الوقت",
+    "scope": "النطاق", "organization": "المؤسسة", "myLearningScope": "تعلمي", "refresh": "تحديث", "updatedAt": "تم التحديث {{time}}", "notUpdatedYet": "لم يتم التحديث بعد",
+    "overviewCards": "بطاقات النظرة العامة", "customize": "تخصيص", "customizeCardsAria": "تخصيص بطاقات لوحة المعلومات",
+    "openCourseCatalog": "فتح دليل الدورات", "viewEnrollmentAnalytics": "عرض تحليلات التسجيل", "viewYourLearning": "عرض تعلمك", "reviewCompletedLearning": "مراجعة التعلم المكتمل", "openCertificates": "فتح الشهادات", "seeLeaderboardDetails": "عرض تفاصيل لوحة المتصدرين"
   },
   "myLearning": {
     "title": "تعلّمي",
@@ -325,6 +329,7 @@
     "backToCourses": "العودة إلى الدورات",
     "courseNotFound": "الدورة غير موجودة.",
     "instructorFallback": "المدرب",
+    "notAssigned": "غير معيّن",
     "progress": "التقدم",
     "continueLearning": "متابعة التعلم",
     "enrolling": "جارٍ التسجيل...",
