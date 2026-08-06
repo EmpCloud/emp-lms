@@ -61,11 +61,21 @@ export default function UsersPage() {
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["org-users", debounced, page, pageSize],
     queryFn: () =>
-      apiGet<PaginatedUsers | OrgUser[]>("/users/search", { q: debounced, page, page_size: pageSize, includeSelf: 1 }),
+      apiGet<PaginatedUsers | OrgUser[]>("/users/search", {
+        q: debounced,
+        page,
+        page_size: pageSize,
+        includeSelf: 1,
+      }),
     enabled: isAdmin,
   });
   const responseData = data?.data;
-  const users = Array.isArray(responseData) ? responseData : responseData?.items ?? [];
+  const legacyUsers: OrgUser[] | null = Array.isArray(responseData) ? responseData : null;
+  const users: OrgUser[] = legacyUsers
+    ? legacyUsers.length > pageSize
+      ? legacyUsers.slice((page - 1) * pageSize, page * pageSize)
+      : legacyUsers
+    : (responseData as PaginatedUsers | undefined)?.items ?? [];
   const total = Array.isArray(responseData)
     ? data?.meta?.total ?? responseData.length
     : responseData?.total ?? data?.meta?.total ?? 0;
