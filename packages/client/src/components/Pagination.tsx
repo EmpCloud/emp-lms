@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface PaginationProps {
   page: number;
@@ -29,6 +30,7 @@ export default function Pagination({
   onPageSizeChange,
   pageSizeOptions = [10, 20, 50],
 }: PaginationProps) {
+  const { t } = useTranslation();
   if (total <= pageSize) return null;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(Math.max(page, 1), totalPages);
@@ -36,11 +38,11 @@ export default function Pagination({
   const last = Math.min(safePage * pageSize, total);
 
   return (
-    <nav aria-label="Pagination" className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-gray-500">Showing {first}–{last} of {total}</p>
+    <nav aria-label={t("pagination.label")} className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-gray-500">{t("pagination.showing", { first, last, total })}</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="mr-2 flex items-center gap-2 text-sm text-gray-500">
-          Rows per page
+          {t("pagination.rowsPerPage")}
           <select
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
@@ -50,7 +52,7 @@ export default function Pagination({
           </select>
         </label>
         <button type="button" disabled={safePage === 1} onClick={() => onPageChange(safePage - 1)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Previous
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {t("pagination.previous")}
         </button>
         {pageWindow(safePage, totalPages).map((item, index) => item === "ellipsis" ? (
           <span key={`ellipsis-${index}`} aria-hidden="true" className="px-1 text-gray-400">…</span>
@@ -60,7 +62,7 @@ export default function Pagination({
           </button>
         ))}
         <button type="button" disabled={safePage === totalPages} onClick={() => onPageChange(safePage + 1)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">
-          Next <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          {t("pagination.next")} <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </nav>

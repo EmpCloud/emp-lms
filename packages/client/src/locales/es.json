@@ -89,6 +89,7 @@
     "org_admin": "Administrador de organización",
     "super_admin": "Superadministrador"
   },
+  "pagination": { "label": "Paginación", "showing": "Mostrando {{first}}–{{last}} de {{total}}", "rowsPerPage": "Filas por página", "previous": "Anterior", "next": "Siguiente" },
   "dashboard": {
     "title": "Panel",
     "welcome": "¡Bienvenido de nuevo! Aquí tienes tu resumen de aprendizaje.",
@@ -111,7 +112,7 @@
     "quickLinks": "Enlaces rápidos",
     "continueLearning": "Continuar aprendiendo",
     "browseCatalog": "Explorar catálogo",
-    "upcomingIlt": "Próximas sesiones ILT", "period": "Período", "last30Days": "Últimos 30 días", "last90Days": "Últimos 90 días", "last12Months": "Últimos 12 meses", "allTime": "Todo el tiempo", "scope": "Ámbito", "organization": "Organización", "myLearningScope": "Mi aprendizaje", "refresh": "Actualizar", "updatedAt": "Actualizado {{time}}", "notUpdatedYet": "Aún no actualizado", "overviewCards": "Tarjetas de resumen", "customize": "Personalizar", "customizeCardsAria": "Personalizar tarjetas del panel", "openCourseCatalog": "Abrir el catálogo de cursos", "viewEnrollmentAnalytics": "Ver análisis de inscripciones", "viewYourLearning": "Ver tu aprendizaje", "reviewCompletedLearning": "Revisar aprendizaje completado", "openCertificates": "Abrir certificados", "seeLeaderboardDetails": "Ver detalles de clasificación"
+    "upcomingIlt": "Próximas sesiones ILT", "period": "Período", "last30Days": "Últimos 30 días", "last90Days": "Últimos 90 días", "last12Months": "Últimos 12 meses", "allTime": "Todo el tiempo", "scope": "Ámbito", "organization": "Organización", "myLearningScope": "Mi aprendizaje", "refresh": "Actualizar", "updatedAt": "Actualizado {{time}}", "notUpdatedYet": "Aún no actualizado", "overviewCards": "Tarjetas de resumen", "customize": "Personalizar", "customizeCardsAria": "Personalizar tarjetas del panel", "openCourseCatalog": "Abrir el catálogo de cursos", "viewEnrollmentAnalytics": "Ver análisis de inscripciones", "viewYourLearning": "Ver tu aprendizaje", "reviewCompletedLearning": "Revisar aprendizaje completado", "openCertificates": "Abrir certificados", "seeLeaderboardDetails": "Ver detalles de clasificación", "courseCompletionsByMonth": "Cursos completados por mes", "monthlyCompletionBreakdown": "Desglose mensual", "courseProgressBreakdown": "Desglose del progreso", "monthlyCompletionCounts": "Cantidad mensual de cursos completados", "courseProgressPercentages": "Porcentajes de progreso", "courseOrPeriod": "Curso o período", "completions": "Finalizaciones", "previous": "Anterior", "next": "Siguiente"
   },
   "myLearning": {
     "title": "Mi aprendizaje",

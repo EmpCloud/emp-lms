@@ -89,6 +89,7 @@
     "org_admin": "مدير المؤسسة",
     "super_admin": "مدير عام"
   },
+  "pagination": { "label": "ترقيم الصفحات", "showing": "عرض {{first}}–{{last}} من {{total}}", "rowsPerPage": "صفوف لكل صفحة", "previous": "السابق", "next": "التالي" },
   "dashboard": {
     "title": "لوحة التحكم",
     "welcome": "مرحبًا بعودتك! إليك نظرة عامة على تعلّمك.",
@@ -115,7 +116,8 @@
     "period": "الفترة", "last30Days": "آخر 30 يومًا", "last90Days": "آخر 90 يومًا", "last12Months": "آخر 12 شهرًا", "allTime": "كل الوقت",
     "scope": "النطاق", "organization": "المؤسسة", "myLearningScope": "تعلمي", "refresh": "تحديث", "updatedAt": "تم التحديث {{time}}", "notUpdatedYet": "لم يتم التحديث بعد",
     "overviewCards": "بطاقات النظرة العامة", "customize": "تخصيص", "customizeCardsAria": "تخصيص بطاقات لوحة المعلومات",
-    "openCourseCatalog": "فتح دليل الدورات", "viewEnrollmentAnalytics": "عرض تحليلات التسجيل", "viewYourLearning": "عرض تعلمك", "reviewCompletedLearning": "مراجعة التعلم المكتمل", "openCertificates": "فتح الشهادات", "seeLeaderboardDetails": "عرض تفاصيل لوحة المتصدرين"
+    "openCourseCatalog": "فتح دليل الدورات", "viewEnrollmentAnalytics": "عرض تحليلات التسجيل", "viewYourLearning": "عرض تعلمك", "reviewCompletedLearning": "مراجعة التعلم المكتمل", "openCertificates": "فتح الشهادات", "seeLeaderboardDetails": "عرض تفاصيل لوحة المتصدرين",
+    "courseCompletionsByMonth": "إكمال الدورات حسب الشهر", "monthlyCompletionBreakdown": "تفصيل الإكمال الشهري", "courseProgressBreakdown": "تفصيل تقدم الدورة", "monthlyCompletionCounts": "أعداد إكمال الدورات الشهرية", "courseProgressPercentages": "نسب تقدم الدورة", "courseOrPeriod": "الدورة أو الفترة", "completions": "عمليات الإكمال", "previous": "السابق", "next": "التالي"
   },
   "myLearning": {
     "title": "تعلّمي",

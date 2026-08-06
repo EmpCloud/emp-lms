@@ -318,7 +318,7 @@ export default function DashboardPage() {
     : (chartData[0]?.completion ?? 0);
   const completionChange = currentCompletion - previousCompletion;
   const completionIsCount = showOrganizationMetrics;
-  const completionUnit = completionIsCount ? "completions" : "%";
+  const completionUnit = completionIsCount ? t("dashboard.completions") : "%";
   const completionDefinition = completionIsCount
     ? "Monthly number of course completions. This is a count, not the organization completion-rate percentage shown in Analytics."
     : "Progress percentage for each of your courses during the selected period.";
@@ -511,7 +511,7 @@ export default function DashboardPage() {
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-                {completionIsCount ? "Course completions by month" : t("dashboard.completionRates")}
+                {completionIsCount ? t("dashboard.courseCompletionsByMonth") : t("dashboard.completionRates")}
                 <span title={completionDefinition} aria-label={completionDefinition} tabIndex={0} className="inline-flex rounded text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-400">
                   <Info className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -570,7 +570,7 @@ export default function DashboardPage() {
           )}
           {chartData.length > 0 && (
             <div className="mt-4 border-t border-gray-100 pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{completionIsCount ? "Monthly completion breakdown" : "Course progress breakdown"}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{completionIsCount ? t("dashboard.monthlyCompletionBreakdown") : t("dashboard.courseProgressBreakdown")}</p>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {chartData.slice(0, 6).map((item, index) => (
                   <li key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 text-sm">
@@ -580,8 +580,8 @@ export default function DashboardPage() {
                 ))}
               </ul>
               <table className="sr-only">
-                <caption>{completionIsCount ? "Monthly course completion counts" : "Course progress percentages"}</caption>
-                <thead><tr><th scope="col">Course or period</th><th scope="col">{completionUnit}</th></tr></thead>
+                <caption>{completionIsCount ? t("dashboard.monthlyCompletionCounts") : t("dashboard.courseProgressPercentages")}</caption>
+                <thead><tr><th scope="col">{t("dashboard.courseOrPeriod")}</th><th scope="col">{completionUnit}</th></tr></thead>
                 <tbody>{chartData.map((item, index) => <tr key={`accessible-${item.name}-${index}`}><th scope="row">{item.name}</th><td>{item.completion}</td></tr>)}</tbody>
               </table>
             </div>
@@ -603,9 +603,9 @@ export default function DashboardPage() {
               }}
               className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
             >
-              <option value="all">All</option>
-              <option value="in-progress">In progress</option>
-              <option value="completed">Completed</option>
+              <option value="all">{t("common.all")}</option>
+              <option value="in-progress">{t("myLearning.tabInProgress")}</option>
+              <option value="completed">{t("dashboard.completed")}</option>
             </select>
           </div>
           {visibleActivity.length > 0 ? (
@@ -645,7 +645,7 @@ export default function DashboardPage() {
                 onClick={() => setActivityPage((page) => Math.max(1, page - 1))}
                 className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"
               >
-                Previous
+                {t("dashboard.previous")}
               </button>
               <span className="text-xs text-gray-500">{activityPage} / {activityPageCount}</span>
               <button
@@ -655,11 +655,11 @@ export default function DashboardPage() {
                 onClick={() => setActivityPage((page) => Math.min(activityPageCount, page + 1))}
                 className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40"
               >
-                Next
+                {t("dashboard.next")}
               </button>
             </div>
             <Link to="/my-learning" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
-              View all
+              {t("common.viewAll")}
             </Link>
           </div>
         </div>
