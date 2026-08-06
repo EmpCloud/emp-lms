@@ -592,7 +592,7 @@
       "compactLabel": "コンパクト表示",
       "compactDesc": "小さいカードでより高密度なレイアウトを使用します",
       "darkLabel": "ダークモード",
-      "darkDesc": "ダークカラースキームを使用します（近日公開）"
+      "darkDesc": "ダークカラースキームを使用します"
     },
     "categories": {
       "title": "コースカテゴリ",

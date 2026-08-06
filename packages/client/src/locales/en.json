@@ -592,7 +592,7 @@
       "compactLabel": "Compact View",
       "compactDesc": "Use a denser layout with smaller cards",
       "darkLabel": "Dark Mode",
-      "darkDesc": "Use a dark color scheme (coming soon)"
+      "darkDesc": "Use a dark color scheme"
     },
     "categories": {
       "title": "Course Categories",

@@ -592,7 +592,7 @@
       "compactLabel": "Vue compacte",
       "compactDesc": "Utilisez une mise en page plus dense avec des cartes plus petites",
       "darkLabel": "Mode sombre",
-      "darkDesc": "Utilisez un thème de couleurs sombres (bientôt disponible)"
+      "darkDesc": "Utilisez un thème de couleurs sombres"
     },
     "categories": {
       "title": "Catégories de cours",
