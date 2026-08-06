@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation, Trans } from "react-i18next";
-import { Users, Search, Loader2, Info } from "lucide-react";
+import { Users, Search, Loader2, Info, AlertCircle, RefreshCw } from "lucide-react";
 import { apiGet } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import Pagination from "@/components/Pagination";
@@ -58,14 +58,17 @@ export default function UsersPage() {
 
   useEffect(() => setPage(1), [debounced]);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["org-users", debounced, page, pageSize],
     queryFn: () =>
-      apiGet<PaginatedUsers>("/users/search", { q: debounced, page, page_size: pageSize, includeSelf: 1 }),
+      apiGet<PaginatedUsers | OrgUser[]>("/users/search", { q: debounced, page, page_size: pageSize, includeSelf: 1 }),
     enabled: isAdmin,
   });
-  const users = data?.data?.items ?? [];
-  const total = data?.data?.total ?? 0;
+  const responseData = data?.data;
+  const users = Array.isArray(responseData) ? responseData : responseData?.items ?? [];
+  const total = Array.isArray(responseData)
+    ? data?.meta?.total ?? responseData.length
+    : responseData?.total ?? data?.meta?.total ?? 0;
 
   if (!isAdmin) {
     return (
@@ -118,6 +121,15 @@ export default function UsersPage() {
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+        </div>
+      ) : isError ? (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-8 text-center" role="alert">
+          <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
+          <p className="mt-3 font-medium text-red-800">Users could not be loaded</p>
+          <p className="mt-1 text-sm text-red-600">{error instanceof Error ? error.message : "Please try again."}</p>
+          <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Try again
+          </button>
         </div>
       ) : users.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-white p-12 text-center">
