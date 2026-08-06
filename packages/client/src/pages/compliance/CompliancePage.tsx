@@ -780,7 +780,8 @@ function AdminComplianceDashboard() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noRecordsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -1056,7 +1057,8 @@ function EmployeeComplianceView() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noAssignmentsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
