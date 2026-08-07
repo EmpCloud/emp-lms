@@ -9,6 +9,8 @@ import {
   ArrowRight,
   CalendarDays,
   LayoutGrid,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import {
   BarChart,
@@ -128,9 +130,18 @@ export default function DashboardPage() {
 
   // Admin gets the full analytics endpoint; employees compute from their
   // own enrollments (the analytics route is admin-only and 403s otherwise).
-  const { data: analytics, isLoading: analyticsLoading } =
-    useOverviewAnalytics();
-  const { data: allEnrollments, isLoading: enrollmentsLoading } =
+  const {
+    data: analytics,
+    isLoading: analyticsLoading,
+    isError: analyticsError,
+    refetch: refetchAnalytics,
+  } = useOverviewAnalytics(isAdmin);
+  const {
+    data: allEnrollments,
+    isLoading: enrollmentsLoading,
+    isError: enrollmentsError,
+    refetch: refetchEnrollments,
+  } =
     useMyEnrollments({ limit: 100 });
   const { data: certs } = useMyCertificates();
   // Streak is always a personal metric (the logged-in user's own streak),
@@ -139,6 +150,7 @@ export default function DashboardPage() {
   const myStreak = (myPoints?.data as any)?.streak ?? 0;
 
   const isLoading = (isAdmin ? analyticsLoading : false) || enrollmentsLoading;
+  const hasDataError = enrollmentsError || (isAdmin && analyticsError);
 
   const myEnrollmentList: any[] = allEnrollments?.data ?? [];
   const myCertsList: any[] = certs?.data ?? [];
@@ -151,6 +163,17 @@ export default function DashboardPage() {
       return db2 > da ? 1 : -1;
     })
     .slice(0, 5);
+  const nextEnrollment = recentEnrollments.find((enrollment: any) => {
+    const progress = Number(
+      enrollment.progressPercentage ?? enrollment.progress_percentage ?? enrollment.progress ?? 0,
+    );
+    return enrollment.status !== "completed" && progress < 100;
+  });
+  const nextCourseId =
+    nextEnrollment?.course_id ?? nextEnrollment?.courseId ?? nextEnrollment?.course?.id;
+  const continueLearningTo = nextCourseId
+    ? `/courses/${nextCourseId}/learn`
+    : "/my-learning";
 
   // For employees: derive stats from their own enrollments + certs.
   const raw = analytics?.data ?? {};
@@ -223,32 +246,57 @@ export default function DashboardPage() {
         </p>
       </div>
 
+      {hasDataError && (
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <div>
+              <p className="text-sm font-semibold text-amber-900">Dashboard data could not be loaded</p>
+              <p className="mt-0.5 text-sm text-amber-800">
+                Some values are unavailable. Check the backend connection and try again.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              void refetchEnrollments();
+              if (isAdmin) void refetchAnalytics();
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* ── Stats Grid ──────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label={t("dashboard.totalCourses")}
-          value={stats?.totalCourses ?? 0}
+          value={hasDataError ? "—" : (stats?.totalCourses ?? 0)}
           icon={<BookOpen className="h-5 w-5 text-indigo-600" />}
           color="bg-indigo-50"
           to="/courses"
         />
         <StatCard
           label={isAdmin ? t("dashboard.enrollments") : t("dashboard.myEnrollments")}
-          value={stats?.myEnrollments ?? 0}
+          value={hasDataError ? "—" : (stats?.myEnrollments ?? 0)}
           icon={<Users className="h-5 w-5 text-sky-600" />}
           color="bg-sky-50"
           to={isAdmin ? "/analytics" : "/my-learning"}
         />
         <StatCard
           label={t("dashboard.completed")}
-          value={stats?.completed ?? 0}
+          value={hasDataError ? "—" : (stats?.completed ?? 0)}
           icon={<Award className="h-5 w-5 text-emerald-600" />}
           color="bg-emerald-50"
           to={isAdmin ? "/analytics" : "/my-learning"}
         />
         <StatCard
           label={isAdmin ? t("dashboard.certificatesIssued") : t("dashboard.certificatesEarned")}
-          value={stats?.certificatesEarned ?? 0}
+          value={hasDataError ? "—" : (stats?.certificatesEarned ?? 0)}
           icon={<Award className="h-5 w-5 text-amber-600" />}
           color="bg-amber-50"
           to={isAdmin ? "/certifications" : "/certifications?view=my"}
@@ -348,7 +396,7 @@ export default function DashboardPage() {
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <QuickLink
-            to="/courses"
+            to={continueLearningTo}
             icon={<Play className="h-5 w-5 text-indigo-500" />}
             label={t("dashboard.continueLearning")}
           />

@@ -41,8 +41,13 @@ const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 // ---------- Spinner fallback ----------
 function LoadingSpinner() {
   return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 p-6"
+    >
+      <Loader2 className="h-8 w-8 animate-spin text-brand-600" aria-hidden="true" />
+      <p className="text-sm font-medium text-gray-600">Loading page…</p>
     </div>
   );
 }
@@ -194,6 +199,7 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/courses" element={<CourseListPage />} />
             <Route path="/courses/new" element={<CourseFormPage />} />
+            <Route path="/courses/create" element={<Navigate to="/courses/new" replace />} />
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/courses/:id/edit" element={<CourseFormPage />} />
             <Route path="/courses/:id/builder" element={<CourseBuilderPage />} />

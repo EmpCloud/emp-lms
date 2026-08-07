@@ -21,6 +21,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { BackToDashboard } from "@/components/BackToDashboard";
+import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 
@@ -246,7 +247,9 @@ export default function DashboardLayout() {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 lg:p-6">
-          <Outlet />
+          <RouteErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </RouteErrorBoundary>
         </main>
       </div>
     </div>

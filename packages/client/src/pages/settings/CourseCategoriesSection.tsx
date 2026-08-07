@@ -34,6 +34,19 @@ function errMsg(err: any, fallback: string): string {
   return err?.response?.data?.error?.message || fallback;
 }
 
+function categoryCreateError(err: any): string {
+  const endpoint = "POST /api/v1/courses/categories";
+  const status = err?.response?.status;
+  const serverMessage = err?.response?.data?.error?.message;
+  if (!err?.response) {
+    return `${endpoint} could not reach the LMS API. Confirm that the server and MySQL are running, then try again.`;
+  }
+  if (status >= 500) {
+    return `${endpoint} returned HTTP ${status}. ${serverMessage || "The server could not store the category."} Check the LMS database connection and migrations, then try again.`;
+  }
+  return `${endpoint} returned HTTP ${status ?? "error"}. ${serverMessage || err?.message || "The category was not accepted."}`;
+}
+
 // ── Delete confirmation modal (no native confirm) ───────────────────────────
 function DeleteCategoryModal({
   category,
@@ -120,6 +133,7 @@ export default function CourseCategoriesSection() {
   const [showAdd, setShowAdd] = useState(false);
   const [addName, setAddName] = useState("");
   const [addDesc, setAddDesc] = useState("");
+  const [createError, setCreateError] = useState<string | null>(null);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -139,9 +153,17 @@ export default function CourseCategoriesSection() {
       setShowAdd(false);
       setAddName("");
       setAddDesc("");
+      setCreateError(null);
       invalidate();
     },
-    onError: (err: any) => toast.error(errMsg(err, t("settings.categories.createFailed"))),
+    onError: (err: any) => {
+      const details = err?.response?.data?.error?.details;
+      const detailText = details
+        ? Object.values(details).flat().filter(Boolean).join(" ")
+        : "";
+      const message = detailText || categoryCreateError(err);
+      setCreateError(message);
+    },
   });
 
   const updateMut = useMutation({
@@ -174,6 +196,7 @@ export default function CourseCategoriesSection() {
       toast.error(t("settings.categories.nameRequired"));
       return;
     }
+    setCreateError(null);
     createMut.mutate({ name, description: addDesc.trim() || undefined });
   };
 
@@ -223,6 +246,15 @@ export default function CourseCategoriesSection() {
         {showAdd && (
           <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
             <div className="space-y-3">
+              {createError && (
+                <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <p className="font-medium">{t("settings.categories.createFailed")}</p>
+                  <p className="mt-1">{createError}</p>
+                  <button type="button" onClick={submitAdd} className="mt-2 font-semibold underline">
+                    {t("common.retry", { defaultValue: "Try again" })}
+                  </button>
+                </div>
+              )}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
                   {t("common.name")} <span className="text-red-500">*</span>
@@ -257,6 +289,7 @@ export default function CourseCategoriesSection() {
                     setShowAdd(false);
                     setAddName("");
                     setAddDesc("");
+                    setCreateError(null);
                   }}
                   disabled={createMut.isPending}
                   className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
@@ -295,16 +328,6 @@ export default function CourseCategoriesSection() {
             <p className="mt-1 text-xs text-gray-500">
               {t("settings.categories.emptyBody")}
             </p>
-            {!showAdd && (
-              <button
-                type="button"
-                onClick={() => setShowAdd(true)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
-              >
-                <Plus className="h-4 w-4" />
-                {t("settings.categories.addCategory")}
-              </button>
-            )}
           </div>
         ) : (
           <ul className="divide-y divide-gray-100">

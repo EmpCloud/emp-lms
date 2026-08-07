@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Settings,
   Save,
@@ -9,6 +9,8 @@ import {
   Globe,
   Clock,
   Check,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -137,6 +139,7 @@ export default function SettingsPage() {
   const [savedPrefs, setSavedPrefs] = useState<Preferences>(DEFAULT_PREFS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [hasReviewedAll, setHasReviewedAll] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const { data: catData } = useCategories();
@@ -190,19 +193,28 @@ export default function SettingsPage() {
     };
   }, []);
 
+  const loadPreferences = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const response = await apiGet<Partial<Preferences>>("/users/me/preferences");
+      const loaded = { ...DEFAULT_PREFS, ...(response.data ?? {}) };
+      setPrefs(loaded);
+      setSavedPrefs(loaded);
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message ??
+        error?.message ??
+        t("settings.loadFailed", { defaultValue: "Failed to load preferences" });
+      setLoadError(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
   useEffect(() => {
-    let active = true;
-    apiGet<Partial<Preferences>>("/users/me/preferences")
-      .then((response) => {
-        if (!active) return;
-        const loaded = { ...DEFAULT_PREFS, ...(response.data ?? {}) };
-        setPrefs(loaded);
-        setSavedPrefs(loaded);
-      })
-      .catch(() => toast.error(t("settings.loadFailed", { defaultValue: "Failed to load preferences" })))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, []);
+    void loadPreferences();
+  }, [loadPreferences]);
 
   const isDirty = useMemo(
     () => JSON.stringify(prefs) !== JSON.stringify(savedPrefs),
@@ -253,6 +265,28 @@ export default function SettingsPage() {
           </p>
         </div>
       </div>
+
+      {loadError && (
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+            <div>
+              <p className="text-sm font-semibold text-red-900">
+                {t("settings.loadFailed", { defaultValue: "Failed to load preferences" })}
+              </p>
+              <p className="mt-0.5 text-sm text-red-700">{loadError}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadPreferences()}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+          >
+            <RefreshCw className="h-4 w-4" />
+            {t("common.retry", { defaultValue: "Retry" })}
+          </button>
+        </div>
+      )}
 
       {/* ── Notification Preferences ─────────────────────────────────── */}
       <SectionCard
@@ -434,13 +468,15 @@ export default function SettingsPage() {
       <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
-            {isDirty
+            {loadError
+              ? t("settings.loadBeforeSave", { defaultValue: "Preferences could not be loaded. Retry before saving." })
+              : isDirty
               ? t("settings.unsavedHint", { defaultValue: "You have unsaved changes." })
               : t("settings.savedHint", { defaultValue: "Your preferences are up to date." })}
           </p>
           <button
             onClick={handleSave}
-            disabled={loading || saving || !isDirty}
+            disabled={loading || saving || !!loadError || !isDirty}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
           >
             {saving ? (

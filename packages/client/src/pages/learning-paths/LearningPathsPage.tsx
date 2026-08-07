@@ -38,6 +38,7 @@ import {
   useLearningPath,
 } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import PageQueryError from "@/components/PageQueryError";
 
 const DIFFICULTIES = ["All", "beginner", "intermediate", "advanced", "expert"] as const;
 
@@ -64,7 +65,7 @@ export default function LearningPathsPage() {
   const [showBuilder, setShowBuilder] = useState(false);
   const [editingPath, setEditingPath] = useState<any>(null);
 
-  const { data, isLoading } = useLearningPaths();
+  const { data, isLoading, isError, error, refetch } = useLearningPaths();
   const enrollMutation = useEnrollInPath();
 
   const allPaths: any[] = data?.data ?? [];
@@ -113,6 +114,10 @@ export default function LearningPathsPage() {
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     );
+  }
+
+  if (isError) {
+    return <PageQueryError title="Learning paths could not be loaded" error={error} onRetry={() => void refetch()} />;
   }
 
   return (
