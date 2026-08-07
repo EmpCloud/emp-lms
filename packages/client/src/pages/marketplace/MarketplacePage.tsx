@@ -4,6 +4,7 @@ import { Store, Search, Import, Loader2, ExternalLink, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useMarketplace, useCourses, useCourse, useImportMarketplaceItem } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import Pagination from "@/components/Pagination";
 
 const TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
@@ -46,6 +47,8 @@ export default function MarketplacePage() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [importTarget, setImportTarget] = useState<{ id: string; title: string } | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const params: Record<string, any> = {};
   if (search) params.search = search;
@@ -53,6 +56,7 @@ export default function MarketplacePage() {
 
   const { data, isLoading } = useMarketplace(params);
   const items: any[] = data?.data ?? [];
+  const visibleItems = items.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="space-y-6">
@@ -69,13 +73,13 @@ export default function MarketplacePage() {
             type="text"
             placeholder={t("marketplace.searchPlaceholder")}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="w-full rounded-md border border-gray-300 bg-white py-2 pl-10 pr-3 text-sm shadow-sm placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
           />
         </div>
         <select
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
+          onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
           {TYPE_OPTIONS.map((o) => (
@@ -91,14 +95,14 @@ export default function MarketplacePage() {
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-violet-50/60 p-12 text-center dark:from-slate-900 dark:to-violet-950/30">
           <Store className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("marketplace.noContentFound")}</h3>
           <p className="mt-1 text-sm text-gray-500">{t("marketplace.adjustFilters")}</p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item: any) => {
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleItems.map((item: any) => {
             const type = item.content_type ?? item.type;
             const thumbnail = item.thumbnail_url ?? item.thumbnail;
             return (
@@ -115,8 +119,8 @@ export default function MarketplacePage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Store className="h-10 w-10 text-gray-300" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 to-violet-950">
+                      <Store className="h-10 w-10 text-violet-300" />
                     </div>
                   )}
                   {type && <div className="absolute left-2 top-2"><TypeBadge type={type} /></div>}
@@ -170,6 +174,8 @@ export default function MarketplacePage() {
           })}
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={items.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       {importTarget && (
         <ImportModal

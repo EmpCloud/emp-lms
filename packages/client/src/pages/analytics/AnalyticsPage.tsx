@@ -49,7 +49,7 @@ function StatCard({
 export default function AnalyticsPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const { data, isLoading, isError, error, refetch } = useOverviewAnalytics();
+  const { data, isLoading, isError, error, refetch, dataUpdatedAt } = useOverviewAnalytics();
   const analytics = data?.data as any;
 
   if (!isAdminRole(user?.role)) {
@@ -107,9 +107,27 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <BarChart3 className="h-7 w-7 text-brand-600" />
-        <h1 className="text-2xl font-bold text-gray-900">{t("analytics.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BarChart3 className="h-7 w-7 text-brand-600" />
+          <h1 className="text-2xl font-bold text-gray-900">{t("analytics.title")}</h1>
+        </div>
+        <p className="text-xs text-gray-500">
+          Last updated {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        </p>
+      </div>
+
+      <div className="sr-only" aria-label="Analytics chart data tables">
+        <table>
+          <caption>Completion trend</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Completions</th></tr></thead>
+          <tbody>{completionTrend.map((item: any, index: number) => <tr key={`trend-${index}`}><th scope="row">{item.name ?? item.month}</th><td>{item.completion ?? item.completions ?? 0}</td></tr>)}</tbody>
+        </table>
+        <table>
+          <caption>Top courses by enrollment</caption>
+          <thead><tr><th scope="col">Course</th><th scope="col">Enrollments</th></tr></thead>
+          <tbody>{topCourses.map((item: any, index: number) => <tr key={`course-${index}`}><th scope="row">{item.name ?? item.title}</th><td>{item.enrollments ?? 0}</td></tr>)}</tbody>
+        </table>
       </div>
 
       {/* Stats Row */}
@@ -156,18 +174,24 @@ export default function AnalyticsPage() {
           <div className="h-72">
             {topCourses.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topCourses} layout="vertical" margin={{ left: 10, right: 20 }}>
+                <BarChart data={topCourses} layout="vertical" margin={{ left: 16, right: 24 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                   <XAxis type="number" tick={{ fontSize: 12 }} stroke="#9ca3af" allowDecimals={false} />
                   <YAxis
                     dataKey="name"
                     type="category"
-                    width={140}
+                    width={190}
                     tick={{ fontSize: 11 }}
                     stroke="#9ca3af"
                     interval={0}
+                    tickFormatter={(name: string) =>
+                      name.length > 24 ? `${name.slice(0, 23)}…` : name
+                    }
                   />
-                  <Tooltip contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }} />
+                  <Tooltip
+                    labelFormatter={(name) => String(name)}
+                    contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
+                  />
                   <Bar dataKey="enrollments" fill="#6366f1" radius={[0, 4, 4, 0]} name={t("analytics.enrollments")} />
                 </BarChart>
               </ResponsiveContainer>

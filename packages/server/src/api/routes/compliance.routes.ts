@@ -199,7 +199,7 @@ router.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const orgId = req.user!.empcloudOrgId;
-      const { page, limit, status, user_id, assignment_id, course_id } =
+      const { page, limit, status, user_id, assignment_id, course_id, due_date, compliance_type } =
         req.query;
 
       const result = await complianceService.getComplianceRecords(orgId, {
@@ -209,6 +209,8 @@ router.get(
         user_id: user_id ? Number(user_id) : undefined,
         assignment_id: assignment_id as string,
         course_id: course_id as string,
+        due_date: due_date as string,
+        compliance_type: compliance_type as string,
       });
 
       sendPaginated(res, result.data, result.total, result.page, result.limit);

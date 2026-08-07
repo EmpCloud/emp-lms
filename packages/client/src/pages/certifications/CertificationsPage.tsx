@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Award,
@@ -23,6 +23,7 @@ import CertificateDownload from "@/components/lms/CertificateDownload";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDate } from "@/lib/utils";
 import PageQueryError from "@/components/PageQueryError";
+import Pagination from "@/components/Pagination";
 
 function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
@@ -259,21 +260,24 @@ function AdminCertificationsView() {
   const { t } = useTranslation();
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { data, isLoading, isError, error, refetch } = useAllCertificates({ limit: 100 });
 
   const allCerts: any[] = data?.data?.data ?? data?.data ?? [];
 
-  const filtered = search.trim()
-    ? allCerts.filter((c: any) => {
+  const filtered = allCerts.filter((c: any) => {
         const q = search.toLowerCase();
-        return (
+        const matchesSearch = !q.trim() || (
           c.certificateNumber?.toLowerCase().includes(q) ||
           c.courseName?.toLowerCase().includes(q) ||
           c.userName?.toLowerCase().includes(q) ||
           c.userEmail?.toLowerCase().includes(q)
         );
-      })
-    : allCerts;
+        return matchesSearch && (statusFilter === "all" || String(c.status ?? "active") === statusFilter);
+      });
+  const visibleCertificates = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   if (isLoading) {
     return (
@@ -310,19 +314,22 @@ function AdminCertificationsView() {
       </div>
 
       {allCerts.length > 0 && (
-        <div className="relative">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+          <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder={t("certifications.searchPlaceholder")}
             className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
           />
+          </div>
+          <select aria-label="Filter certificates by status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"><option value="all">All statuses</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select>
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-amber-50/70 p-12 text-center dark:from-slate-900 dark:to-amber-950/20">
           <Award className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">
             {allCerts.length === 0 ? t("certifications.noCertsIssued") : t("certifications.noMatches")}
@@ -335,11 +342,13 @@ function AdminCertificationsView() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((cert: any) => (
+          {visibleCertificates.map((cert: any) => (
             <CertCard key={cert.id} cert={cert} showOwner isAdmin />
           ))}
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       {showVerifyDialog && <VerifyCertificateDialog onClose={() => setShowVerifyDialog(false)} />}
     </div>
@@ -351,6 +360,9 @@ function EmployeeCertificationsView() {
   const { t } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useMyCertificates();
   const certificates: any[] = data?.data ?? [];
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const visibleCertificates = certificates.slice((page - 1) * pageSize, page * pageSize);
 
   if (isLoading) {
     return (
@@ -372,20 +384,24 @@ function EmployeeCertificationsView() {
       </div>
 
       {certificates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-amber-50/70 p-12 text-center dark:from-slate-900 dark:to-amber-950/20">
           <Award className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("certifications.noCertsYet")}</h3>
           <p className="mt-1 text-sm text-gray-500">
             {t("certifications.noCertsYetBody")}
           </p>
+          <Link to="/courses" className="mt-5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+            Browse courses
+          </Link>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {certificates.map((cert: any) => (
+          {visibleCertificates.map((cert: any) => (
             <CertCard key={cert.id} cert={cert} isAdmin={false} />
           ))}
         </div>
       )}
+      <Pagination page={page} pageSize={pageSize} total={certificates.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }

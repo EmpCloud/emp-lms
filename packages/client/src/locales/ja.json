@@ -111,7 +111,7 @@
     "quickLinks": "クイックリンク",
     "continueLearning": "学習を続ける",
     "browseCatalog": "カタログを閲覧",
-    "upcomingIlt": "今後のILTセッション"
+    "upcomingIlt": "今後のILTセッション", "period": "期間", "last30Days": "過去30日", "last90Days": "過去90日", "last12Months": "過去12か月", "allTime": "全期間", "scope": "範囲", "organization": "組織", "myLearningScope": "自分の学習", "refresh": "更新", "updatedAt": "{{time}}に更新", "notUpdatedYet": "まだ更新されていません", "overviewCards": "概要カード", "customize": "カスタマイズ", "customizeCardsAria": "ダッシュボードカードをカスタマイズ", "openCourseCatalog": "コースカタログを開く", "viewEnrollmentAnalytics": "登録分析を表示", "viewYourLearning": "自分の学習を表示", "reviewCompletedLearning": "完了した学習を確認", "openCertificates": "認定証を開く", "seeLeaderboardDetails": "ランキングの詳細を表示"
   },
   "myLearning": {
     "title": "マイラーニング",
@@ -139,7 +139,7 @@
     "allLevels": "すべてのレベル",
     "tabPublished": "公開済み",
     "tabDraft": "下書き",
-    "instructorFallback": "インストラクター",
+    "instructorFallback": "インストラクター", "notAssigned": "未割り当て",
     "noCoursesFound": "コースが見つかりません",
     "adjustFilters": "フィルターまたは検索語を調整してください。",
     "pageInfo": "{{total}} ページ中 {{page}} ページ",
@@ -592,7 +592,7 @@
       "compactLabel": "コンパクト表示",
       "compactDesc": "小さいカードでより高密度なレイアウトを使用します",
       "darkLabel": "ダークモード",
-      "darkDesc": "ダークカラースキームを使用します（近日公開）"
+      "darkDesc": "ダークカラースキームを使用します"
     },
     "categories": {
       "title": "コースカテゴリ",

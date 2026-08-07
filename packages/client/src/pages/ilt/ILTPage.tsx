@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -11,12 +11,14 @@ import {
   Clock,
   UserCheck,
   Plus,
+  Search,
 } from "lucide-react";
 import dayjs from "dayjs";
 import toast from "react-hot-toast";
 import { apiGet, apiPost } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDateTime, formatTime } from "@/lib/utils";
+import Pagination from "@/components/Pagination";
 import {
   IltSession,
   normalizeSession,
@@ -33,11 +35,15 @@ type Tab = "upcoming" | "past" | "my";
 export default function ILTPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<Tab>("upcoming");
-  const [showCreate, setShowCreate] = useState(false);
-  const [registeringId, setRegisteringId] = useState<string | null>(null);
-  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const [showCreate, setShowCreate] = useState(isAdmin && searchParams.get("create") === "1");
+  const [registeringId, setRegisteringId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const queryClient = useQueryClient();
 
   // Stable "now" so react-query keys don't churn on every render
   const nowIso = useMemo(() => new Date().toISOString(), []);
@@ -82,6 +88,12 @@ export default function ILTPage() {
   );
 
   const sessions: IltSession[] = (data?.data ?? []).map(normalizeSession);
+  const filteredSessions = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return sessions;
+    return sessions.filter((session: any) => [session.title, session.courseTitle, session.instructorName, session.location].some((value) => String(value ?? "").toLowerCase().includes(term)));
+  }, [sessions, search]);
+  const visibleSessions = filteredSessions.slice((page - 1) * pageSize, page * pageSize);
 
   const handleRegister = async (e: React.MouseEvent, sessionId: string) => {
     // The card is wrapped in a <Link>; keep the click from navigating
@@ -127,13 +139,19 @@ export default function ILTPage() {
         )}
       </div>
 
+      <label className="relative block max-w-md">
+        <span className="sr-only">Search live training</span>
+        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search sessions, instructors, or locations" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
+      </label>
+
       {/* Tabs */}
       <div className="border-b border-gray-200">
         <nav className="-mb-px flex gap-6">
           {tabs.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => { setActiveTab(tab.key); setPage(1); }}
               className={`whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition ${
                 activeTab === tab.key
                   ? "border-brand-600 text-brand-600"
@@ -151,7 +169,7 @@ export default function ILTPage() {
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         </div>
       ) : sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-blue-50/60 p-12 text-center dark:from-slate-900 dark:to-blue-950/30">
           <CalendarDays className="h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900">{t("ilt.noSessionsFound")}</h3>
           <p className="mt-1 text-sm text-gray-500">
@@ -161,10 +179,15 @@ export default function ILTPage() {
                 ? t("ilt.noPastSessions")
                 : t("ilt.noMySessions")}
           </p>
+          {isAdmin && (
+            <button type="button" onClick={() => setShowCreate(true)} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+              <Plus className="h-4 w-4" /> {t("ilt.createSession")}
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sessions.map((session) => {
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleSessions.map((session) => {
             const full = isSessionFull(session);
             const canRegister =
               activeTab === "upcoming" &&
@@ -252,6 +275,8 @@ export default function ILTPage() {
           })}
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={filteredSessions.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       <SessionFormModal
         open={showCreate}

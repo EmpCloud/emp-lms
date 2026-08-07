@@ -206,6 +206,7 @@ export default function App() {
             <Route path="/courses/:id/learn" element={<LearnerRuntimePage />} />
             <Route path="/my-learning" element={<MyLearningPage />} />
             <Route path="/learning-paths" element={<LearningPathsPage />} />
+            <Route path="/learning-paths/new" element={<Navigate to="/learning-paths?create=1" replace />} />
             <Route path="/learning-paths/:id" element={<LearningPathDetailPage />} />
             <Route path="/quizzes/manage" element={<QuizManagePage />} />
             {/* /quizzes/:id routes to the runner — the old QuizPage was an
@@ -216,6 +217,7 @@ export default function App() {
             <Route path="/certifications" element={<CertificationsPage />} />
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/ilt" element={<ILTPage />} />
+            <Route path="/ilt/new" element={<Navigate to="/ilt?create=1" replace />} />
             <Route path="/ilt/:id" element={<ILTSessionDetailPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/marketplace" element={<MarketplacePage />} />

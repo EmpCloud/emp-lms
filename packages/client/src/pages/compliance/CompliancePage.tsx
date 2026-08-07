@@ -26,6 +26,7 @@ import {
 import { useNavigate, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import toast from "react-hot-toast";
+import Pagination from "@/components/Pagination";
 import {
   useMyCompliance,
   useComplianceDashboard,
@@ -542,18 +543,41 @@ function DeleteAssignmentDialog({
 // ---------------------------------------------------------------------------
 function AdminComplianceDashboard() {
   const { t } = useTranslation();
+  const [employeeFilter, setEmployeeFilter] = useState("all");
+  const [courseFilter, setCourseFilter] = useState("all");
+  const [dueDateFilter, setDueDateFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [employees, setEmployees] = useState<any[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editAssignment, setEditAssignment] = useState<any | null>(null);
   const [deleteAssignment, setDeleteAssignment] = useState<any | null>(null);
+  const [recordsPage, setRecordsPage] = useState(1);
+  const [recordsPageSize, setRecordsPageSize] = useState(10);
+  const { data: coursesData } = useCourses({ limit: 100 });
+  const complianceCourses = (coursesData?.data ?? []).filter((course: any) => course.isCompliance ?? course.is_compliance);
+  useEffect(() => {
+    apiGet<{ items: any[] }>("/users/search", { page: 1, page_size: 100, includeSelf: 1 })
+      .then((response) => setEmployees(response.data?.items ?? []))
+      .catch(() => setEmployees([]));
+  }, []);
   const { data: dashboardData, isLoading: dashLoading } = useComplianceDashboard();
-  const recordParams = statusFilter !== "all" ? { status: statusFilter } : undefined;
+  const recordParams = {
+    page: recordsPage,
+    limit: recordsPageSize,
+    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+    ...(employeeFilter !== "all" ? { user_id: employeeFilter } : {}),
+    ...(courseFilter !== "all" ? { course_id: courseFilter } : {}),
+    ...(dueDateFilter ? { due_date: dueDateFilter } : {}),
+    ...(typeFilter !== "all" ? { compliance_type: typeFilter } : {}),
+  };
   const { data: recordsData, isLoading: recordsLoading } = useComplianceRecords(recordParams);
   const { data: assignmentsData } = useComplianceAssignments();
   const deactivateAssignment = useDeactivateComplianceAssignment();
 
   const dashboard = dashboardData?.data as any;
   const records: any[] = recordsData?.data ?? [];
+  const recordsTotal = recordsData?.meta?.total ?? records.length;
   const assignments: any[] = assignmentsData?.data ?? [];
   const isLoading = dashLoading || recordsLoading;
 
@@ -727,12 +751,13 @@ function AdminComplianceDashboard() {
       )}
 
       {/* Records Table */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-gray-900">{t("compliance.complianceRecords")}</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <select
           aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter compliance records by status" })}
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setRecordsPage(1); }}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
           {STATUS_OPTIONS.map((o) => (
@@ -741,6 +766,11 @@ function AdminComplianceDashboard() {
             </option>
           ))}
         </select>
+        <select aria-label="Filter compliance records by employee" value={employeeFilter} onChange={(e) => { setEmployeeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All employees</option>{employees.map((employee: any) => <option key={employee.id} value={employee.id}>{employee.first_name ?? employee.firstName} {employee.last_name ?? employee.lastName}</option>)}</select>
+        <select aria-label="Filter compliance records by course" value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All courses</option>{complianceCourses.map((course: any) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
+        <input type="date" aria-label="Filter compliance records by due date" value={dueDateFilter} onChange={(e) => { setDueDateFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm" />
+        <select aria-label="Filter compliance records by type" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All types</option>{Object.entries(COMPLIANCE_TYPE_MAP).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}</select>
+        </div>
       </div>
 
       {records.length === 0 ? (
@@ -750,7 +780,8 @@ function AdminComplianceDashboard() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noRecordsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -825,6 +856,14 @@ function AdminComplianceDashboard() {
           </table>
         </div>
       )}
+
+      <Pagination
+        page={recordsPage}
+        pageSize={recordsPageSize}
+        total={recordsTotal}
+        onPageChange={setRecordsPage}
+        onPageSizeChange={(size) => { setRecordsPageSize(size); setRecordsPage(1); }}
+      />
 
       {showCreateModal && <AssignmentModal onClose={() => setShowCreateModal(false)} />}
       {editAssignment && (
@@ -942,10 +981,13 @@ function PolicyAcceptanceCard({
 function EmployeeComplianceView() {
   const { t } = useTranslation();
   const [statusFilter, setStatusFilter] = useState("all");
-  const params = statusFilter !== "all" ? { status: statusFilter } : undefined;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const params = { page, limit: pageSize, ...(statusFilter !== "all" ? { status: statusFilter } : {}) };
   const { data, isLoading, refetch } = useMyCompliance(params);
   const { data: acceptancesData } = usePolicyAcceptances();
   const items: any[] = data?.data ?? [];
+  const total = data?.meta?.total ?? items.length;
   const acceptances: any[] = acceptancesData?.data ?? [];
   const navigate = useNavigate();
 
@@ -986,7 +1028,7 @@ function EmployeeComplianceView() {
         <select
           aria-label={t("compliance.statusFilterLabel", { defaultValue: "Filter my compliance training by status" })}
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
           className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
           {STATUS_OPTIONS.map((o) => (
@@ -1015,7 +1057,8 @@ function EmployeeComplianceView() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noAssignmentsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -1113,6 +1156,8 @@ function EmployeeComplianceView() {
           </table>
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation, Trans } from "react-i18next";
-import { Users, Search, Loader2, Info } from "lucide-react";
+import { Users, Search, Loader2, Info, AlertCircle, RefreshCw } from "lucide-react";
 import { apiGet } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
+import Pagination from "@/components/Pagination";
 
 interface OrgUser {
   id: number;
@@ -12,6 +13,14 @@ interface OrgUser {
   email: string;
   designation: string | null;
   role: string;
+}
+
+interface PaginatedUsers {
+  items: OrgUser[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -39,19 +48,43 @@ export default function UsersPage() {
 
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search.trim()), 250);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["org-users", debounced],
+  useEffect(() => setPage(1), [debounced]);
+
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ["org-users", debounced, page, pageSize],
     queryFn: () =>
-      apiGet<OrgUser[]>("/users/search", { q: debounced, limit: 50, includeSelf: 1 }),
+      apiGet<PaginatedUsers | OrgUser[]>("/users/search", {
+        q: debounced,
+        page,
+        page_size: pageSize,
+        limit: 200,
+        includeSelf: 1,
+      }),
     enabled: isAdmin,
   });
-  const users = Array.isArray(data?.data) ? data!.data! : [];
+  const { data: countData } = useQuery({
+    queryKey: ["org-users-count", debounced],
+    queryFn: () => apiGet<{ total: number }>("/users/count", { q: debounced, includeSelf: 1 }),
+    enabled: isAdmin,
+  });
+  const responseData = data?.data;
+  const legacyUsers: OrgUser[] | null = Array.isArray(responseData) ? responseData : null;
+  const users: OrgUser[] = legacyUsers
+    ? legacyUsers.length > pageSize
+      ? legacyUsers.slice((page - 1) * pageSize, page * pageSize)
+      : legacyUsers
+    : (responseData as PaginatedUsers | undefined)?.items ?? [];
+  const total = countData?.data?.total ?? (Array.isArray(responseData)
+    ? data?.meta?.total ?? responseData.length
+    : responseData?.total ?? data?.meta?.total ?? 0);
 
   if (!isAdmin) {
     return (
@@ -75,7 +108,7 @@ export default function UsersPage() {
       </div>
 
       {/* Where accounts/roles are managed */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+      <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           <Trans
@@ -105,6 +138,15 @@ export default function UsersPage() {
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         </div>
+      ) : isError ? (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-8 text-center" role="alert">
+          <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
+          <p className="mt-3 font-medium text-red-800">Users could not be loaded</p>
+          <p className="mt-1 text-sm text-red-600">{error instanceof Error ? error.message : "Please try again."}</p>
+          <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Try again
+          </button>
+        </div>
       ) : users.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-white p-12 text-center">
           <Users className="mx-auto h-12 w-12 text-gray-300" />
@@ -114,7 +156,8 @@ export default function UsersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <div className="overflow-x-auto">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Users table; scroll horizontally to view more columns">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -165,13 +208,16 @@ export default function UsersPage() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-gray-200 bg-gray-50 px-6 py-3">
-            <p className="text-sm text-gray-500">
-              {t("users.showingCount", { count: users.length })}
-            </p>
-          </div>
         </div>
       )}
+
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+      />
     </div>
   );
 }

@@ -89,6 +89,7 @@
     "org_admin": "Organisationsadmin",
     "super_admin": "Super-Admin"
   },
+  "pagination": { "label": "Seitennavigation", "showing": "{{first}}–{{last}} von {{total}}", "rowsPerPage": "Zeilen pro Seite", "previous": "Zurück", "next": "Weiter" },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Willkommen zurück! Hier ist Ihr Lernüberblick.",
@@ -111,7 +112,7 @@
     "quickLinks": "Schnellzugriffe",
     "continueLearning": "Weiterlernen",
     "browseCatalog": "Katalog durchsuchen",
-    "upcomingIlt": "Kommende ILT-Sitzungen"
+    "upcomingIlt": "Kommende ILT-Sitzungen", "period": "Zeitraum", "last30Days": "Letzte 30 Tage", "last90Days": "Letzte 90 Tage", "last12Months": "Letzte 12 Monate", "allTime": "Gesamter Zeitraum", "scope": "Bereich", "organization": "Organisation", "myLearningScope": "Mein Lernen", "refresh": "Aktualisieren", "updatedAt": "Aktualisiert {{time}}", "notUpdatedYet": "Noch nicht aktualisiert", "overviewCards": "Übersichtskarten", "customize": "Anpassen", "customizeCardsAria": "Dashboard-Karten anpassen", "openCourseCatalog": "Kurskatalog öffnen", "viewEnrollmentAnalytics": "Anmeldeanalysen anzeigen", "viewYourLearning": "Mein Lernen anzeigen", "reviewCompletedLearning": "Abgeschlossenes Lernen prüfen", "openCertificates": "Zertifikate öffnen", "seeLeaderboardDetails": "Bestenliste anzeigen", "courseCompletionsByMonth": "Kursabschlüsse nach Monat", "monthlyCompletionBreakdown": "Monatliche Abschlussübersicht", "courseProgressBreakdown": "Kursfortschritt", "monthlyCompletionCounts": "Monatliche Kursabschlüsse", "courseProgressPercentages": "Kursfortschritt in Prozent", "courseOrPeriod": "Kurs oder Zeitraum", "completions": "Abschlüsse", "previous": "Zurück", "next": "Weiter"
   },
   "myLearning": {
     "title": "Mein Lernen",
@@ -139,7 +140,7 @@
     "allLevels": "Alle Stufen",
     "tabPublished": "Veröffentlicht",
     "tabDraft": "Entwurf",
-    "instructorFallback": "Ausbilder",
+    "instructorFallback": "Ausbilder", "notAssigned": "Nicht zugewiesen",
     "noCoursesFound": "Keine Kurse gefunden",
     "adjustFilters": "Passen Sie Ihre Filter oder Ihren Suchbegriff an.",
     "pageInfo": "Seite {{page}} von {{total}}",
@@ -592,7 +593,7 @@
       "compactLabel": "Kompaktansicht",
       "compactDesc": "Verwenden Sie ein dichteres Layout mit kleineren Karten",
       "darkLabel": "Dunkelmodus",
-      "darkDesc": "Verwenden Sie ein dunkles Farbschema (demnächst verfügbar)"
+      "darkDesc": "Verwenden Sie ein dunkles Farbschema"
     },
     "categories": {
       "title": "Kurskategorien",

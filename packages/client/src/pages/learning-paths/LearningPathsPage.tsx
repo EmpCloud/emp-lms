@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -39,6 +39,7 @@ import {
 } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import PageQueryError from "@/components/PageQueryError";
+import Pagination from "@/components/Pagination";
 
 const DIFFICULTIES = ["All", "beginner", "intermediate", "advanced", "expert"] as const;
 
@@ -59,11 +60,14 @@ export default function LearningPathsPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("All");
-  const [showBuilder, setShowBuilder] = useState(false);
+  const [showBuilder, setShowBuilder] = useState(isAdmin && searchParams.get("create") === "1");
   const [editingPath, setEditingPath] = useState<any>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const { data, isLoading, isError, error, refetch } = useLearningPaths();
   const enrollMutation = useEnrollInPath();
@@ -86,8 +90,9 @@ export default function LearningPathsPage() {
   }, [allPaths, search, difficulty, isAdmin]);
 
   // /learning-paths list + detail are adapter endpoints → camelCase (snake fallback)
-  const mandatory = paths.filter((p) => p.isMandatory ?? p.is_mandatory);
-  const regular = paths.filter((p) => !(p.isMandatory ?? p.is_mandatory));
+  const visiblePaths = paths.slice((page - 1) * pageSize, page * pageSize);
+  const mandatory = visiblePaths.filter((p) => p.isMandatory ?? p.is_mandatory);
+  const regular = visiblePaths.filter((p) => !(p.isMandatory ?? p.is_mandatory));
 
   const handleEnroll = async (pathId: string) => {
     try {
@@ -147,7 +152,7 @@ export default function LearningPathsPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder={t("learningPaths.searchPlaceholder")}
             className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
@@ -156,7 +161,7 @@ export default function LearningPathsPage() {
           {DIFFICULTIES.map((d) => (
             <button
               key={d}
-              onClick={() => setDifficulty(d)}
+              onClick={() => { setDifficulty(d); setPage(1); }}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 difficulty === d
                   ? "bg-blue-600 text-white"
@@ -230,6 +235,10 @@ export default function LearningPathsPage() {
         </div>
       )}
 
+      <div className="mt-6">
+        <Pagination page={page} pageSize={pageSize} total={paths.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
+      </div>
+
       {/* Admin builder modal */}
       {showBuilder && (
         <PathBuilder
@@ -273,7 +282,7 @@ function PathCard({
   return (
     <div
       className={`bg-white border rounded-xl p-5 flex flex-col transition-shadow hover:shadow-md ${
-        mandatory ? "border-red-200 ring-1 ring-red-100" : "border-gray-200"
+        mandatory ? "border-red-200 ring-1 ring-red-100 dark:border-red-800/70 dark:ring-red-900/40" : "border-gray-200"
       }`}
     >
       {/* Badges */}

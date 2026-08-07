@@ -252,7 +252,7 @@ export default function SettingsPage() {
     "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6 pb-24">
+    <div className="mx-auto max-w-3xl space-y-6 p-6 pb-6 sm:pb-24">
       {/* ── Header ───────────────────────────────────────────────────── */}
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50">
@@ -465,7 +465,7 @@ export default function SettingsPage() {
       <div ref={sentinelRef} aria-hidden className="h-1" />
 
       {/* ── Sticky Save Bar ──────────────────────────────────────────── */}
-      <div className="sticky bottom-0 -mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 backdrop-blur">
+      <div className="-mx-6 border-t border-gray-100 bg-white/95 px-6 py-4 shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.45)] backdrop-blur dark:border-slate-700 dark:bg-slate-950/90 dark:shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.8)] sm:sticky sm:bottom-0 sm:z-20">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             {loadError
@@ -477,7 +477,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSave}
             disabled={loading || saving || !!loadError || !isDirty}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

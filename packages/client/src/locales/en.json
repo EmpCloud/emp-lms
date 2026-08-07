@@ -89,6 +89,8 @@
     "org_admin": "Org Admin",
     "super_admin": "Super Admin"
   },
+  "theme": { "colorTheme": "Color theme", "useLight": "Use light theme", "useDark": "Use dark theme", "useSystem": "Use system theme" },
+  "pagination": { "label": "Pagination", "showing": "Showing {{first}}–{{last}} of {{total}}", "rowsPerPage": "Rows per page", "previous": "Previous", "next": "Next" },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back! Here's your learning overview.",
@@ -111,7 +113,12 @@
     "quickLinks": "Quick Links",
     "continueLearning": "Continue Learning",
     "browseCatalog": "Browse Catalog",
-    "upcomingIlt": "Upcoming ILT Sessions"
+    "upcomingIlt": "Upcoming ILT Sessions",
+    "period": "Period", "last30Days": "Last 30 days", "last90Days": "Last 90 days", "last12Months": "Last 12 months", "allTime": "All time",
+    "scope": "Scope", "organization": "Organization", "myLearningScope": "My Learning", "refresh": "Refresh", "updatedAt": "Updated {{time}}", "notUpdatedYet": "Not updated yet",
+    "overviewCards": "Overview cards", "customize": "Customize", "customizeCardsAria": "Customize dashboard cards",
+    "openCourseCatalog": "Open the course catalog", "viewEnrollmentAnalytics": "View enrollment analytics", "viewYourLearning": "View your learning", "reviewCompletedLearning": "Review completed learning", "openCertificates": "Open certificates", "seeLeaderboardDetails": "See leaderboard details",
+    "courseCompletionsByMonth": "Course completions by month", "monthlyCompletionBreakdown": "Monthly completion breakdown", "courseProgressBreakdown": "Course progress breakdown", "monthlyCompletionCounts": "Monthly course completion counts", "courseProgressPercentages": "Course progress percentages", "courseOrPeriod": "Course or period", "completions": "Completions", "previous": "Previous", "next": "Next", "monthlyCompletionDescription": "Monthly number of course completions. This is a count, not the organization completion-rate percentage shown in Analytics.", "courseProgressDescription": "Progress percentage for each of your courses during the selected period.", "filtersAria": "Dashboard filters", "activityFilterAria": "Filter recent activity by status", "previousActivityPage": "Previous activity page", "nextActivityPage": "Next activity page"
   },
   "myLearning": {
     "title": "My Learning",
@@ -140,6 +147,7 @@
     "tabPublished": "Published",
     "tabDraft": "Draft",
     "instructorFallback": "Instructor",
+    "notAssigned": "Not assigned",
     "noCoursesFound": "No courses found",
     "adjustFilters": "Try adjusting your filters or search term.",
     "pageInfo": "Page {{page}} of {{total}}",
@@ -592,7 +600,7 @@
       "compactLabel": "Compact View",
       "compactDesc": "Use a denser layout with smaller cards",
       "darkLabel": "Dark Mode",
-      "darkDesc": "Use a dark color scheme (coming soon)"
+      "darkDesc": "Use a dark color scheme"
     },
     "categories": {
       "title": "Course Categories",

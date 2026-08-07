@@ -187,8 +187,8 @@ export default function DashboardLayout() {
                         onClick={() => setSidebarOpen(false)}
                         className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           active
-                            ? "bg-brand-50 text-brand-600"
-                            : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                            ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-200 dark:ring-1 dark:ring-indigo-700/60"
+                            : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                         }`}
                       >
                         <item.icon className="h-5 w-5 flex-shrink-0" />

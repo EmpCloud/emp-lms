@@ -10,6 +10,7 @@ import {
   Loader2,
   Plus,
   Trash2,
+  Search,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -19,6 +20,7 @@ import ConfirmModal from "./ConfirmModal";
 import QuizFormModal, { CourseOption } from "./QuizFormModal";
 import QuestionPanel from "./QuestionPanel";
 import { getErrorMessage, getField } from "./quizAdminUtils";
+import Pagination from "@/components/Pagination";
 
 function TypeBadge({ type }: { type: string }) {
   const { t } = useTranslation();
@@ -45,6 +47,11 @@ export default function QuizManagePage() {
   const [editingQuiz, setEditingQuiz] = useState<any | null>(null);
   const [pendingDelete, setPendingDelete] = useState<any | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
+  const [courseFilter, setCourseFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
 
   const isAdmin = isAdminRole(user?.role);
 
@@ -67,6 +74,13 @@ export default function QuizManagePage() {
     const courseId = getField<string>(quiz, "course_id");
     return { ...quiz, courseTitle: courseId ? courseNames.get(courseId) ?? "—" : "—" };
   });
+  const filteredQuizzes = quizzes.filter((quiz) => {
+    const term = search.trim().toLowerCase();
+    const courseId = getField<string>(quiz, "course_id");
+    const type = getField<string>(quiz, "quiz_type") ?? quiz.type;
+    return (!term || String(quiz.title ?? "").toLowerCase().includes(term)) && (courseFilter === "all" || courseId === courseFilter) && (typeFilter === "all" || type === typeFilter);
+  });
+  const visibleQuizzes = filteredQuizzes.slice((page - 1) * pageSize, page * pageSize);
 
   const deleteMutation = useMutation({
     mutationFn: (quizId: string) => apiDelete(`/quizzes/${quizId}`),
@@ -122,6 +136,12 @@ export default function QuizManagePage() {
         </button>
       </div>
 
+      <div className="grid gap-3 md:grid-cols-3">
+        <label className="relative"><span className="sr-only">Search quizzes</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search quizzes" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
+        <select aria-label="Filter quizzes by course" value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All courses</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
+        <select aria-label="Filter quizzes by type" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All types</option><option value="graded">Graded</option><option value="practice">Practice</option><option value="survey">Survey</option></select>
+      </div>
+
       {loadError ? (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {getErrorMessage(loadError, t("quizzes.loadFailed"))}
@@ -143,7 +163,8 @@ export default function QuizManagePage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Quiz management table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -171,7 +192,7 @@ export default function QuizManagePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {quizzes.map((quiz: any) => {
+              {visibleQuizzes.map((quiz: any) => {
                 const timeLimit = getField<number>(quiz, "time_limit_minutes");
                 const expanded = expandedId === quiz.id;
                 return (
@@ -254,6 +275,8 @@ export default function QuizManagePage() {
           </table>
         </div>
       )}
+
+      <Pagination page={page} pageSize={pageSize} total={filteredQuizzes.length} onPageChange={(next) => { setExpandedId(null); setPage(next); }} onPageSizeChange={(size) => { setPageSize(size); setPage(1); setExpandedId(null); }} />
 
       {creating && (
         <QuizFormModal courses={courses} onClose={() => setCreating(false)} />

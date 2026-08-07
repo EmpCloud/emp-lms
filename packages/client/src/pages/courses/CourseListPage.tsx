@@ -10,8 +10,6 @@ import {
   Users,
   Star,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   FolderOpen,
   Pencil,
   Trash2,
@@ -20,6 +18,7 @@ import {
 import { useCourses, useCategories, useDeleteCourse } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDuration, cn } from "@/lib/utils";
+import Pagination from "@/components/Pagination";
 
 const DIFFICULTIES = ["All", "Beginner", "Intermediate", "Advanced"] as const;
 const TABS = ["All", "Published", "Draft"] as const;
@@ -81,7 +80,7 @@ export default function CourseListPage() {
   const difficulty = searchParams.get("difficulty") ?? "All";
   const tab = (searchParams.get("tab") ?? "All") as (typeof TABS)[number];
   const page = Number(searchParams.get("page") ?? "1");
-  const limit = 12;
+  const limit = Number(searchParams.get("pageSize") ?? "10");
 
   /* Local search state (debounce-friendly) */
   const [searchInput, setSearchInput] = useState(search);
@@ -107,7 +106,7 @@ export default function CourseListPage() {
 
   const courses = coursesRes?.data ?? [];
   const meta = coursesRes?.meta;
-  const totalPages = meta?.totalPages ?? 1;
+  const total = meta?.total ?? courses.length;
   const categories: any[] = categoriesRes?.data ?? [];
 
   /* ── helpers ───────────────────────────────────────────────────────── */
@@ -255,8 +254,10 @@ export default function CourseListPage() {
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-50 to-sky-50">
-                      <BookOpen className="h-10 w-10 text-indigo-300" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner">
+                        <BookOpen className="h-9 w-9 text-indigo-300" />
+                      </div>
                     </div>
                   )}
                   {course.difficulty && (
@@ -310,7 +311,7 @@ export default function CourseListPage() {
                   {course.title}
                 </h3>
                 <p className="mt-1 text-xs text-gray-500">
-                  {course.instructor ?? course.instructorName ?? course.instructor_name ?? t("courseList.instructorFallback")}
+                  {course.instructor ?? course.instructorName ?? course.instructor_name ?? t("courseList.notAssigned")}
                 </p>
 
                 {/* Meta row */}
@@ -348,32 +349,13 @@ export default function CourseListPage() {
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            disabled={page <= 1}
-            onClick={() => setParam("page", String(page - 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            {t("common.previous")}
-          </button>
-
-          <span className="px-3 text-sm text-gray-500">
-            {t("courseList.pageInfo", { page, total: totalPages })}
-          </span>
-
-          <button
-            disabled={page >= totalPages}
-            onClick={() => setParam("page", String(page + 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {t("common.next")}
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      <Pagination
+        page={page}
+        pageSize={limit}
+        total={total}
+        onPageChange={(nextPage) => setParam("page", String(nextPage))}
+        onPageSizeChange={(size) => setParam("pageSize", String(size))}
+      />
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
