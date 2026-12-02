@@ -108,12 +108,13 @@ describe("LMS Auth Middleware", () => {
       expect(next).toHaveBeenCalled();
     });
 
-    it("accepts query token", () => {
+    it("ignores query token", () => {
       const token = jwt.sign({ empcloudUserId: 6 }, "lms-test-secret");
       const req = mockReq({ query: { token } });
       const next = vi.fn();
       optionalAuth(req, mockRes(), next);
-      expect(req.user.empcloudUserId).toBe(6);
+      expect(req.user).toBeUndefined();
+      expect(next).toHaveBeenCalled();
     });
   });
 
@@ -142,10 +143,12 @@ describe("LMS Auth Middleware", () => {
       expect(next).toHaveBeenCalledWith();
     });
 
-    it("allows any auth when no roles", () => {
+    it("fails closed when no roles are configured", () => {
       const next = vi.fn();
       authorize()(mockReq({ user: { role: "employee" } }), mockRes(), next);
-      expect(next).toHaveBeenCalledWith();
+      expect(next).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 403, code: "FORBIDDEN" })
+      );
     });
   });
 });

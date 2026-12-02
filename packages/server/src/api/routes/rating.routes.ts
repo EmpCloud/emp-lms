@@ -12,6 +12,13 @@ import { validateBody } from "../middleware/validate.middleware";
 import { createCourseRatingSchema } from "@emp-lms/shared";
 import { NotFoundError, ConflictError } from "../../utils/errors";
 
+const updateCourseRatingSchema = createCourseRatingSchema
+  .omit({ course_id: true })
+  .partial()
+  .refine((value) => value.rating !== undefined || value.review !== undefined, {
+    message: "At least one rating field is required",
+  });
+
 const router = Router();
 
 router.use(authenticate);
@@ -153,6 +160,7 @@ router.post(
 // PUT /ratings/:id — Update a rating
 router.put(
   "/:id",
+  validateBody(updateCourseRatingSchema),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const orgId = req.user!.empcloudOrgId;

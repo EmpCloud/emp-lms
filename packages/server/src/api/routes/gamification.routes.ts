@@ -79,7 +79,8 @@ router.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const orgId = req.user!.empcloudOrgId;
-      const limit = parseInt(req.query.limit as string) || 20;
+      const requestedLimit = parseInt(req.query.limit as string) || 20;
+      const limit = Math.min(Math.max(requestedLimit, 1), 100);
 
       const leaderboard = await gamificationService.getLeaderboard(orgId, limit);
       sendSuccess(res, leaderboard);

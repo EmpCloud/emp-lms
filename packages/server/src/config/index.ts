@@ -2,8 +2,18 @@ import dotenv from "dotenv";
 import path from "path";
 dotenv.config({ path: path.resolve(process.cwd(), "../../.env") });
 
+const environment = process.env.NODE_ENV || "development";
+const jwtSecret = process.env.JWT_SECRET || "";
+
+if (
+  environment === "production" &&
+  (!jwtSecret || jwtSecret === "change-this-in-production" || jwtSecret.length < 32)
+) {
+  throw new Error("JWT_SECRET must be set to a secure value of at least 32 characters in production");
+}
+
 export const config = {
-  env: process.env.NODE_ENV || "development",
+  env: environment,
   port: parseInt(process.env.PORT || "6021"),
   host: process.env.HOST || "0.0.0.0",
 
@@ -36,9 +46,17 @@ export const config = {
 
   // JWT
   jwt: {
-    secret: process.env.JWT_SECRET || "change-this-in-production",
+    secret: jwtSecret || "development-only-secret-do-not-deploy",
     accessExpiry: process.env.JWT_ACCESS_EXPIRY || "15m",
     refreshExpiry: process.env.JWT_REFRESH_EXPIRY || "7d",
+  },
+
+  // EMP Cloud SSO tokens are issued with RS256 and must be verified before
+  // their identity claims are exchanged for LMS tokens.
+  sso: {
+    publicKey: (process.env.EMPCLOUD_SSO_PUBLIC_KEY || "").replace(/\\n/g, "\n"),
+    issuer: process.env.EMPCLOUD_SSO_ISSUER || undefined,
+    audience: process.env.EMPCLOUD_SSO_AUDIENCE || undefined,
   },
 
   // Email (course notifications, compliance reminders, certificate alerts)

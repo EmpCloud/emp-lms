@@ -101,11 +101,11 @@ describe("Auth Middleware (LMS uncovered)", () => {
     });
   }));
 
-  it("optionalAuth with query token", () => new Promise<void>((resolve) => {
+  it("optionalAuth ignores query token", () => new Promise<void>((resolve) => {
     const token = jwt.sign({ empcloudUserId: 2, empcloudOrgId: 1, role: "employee", email: "b@c.com", firstName: "B", lastName: "C", orgName: "O" }, config.jwt.secret);
     const req = mockReq({}, { token });
     optionalAuth(req, {} as any, () => {
-      expect(req.user.email).toBe("b@c.com");
+      expect(req.user).toBeUndefined();
       resolve();
     });
   }));

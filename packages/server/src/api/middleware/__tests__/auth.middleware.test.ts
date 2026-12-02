@@ -55,14 +55,17 @@ describe("authenticate", () => {
     expect(nextFn).toHaveBeenCalledWith();
   });
 
-  it("should authenticate with a query token", () => {
+  it("should reject a query token", () => {
     (jwt.verify as any).mockReturnValue(validPayload);
     const req = mockReq({ query: { token: "query-token" } });
 
     authenticate(req, mockRes(), nextFn);
 
-    expect(jwt.verify).toHaveBeenCalledWith("query-token", "test-secret");
-    expect(req.user).toEqual(validPayload);
+    expect(jwt.verify).not.toHaveBeenCalled();
+    expect(req.user).toBeUndefined();
+    expect(nextFn).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 401, code: "UNAUTHORIZED" })
+    );
   });
 
   it("should reject when no token is provided", () => {
@@ -111,7 +114,7 @@ describe("authenticate", () => {
     );
   });
 
-  it("should prefer query token when both header and query are present", () => {
+  it("should ignore query token when an authorization header is present", () => {
     (jwt.verify as any).mockReturnValue(validPayload);
     const req = mockReq({
       headers: { authorization: "Bearer header-token" },
@@ -120,7 +123,7 @@ describe("authenticate", () => {
 
     authenticate(req, mockRes(), nextFn);
 
-    expect(jwt.verify).toHaveBeenCalledWith("query-token", "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith("header-token", "test-secret");
   });
 });
 
@@ -190,12 +193,14 @@ describe("authorize", () => {
     );
   });
 
-  it("should allow any authenticated user when no roles specified", () => {
+  it("should fail closed when no roles are specified", () => {
     const req = mockReq();
     req.user = { ...validPayload, role: "employee" };
 
     authorize()(req, mockRes(), nextFn);
 
-    expect(nextFn).toHaveBeenCalledWith();
+    expect(nextFn).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: 403, code: "FORBIDDEN" })
+    );
   });
 });

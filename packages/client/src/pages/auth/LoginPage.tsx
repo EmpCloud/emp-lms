@@ -45,13 +45,6 @@ export default function LoginPage() {
   const login = useAuthStore((s) => s.login);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  // Redirect if already logged in. Use <Navigate> instead of calling
-  // navigate() during render, which would setState on BrowserRouter mid-render
-  // and trigger a React warning.
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiPost<LoginResponse>("/auth/login", { email, password });
@@ -80,6 +73,11 @@ export default function LoginPage() {
     }
     mutation.mutate();
   };
+
+  // Keep every hook above this redirect so the hook order remains stable.
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="relative flex min-h-screen">

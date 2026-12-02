@@ -998,13 +998,16 @@ export async function exportAnalytics(
 // ---------------------------------------------------------------------------
 
 function escapeCsvField(value: string): string {
+  // Neutralize spreadsheet formulas before applying regular CSV quoting.
+  // This keeps user-controlled titles/names inert when opened in Excel/Sheets.
+  const safeValue = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   if (
-    value.includes(",") ||
-    value.includes('"') ||
-    value.includes("\n") ||
-    value.includes("\r")
+    safeValue.includes(",") ||
+    safeValue.includes('"') ||
+    safeValue.includes("\n") ||
+    safeValue.includes("\r")
   ) {
-    return `"${value.replace(/"/g, '""')}"`;
+    return `"${safeValue.replace(/"/g, '""')}"`;
   }
-  return value;
+  return safeValue;
 }

@@ -94,19 +94,20 @@ const inputCls =
 
 /* ── Main Page ───────────────────────────────────────────────────────────── */
 export default function CourseFormPage() {
+  const currentUser = useAuthStore((s) => s.user);
+
+  if (!isAdminRole(currentUser?.role)) {
+    return <Navigate to="/courses" replace />;
+  }
+
+  return <CourseFormContent />;
+}
+
+function CourseFormContent() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEdit = !!id;
-
-  // Gate the entire page to admin roles. Non-admins who land here via a
-  // stray URL are redirected back to the catalog. The server-side middleware
-  // also rejects the create/update POST, but this keeps the form from
-  // flashing into view for employees at all.
-  const currentUser = useAuthStore((s) => s.user);
-  if (!isAdminRole(currentUser?.role)) {
-    return <Navigate to="/courses" replace />;
-  }
 
   const { data: courseRes, isLoading: courseLoading } = useCourse(id ?? "");
   const { data: categoriesRes } = useCategories();

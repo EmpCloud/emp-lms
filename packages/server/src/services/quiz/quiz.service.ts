@@ -173,16 +173,18 @@ export async function getQuizForAttempt(orgId: number, quizId: string, userId: n
       typeof q.options === "string" ? JSON.parse(q.options) : q.options || [];
 
     // Strip correct-answer indicators (is_correct, match_target) from options
-    const sanitizedOptions = options.map((opt: QuestionOption) => {
+    let sanitizedOptions = options.map((opt: QuestionOption) => {
       const sanitized: Record<string, any> = {
         id: opt.id,
         text: opt.text,
       };
-      if (opt.sort_order !== undefined) {
-        sanitized.sort_order = opt.sort_order;
-      }
       return sanitized;
     });
+
+    // A fill-blank option's text is the answer itself. Ordering metadata is
+    // also the answer key, so learners receive a randomized presentation only.
+    if (q.type === "fill_blank") sanitizedOptions = [];
+    if (q.type === "ordering") sanitizedOptions = shuffleArray(sanitizedOptions);
 
     return {
       id: q.id,
@@ -406,12 +408,22 @@ export async function deleteQuestion(orgId: number, questionId: string) {
   return { deleted: true };
 }
 
-export async function reorderQuestions(quizId: string, orderedIds: string[]) {
+export async function reorderQuestions(orgId: number, quizId: string, orderedIds: string[]) {
   const db = getDB();
 
-  const quiz = await db.findById<any>("quizzes", quizId);
-  if (!quiz) {
-    throw new NotFoundError("Quiz", quizId);
+  await loadQuizForOrg(db, quizId, orgId);
+
+  const uniqueIds = new Set(orderedIds);
+  if (uniqueIds.size !== orderedIds.length) {
+    throw new BadRequestError("ordered_ids must not contain duplicates");
+  }
+
+  for (const questionId of orderedIds) {
+    const question = await db.findById<any>("questions", questionId);
+    const questionQuizId = question?.quizId ?? question?.quiz_id;
+    if (!question || questionQuizId !== quizId) {
+      throw new BadRequestError("All ordered_ids must belong to the selected quiz");
+    }
   }
 
   for (let i = 0; i < orderedIds.length; i++) {

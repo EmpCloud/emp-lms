@@ -255,6 +255,7 @@ export async function getLeaderboard(
   limit: number = 20
 ): Promise<any[]> {
   const db = getDB();
+  const safeLimit = Math.min(Math.max(Math.trunc(limit) || 20, 1), 100);
 
   const leaders = await db.raw<any[]>(
     `SELECT
@@ -268,7 +269,7 @@ export async function getLeaderboard(
      WHERE ulp.org_id = ?
      ORDER BY ulp.total_points_earned DESC, ulp.total_courses_completed DESC
      LIMIT ?`,
-    [orgId, limit]
+    [orgId, safeLimit]
   );
 
   if (!leaders.length) return [];
@@ -309,7 +310,6 @@ export async function getLeaderboard(
       rank,
       userId: l.user_id,
       name,
-      email: u?.email ?? null,
       photoPath: u?.photo_path ?? null,
       points,
       coursesCompleted: courses,
