@@ -17,6 +17,8 @@ import {
   LogOut,
   Menu,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
@@ -99,7 +101,18 @@ function UserAvatar({ firstName, lastName }: { firstName: string; lastName: stri
 export default function DashboardLayout() {
   const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => window.localStorage.getItem("emp-lms-sidebar-collapsed") === "true",
+  );
   const { user, logout } = useAuthStore();
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((collapsed) => {
+      const nextValue = !collapsed;
+      window.localStorage.setItem("emp-lms-sidebar-collapsed", String(nextValue));
+      return nextValue;
+    });
+  };
 
   const isAdmin = isAdminRole(user?.role);
   const location = useLocation();
@@ -149,16 +162,32 @@ export default function DashboardLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0 ${
+        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-slate-900 lg:relative lg:translate-x-0 ${
+          sidebarCollapsed ? "lg:w-20" : "lg:w-64"
+        } ${
           sidebarOpen ? "translate-x-0" : "lms-sidebar-closed -translate-x-full"
         }`}
       >
         {/* Brand */}
-        <div className="flex h-16 items-center gap-2 border-b border-gray-200 px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <BookOpen className="h-5 w-5" />
-          </div>
-          <span className="text-lg font-bold text-gray-900">{t("nav.brand")}</span>
+        <div
+          className={`flex h-16 items-center border-b border-gray-200 dark:border-slate-800 ${
+            sidebarCollapsed ? "lg:justify-center lg:px-3" : "px-4"
+          }`}
+        >
+          {sidebarCollapsed && (
+            <div className="hidden h-10 w-10 lg:block" title={t("nav.brand")}>
+              <img
+                src="/branding/emp-learning-management-training-icon.webp"
+                alt={t("nav.brand")}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          )}
+          <img
+            src="/branding/emp-learning-management-training-logo.png"
+            alt={t("nav.brand")}
+            className={`h-auto w-[190px] max-w-none object-contain ${sidebarCollapsed ? "lg:hidden" : ""}`}
+          />
           <button
             className="ml-auto lg:hidden"
             onClick={() => setSidebarOpen(false)}
@@ -168,14 +197,34 @@ export default function DashboardLayout() {
           </button>
         </div>
 
+        <button
+          type="button"
+          onClick={toggleSidebarCollapsed}
+          className="absolute -right-3 top-1/2 z-50 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 lg:flex"
+          aria-label={sidebarCollapsed ? t("nav.openSidebar") : t("nav.closeSidebar")}
+          aria-expanded={!sidebarCollapsed}
+          title={sidebarCollapsed ? t("nav.openSidebar") : t("nav.closeSidebar")}
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+
         {/* Nav links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <nav className={`flex-1 overflow-y-auto px-3 py-4 ${sidebarCollapsed ? "lg:px-2" : ""}`}>
           {visibleSections.map((section, sIdx) => (
             <div key={section.heading ?? `section-${sIdx}`} className={sIdx > 0 ? "mt-5" : ""}>
               {section.heading && (
-                <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  {t(section.heading)}
-                </p>
+                <>
+                  {sidebarCollapsed && (
+                    <div className="mx-3 mb-2 hidden border-t border-gray-200 dark:border-slate-700 lg:block" />
+                  )}
+                  <p className={`mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
+                    {t(section.heading)}
+                  </p>
+                </>
               )}
               <ul className="space-y-1">
                 {section.items.map((item) => {
@@ -185,14 +234,20 @@ export default function DashboardLayout() {
                       <NavLink
                         to={item.to}
                         onClick={() => setSidebarOpen(false)}
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        title={sidebarCollapsed ? t(item.label) : undefined}
+                        aria-label={sidebarCollapsed ? t(item.label) : undefined}
+                        className={`flex items-center rounded-lg py-2 text-sm font-medium transition-colors ${
+                          sidebarCollapsed
+                            ? "gap-3 px-3 lg:justify-center lg:gap-0 lg:px-2"
+                            : "gap-3 px-3"
+                        } ${
                           active
                             ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-200 dark:ring-1 dark:ring-indigo-700/60"
                             : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                         }`}
                       >
                         <item.icon className="h-5 w-5 flex-shrink-0" />
-                        {t(item.label)}
+                        <span className={sidebarCollapsed ? "lg:hidden" : ""}>{t(item.label)}</span>
                       </NavLink>
                     </li>
                   );
@@ -203,10 +258,10 @@ export default function DashboardLayout() {
         </nav>
 
         {/* User section */}
-        <div className="border-t border-gray-200 p-4">
-          <div className="flex items-center gap-3">
+        <div className={`border-t border-gray-200 p-4 ${sidebarCollapsed ? "lg:p-3" : ""}`}>
+          <div className={`flex items-center gap-3 ${sidebarCollapsed ? "lg:flex-col lg:gap-2" : ""}`}>
             <UserAvatar firstName={firstName} lastName={lastName} />
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
               <p className="truncate text-sm font-medium text-gray-900">{displayName}</p>
               <p className="truncate text-xs text-gray-500">{displayRole}</p>
             </div>

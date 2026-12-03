@@ -71,7 +71,7 @@ async function assertEnrollmentOwnership(
   enrollmentId: string,
   userId: number,
   orgId: number
-): Promise<void> {
+): Promise<any> {
   const db = getDB();
   const enrollment = await db.findById<any>("enrollments", enrollmentId);
   if (!enrollment) {
@@ -82,6 +82,23 @@ async function assertEnrollmentOwnership(
   if (enrollUserId !== userId || enrollOrgId !== orgId) {
     throw new ForbiddenError("You do not have access to this enrollment.");
   }
+  return enrollment;
+}
+
+async function assertPackageEnrollmentBinding(
+  pkg: ScormPackage,
+  enrollmentId: string,
+  userId: number,
+  orgId: number
+): Promise<any> {
+  const enrollment = await assertEnrollmentOwnership(enrollmentId, userId, orgId);
+  const packageOrgId = (pkg as any).orgId ?? pkg.org_id;
+  const packageCourseId = (pkg as any).courseId ?? pkg.course_id;
+  const enrollmentCourseId = enrollment.courseId ?? enrollment.course_id;
+  if (packageOrgId !== orgId || packageCourseId !== enrollmentCourseId) {
+    throw new ForbiddenError("SCORM package does not belong to this enrollment.");
+  }
+  return enrollment;
 }
 
 // ---------------------------------------------------------------------------
@@ -357,8 +374,8 @@ export async function initTracking(
     throw new NotFoundError("SCORM Package", packageId);
   }
 
-  // Reject unless the enrollment belongs to the caller.
-  await assertEnrollmentOwnership(enrollmentId, userId, orgId);
+  // Bind tracking to the caller, tenant, and the package's own course.
+  await assertPackageEnrollmentBinding(pkg, enrollmentId, userId, orgId);
 
   // Check if tracking already exists
   const existing = await db.findOne<ScormTracking>("scorm_tracking", {
@@ -411,6 +428,16 @@ export async function updateTracking(
 ): Promise<ScormTracking> {
   const db = getDB();
 
+  if (data.score !== undefined && (!Number.isFinite(data.score) || data.score < 0 || data.score > 100)) {
+    throw new BadRequestError("SCORM score must be between 0 and 100");
+  }
+  if (
+    data.time_spent !== undefined &&
+    (!Number.isFinite(data.time_spent) || data.time_spent < 0)
+  ) {
+    throw new BadRequestError("SCORM time_spent must be a non-negative number");
+  }
+
   const tracking = await db.findOne<ScormTracking>("scorm_tracking", {
     package_id: packageId,
     user_id: userId,
@@ -420,10 +447,15 @@ export async function updateTracking(
     throw new NotFoundError("SCORM Tracking", `package=${packageId}, user=${userId}`);
   }
 
-  // Reject unless the tracked enrollment belongs to the caller.
+  const pkg = await db.findById<ScormPackage>("scorm_packages", packageId);
+  if (!pkg) {
+    throw new NotFoundError("SCORM Package", packageId);
+  }
+
+  // Reject unless the tracked enrollment belongs to the caller and package.
   const trackEnrollmentId =
     (tracking as any).enrollmentId ?? tracking.enrollment_id;
-  await assertEnrollmentOwnership(trackEnrollmentId, userId, orgId);
+  await assertPackageEnrollmentBinding(pkg, trackEnrollmentId, userId, orgId);
 
   const updateFields: Record<string, any> = {};
 
@@ -458,10 +490,16 @@ export async function getTracking(
   });
 
   if (tracking) {
-    // Reject unless the tracked enrollment belongs to the caller.
+    const pkg = await db.findById<ScormPackage>("scorm_packages", packageId);
+    if (!pkg) {
+      throw new NotFoundError("SCORM Package", packageId);
+    }
+
+    // Reject unless the tracked enrollment belongs to the caller, tenant,
+    // and the same course as the requested package.
     const trackEnrollmentId =
       (tracking as any).enrollmentId ?? tracking.enrollment_id;
-    await assertEnrollmentOwnership(trackEnrollmentId, userId, orgId);
+    await assertPackageEnrollmentBinding(pkg, trackEnrollmentId, userId, orgId);
   }
 
   return tracking;

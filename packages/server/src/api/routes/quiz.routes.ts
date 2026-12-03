@@ -70,10 +70,13 @@ router.get(
           const { explanation, ...questionRest } = q;
           return {
             ...questionRest,
-            options: Array.isArray(q.options)
+            options: q.type === "fill_blank"
+              ? []
+              : Array.isArray(q.options)
               ? q.options.map((opt: any) => {
                   const { is_correct, match_target, ...rest } = opt;
-                  return rest;
+                  const { sort_order, ...safeOption } = rest;
+                  return safeOption;
                 })
               : q.options,
           };
@@ -236,7 +239,11 @@ router.post(
       if (!Array.isArray(ordered_ids) || ordered_ids.length === 0) {
         throw new BadRequestError("ordered_ids must be a non-empty array");
       }
-      const result = await quizService.reorderQuestions(req.params.id, ordered_ids);
+      const result = await quizService.reorderQuestions(
+        req.user!.empcloudOrgId,
+        req.params.id,
+        ordered_ids
+      );
       sendSuccess(res, result);
     } catch (err) {
       next(err);

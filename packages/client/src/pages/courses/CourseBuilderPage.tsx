@@ -676,17 +676,19 @@ function ModuleSection({
 // --------------- Main Page ---------------
 
 export default function CourseBuilderPage() {
-  const { t } = useTranslation();
-  const { id: courseId } = useParams<{ id: string }>();
-  const queryClient = useQueryClient();
-
-  // Admin-only page. Non-admins who land here via a stray URL are
-  // redirected to the catalog. Server-side middleware also blocks the
-  // underlying mutations, but this avoids the form flashing into view.
   const currentUser = useAuthStore((s) => s.user);
+
   if (!isAdminRole(currentUser?.role)) {
     return <Navigate to="/courses" replace />;
   }
+
+  return <CourseBuilderContent />;
+}
+
+function CourseBuilderContent() {
+  const { t } = useTranslation();
+  const { id: courseId } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
 
   // Fetch course
   const {

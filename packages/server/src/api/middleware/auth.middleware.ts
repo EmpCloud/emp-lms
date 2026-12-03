@@ -43,13 +43,12 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
   }
 
   const header = req.headers.authorization;
-  const queryToken = req.query.token as string | undefined;
 
-  if (!header?.startsWith("Bearer ") && !queryToken) {
+  if (!header?.startsWith("Bearer ")) {
     return next(new AppError(401, "UNAUTHORIZED", "Missing or invalid authorization header"));
   }
 
-  const token = queryToken || header!.slice(7);
+  const token = header.slice(7);
   try {
     const payload = jwt.verify(token, config.jwt.secret) as AuthPayload;
     req.user = payload;
@@ -64,13 +63,12 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
 
 export function optionalAuth(req: Request, _res: Response, next: NextFunction) {
   const header = req.headers.authorization;
-  const queryToken = req.query.token as string | undefined;
 
-  if (!header?.startsWith("Bearer ") && !queryToken) {
+  if (!header?.startsWith("Bearer ")) {
     return next();
   }
 
-  const token = queryToken || header!.slice(7);
+  const token = header.slice(7);
   try {
     const payload = jwt.verify(token, config.jwt.secret) as AuthPayload;
     req.user = payload;
@@ -85,6 +83,12 @@ export function authorize(...roles: AuthPayload["role"][]) {
     if (!req.user) {
       return next(new AppError(401, "UNAUTHORIZED", "Not authenticated"));
     }
+    // Fail closed when a route omits its authorization policy.
+    if (roles.length === 0) {
+      return next(
+        new AppError(403, "FORBIDDEN", "No roles are authorized for this action")
+      );
+    }
     // org_admin is a superset of hr_admin — grant access whenever any admin role is allowed
     const effectiveRoles = [...roles];
     if (
@@ -93,7 +97,7 @@ export function authorize(...roles: AuthPayload["role"][]) {
     ) {
       effectiveRoles.push("org_admin");
     }
-    if (effectiveRoles.length > 0 && !effectiveRoles.includes(req.user.role)) {
+    if (!effectiveRoles.includes(req.user.role)) {
       return next(
         new AppError(403, "FORBIDDEN", "You do not have permission to perform this action")
       );

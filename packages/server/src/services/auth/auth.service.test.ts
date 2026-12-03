@@ -19,6 +19,11 @@ vi.mock("../../config", () => ({
       accessExpiry: "15m",
       refreshExpiry: "7d",
     },
+    sso: {
+      publicKey: "test-public-key",
+      issuer: undefined,
+      audience: undefined,
+    },
   },
 }));
 
@@ -30,11 +35,12 @@ vi.mock("../../db/empcloud", () => ({
   findUserByEmail: vi.fn(),
   findUserById: vi.fn(),
   findOrgById: vi.fn(),
+  getEmpCloudDB: vi.fn(),
 }));
 
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { findUserByEmail, findUserById, findOrgById } from "../../db/empcloud";
+import { findUserByEmail, findUserById, findOrgById, getEmpCloudDB } from "../../db/empcloud";
 import { login, ssoLogin, refreshToken } from "./auth.service";
 
 const mockUser = {
@@ -56,6 +62,12 @@ const mockOrg = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  const query: any = {
+    where: vi.fn(() => query),
+    whereNull: vi.fn(() => query),
+    first: vi.fn().mockResolvedValue({ jti: "valid-jti" }),
+  };
+  (getEmpCloudDB as any).mockReturnValue(vi.fn(() => query));
 });
 
 // ── login ────────────────────────────────────────────────────────────────
@@ -123,7 +135,7 @@ describe("login", () => {
 
 describe("ssoLogin", () => {
   it("should return user and tokens for valid SSO token", async () => {
-    (jwt.decode as any).mockReturnValue({ sub: "1" });
+    (jwt.verify as any).mockReturnValue({ sub: "1", jti: "valid-jti" });
     (findUserById as any).mockResolvedValue(mockUser);
     (findOrgById as any).mockResolvedValue(mockOrg);
 
@@ -133,29 +145,47 @@ describe("ssoLogin", () => {
     expect(result.tokens.accessToken).toBeDefined();
   });
 
-  it("should throw UnauthorizedError when token cannot be decoded", async () => {
-    (jwt.decode as any).mockReturnValue(null);
+  it("should throw UnauthorizedError when signature verification fails", async () => {
+    (jwt.verify as any).mockImplementation(() => { throw new Error("bad signature"); });
 
     await expect(ssoLogin("bad-token")).rejects.toThrow("Invalid SSO token");
   });
 
-  it("should throw UnauthorizedError when token is a string", async () => {
-    (jwt.decode as any).mockReturnValue("just-a-string");
+  it("should throw UnauthorizedError when verified payload is a string", async () => {
+    (jwt.verify as any).mockReturnValue("just-a-string");
 
     await expect(ssoLogin("string-token")).rejects.toThrow("Invalid SSO token");
   });
 
   it("should throw UnauthorizedError when sub is missing", async () => {
-    (jwt.decode as any).mockReturnValue({ iss: "test" });
+    (jwt.verify as any).mockReturnValue({ iss: "test", jti: "valid-jti" });
 
     await expect(ssoLogin("no-sub-token")).rejects.toThrow("SSO token missing user id");
   });
 
   it("should throw UnauthorizedError when user is inactive", async () => {
-    (jwt.decode as any).mockReturnValue({ sub: "1" });
+    (jwt.verify as any).mockReturnValue({ sub: "1", jti: "valid-jti" });
     (findUserById as any).mockResolvedValue({ ...mockUser, status: 0 });
 
     await expect(ssoLogin("sso-token")).rejects.toThrow("User not found or inactive");
+  });
+
+  it("should reject an SSO token without a registry id", async () => {
+    (jwt.verify as any).mockReturnValue({ sub: "1" });
+
+    await expect(ssoLogin("sso-token")).rejects.toThrow("SSO token missing token id");
+  });
+
+  it("should fail closed when the token registry is unavailable", async () => {
+    const query: any = {
+      where: vi.fn(() => query),
+      whereNull: vi.fn(() => query),
+      first: vi.fn().mockRejectedValue(new Error("database unavailable")),
+    };
+    (getEmpCloudDB as any).mockReturnValue(vi.fn(() => query));
+    (jwt.verify as any).mockReturnValue({ sub: "1", jti: "valid-jti" });
+
+    await expect(ssoLogin("sso-token")).rejects.toThrow("Unable to validate SSO token");
   });
 });
 

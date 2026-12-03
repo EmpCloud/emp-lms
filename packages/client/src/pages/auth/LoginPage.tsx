@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
-import { GraduationCap, Eye, EyeOff, Loader2, Clock } from "lucide-react";
+import { Eye, EyeOff, Loader2, Clock } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/lib/auth-store";
 import { apiPost } from "@/api/client";
@@ -45,13 +45,6 @@ export default function LoginPage() {
   const login = useAuthStore((s) => s.login);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  // Redirect if already logged in. Use <Navigate> instead of calling
-  // navigate() during render, which would setState on BrowserRouter mid-render
-  // and trigger a React warning.
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiPost<LoginResponse>("/auth/login", { email, password });
@@ -81,6 +74,11 @@ export default function LoginPage() {
     mutation.mutate();
   };
 
+  // Keep every hook above this redirect so the hook order remains stable.
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return (
     <div className="relative flex min-h-screen">
       <div className="absolute right-4 top-4 z-20 rounded-lg border border-gray-200 bg-white shadow-sm sm:right-6 sm:top-6">
@@ -91,10 +89,13 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 items-center justify-center bg-gradient-to-br from-brand-600 to-brand-800 p-12">
         <div className="max-w-md text-white">
           <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">
-              <GraduationCap className="h-7 w-7 text-white" />
+            <div className="rounded-xl bg-white p-3 shadow-sm">
+              <img
+                src="/branding/emp-learning-management-training-logo.png"
+                alt="EMP Learning Management & Training"
+                className="h-14 w-auto max-w-[340px] object-contain"
+              />
             </div>
-            <span className="text-2xl font-bold">EMP LMS</span>
           </div>
 
           <h1 className="text-4xl font-bold leading-tight">
@@ -121,10 +122,11 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile-only branding */}
           <div className="mb-8 text-center lg:hidden">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white">
-              <GraduationCap className="h-8 w-8" />
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900">EMP LMS</h1>
+            <img
+              src="/branding/emp-learning-management-training-logo.png"
+              alt="EMP Learning Management & Training"
+              className="mx-auto mb-4 h-16 w-auto max-w-[300px] object-contain"
+            />
             <p className="mt-1 text-sm text-gray-500">
               {t("auth.signInSubtitle")}
             </p>

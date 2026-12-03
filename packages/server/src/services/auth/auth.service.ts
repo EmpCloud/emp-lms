@@ -12,6 +12,7 @@ import {
   findUserByEmail,
   findUserById,
   findOrgById,
+  getEmpCloudDB,
 } from "../../db/empcloud";
 import { UnauthorizedError, ValidationError } from "../../utils/errors";
 import type { AuthPayload } from "../../api/middleware/auth.middleware";
@@ -91,13 +92,25 @@ export async function login(email: string, password: string): Promise<LoginResul
 
 /**
  * SSO login: exchange an EMP Cloud RS256 JWT for an LMS-specific HS256 JWT.
- * We decode the EMP Cloud token without cryptographic verification (the user
- * arrived via the trusted dashboard redirect) and validate the referenced user
- * exists and is active in the empcloud database before issuing our own tokens.
+ * Verify the upstream identity token using the EMP Cloud RS256 public key,
+ * then require a live, non-revoked registry entry before issuing LMS tokens.
  */
 export async function ssoLogin(empcloudToken: string): Promise<LoginResult> {
-  const decoded = jwt.decode(empcloudToken);
-  if (!decoded || typeof decoded === "string") {
+  if (!config.sso.publicKey) {
+    logger.error("EMP Cloud SSO public key is not configured");
+    throw new UnauthorizedError("SSO verification is not configured");
+  }
+
+  const verifyOptions: jwt.VerifyOptions = { algorithms: ["RS256"] };
+  if (config.sso.issuer) verifyOptions.issuer = config.sso.issuer;
+  if (config.sso.audience) verifyOptions.audience = config.sso.audience;
+
+  let decoded: jwt.JwtPayload;
+  try {
+    const verified = jwt.verify(empcloudToken, config.sso.publicKey, verifyOptions);
+    if (typeof verified === "string") throw new Error("Invalid JWT payload");
+    decoded = verified;
+  } catch {
     throw new UnauthorizedError("Invalid SSO token");
   }
 
@@ -107,22 +120,24 @@ export async function ssoLogin(empcloudToken: string): Promise<LoginResult> {
   }
 
   // Best-effort token validation — skip if empcloud DB unavailable
+  const tokenId = typeof decoded.jti === "string" ? decoded.jti.trim() : "";
+  if (!tokenId) {
+    throw new UnauthorizedError("SSO token missing token id");
+  }
+
   try {
-    if (decoded.jti) {
-      const { getEmpCloudDB } = await import("../../db/empcloud");
-      const empcloudDb = getEmpCloudDB();
-      const tokenRow = await empcloudDb("oauth_access_tokens")
-        .where({ jti: decoded.jti })
-        .whereNull("revoked_at")
-        .where("expires_at", ">", new Date())
-        .first();
-      if (!tokenRow) {
-        throw new UnauthorizedError("Invalid or expired SSO token");
-      }
+    const tokenRow = await getEmpCloudDB()("oauth_access_tokens")
+      .where({ jti: tokenId })
+      .whereNull("revoked_at")
+      .where("expires_at", ">", new Date())
+      .first();
+    if (!tokenRow) {
+      throw new UnauthorizedError("Invalid or expired SSO token");
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (err instanceof UnauthorizedError) throw err;
-    // DB not initialized or unavailable — skip validation, user lookup below is sufficient
+    logger.error("Unable to validate EMP Cloud SSO token", { error: err });
+    throw new UnauthorizedError("Unable to validate SSO token");
   }
 
   const user = await findUserById(userId);
