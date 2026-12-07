@@ -522,10 +522,10 @@ export default function DashboardPage() {
               <p className="mt-1 text-sm text-slate-500">{t("dashboard.progressSummary", { defaultValue: "A snapshot of learning progress over time" })}</p>
             </div>
             {chartData.length > 1 && (
-              <div className="text-right" title="Compares the latter half of the selected period with the earlier half">
-                <p className="text-sm font-semibold text-gray-800">{currentCompletion}{completionIsCount ? "" : "%"} average</p>
+              <div className="text-right" title={t("dashboard.periodComparison")}>
+                <p className="text-sm font-semibold text-gray-800">{t("dashboard.averageValue", { value: `${currentCompletion}${completionIsCount ? "" : "%"}` })}</p>
                 <p className={`text-xs ${completionChange >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-                  {completionChange >= 0 ? "+" : ""}{completionChange} {completionIsCount ? "completions" : "points"} vs previous period
+                  {t(completionIsCount ? "dashboard.completionChange" : "dashboard.pointChange", { value: `${completionChange >= 0 ? "+" : ""}${completionChange}` })}
                 </p>
               </div>
             )}
@@ -560,7 +560,7 @@ export default function DashboardPage() {
                 />
                 <Tooltip
                   labelFormatter={(name) => String(name)}
-                  formatter={(value: number) => [completionIsCount ? `${value} completions` : `${value}%`, completionIsCount ? "Completed courses" : t("dashboard.completion")]}
+                  formatter={(value: number) => [completionIsCount ? `${value} ${t("dashboard.completions")}` : `${value}%`, completionIsCount ? t("dashboard.completedCourses") : t("dashboard.completion")]}
                   contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
                 />
                 <Bar
@@ -644,7 +644,7 @@ export default function DashboardPage() {
           ) : (
             <div className="rounded-lg bg-gray-50 p-4 text-center">
               <p className="text-sm text-gray-500">{t("dashboard.noRecentActivity")}</p>
-              <Link to="/my-learning" className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">Open My Learning</Link>
+              <Link to="/my-learning" className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">{t("dashboard.viewYourLearning")}</Link>
             </div>
           )}
           <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3">
