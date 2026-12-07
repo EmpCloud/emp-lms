@@ -80,10 +80,12 @@ interface StatCardProps {
 function StatCard({ label, value, icon, color, description, to }: StatCardProps) {
   const body = (
     <>
-      <div className={`mb-2 inline-flex rounded-lg p-2 sm:mb-3 sm:p-2.5 ${color}`}>{icon}</div>
-      <p className="text-xs font-medium text-gray-500 sm:text-sm">{label}</p>
-      <p className="mt-1 text-xl font-bold text-gray-900 sm:text-2xl">{value}</p>
-      {description && <p className="mt-2 hidden text-xs text-gray-400 sm:block">{description}</p>}
+      <div className="flex items-start justify-between gap-3">
+        <p className="pt-1 text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">{label}</p>
+        <div className={`inline-flex shrink-0 rounded-xl p-2.5 ${color}`}>{icon}</div>
+      </div>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">{value}</p>
+      {description && <div className="mt-4 hidden items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 sm:flex dark:border-slate-800 dark:text-slate-400"><span>{description}</span>{to && <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-indigo-500" />}</div>}
     </>
   );
 
@@ -91,7 +93,7 @@ function StatCard({ label, value, icon, color, description, to }: StatCardProps)
     return (
       <Link
         to={to}
-        className="block h-full rounded-xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:rounded-2xl sm:p-5"
+        className="block h-full rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:p-5 dark:border-slate-700 dark:bg-slate-900"
       >
         {body}
       </Link>
@@ -99,7 +101,7 @@ function StatCard({ label, value, icon, color, description, to }: StatCardProps)
   }
 
   return (
-    <div className="rounded-xl bg-white p-3 shadow-sm transition hover:shadow-md sm:rounded-2xl sm:p-5">
+    <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
       {body}
     </div>
   );
@@ -344,9 +346,10 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 p-6">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-6 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-white to-indigo-50/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-700 dark:from-slate-900 dark:to-slate-800">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t("dashboard.title")}</h1>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">{t("dashboard.workspace", { defaultValue: "Learning workspace" })}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{t("dashboard.title")}</h1>
           <p className="mt-1 text-sm text-gray-500">
             {t("dashboard.welcome")}
           </p>
@@ -507,7 +510,7 @@ export default function DashboardPage() {
       {/* ── Chart + Activity ────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Completion chart */}
-        <div className="rounded-2xl bg-white p-6 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2 dark:border-slate-700 dark:bg-slate-900">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
@@ -516,13 +519,13 @@ export default function DashboardPage() {
                   <Info className="h-4 w-4" aria-hidden="true" />
                 </span>
               </h2>
-              <p className="mt-1 text-xs text-gray-500">{completionDefinition}</p>
+              <p className="mt-1 text-sm text-slate-500">{t("dashboard.progressSummary", { defaultValue: "A snapshot of learning progress over time" })}</p>
             </div>
             {chartData.length > 1 && (
-              <div className="text-right" title="Compares the latter half of the selected period with the earlier half">
-                <p className="text-sm font-semibold text-gray-800">{currentCompletion}{completionIsCount ? "" : "%"} average</p>
+              <div className="text-right" title={t("dashboard.periodComparison")}>
+                <p className="text-sm font-semibold text-gray-800">{t("dashboard.averageValue", { value: `${currentCompletion}${completionIsCount ? "" : "%"}` })}</p>
                 <p className={`text-xs ${completionChange >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-                  {completionChange >= 0 ? "+" : ""}{completionChange} {completionIsCount ? "completions" : "points"} vs previous period
+                  {t(completionIsCount ? "dashboard.completionChange" : "dashboard.pointChange", { value: `${completionChange >= 0 ? "+" : ""}${completionChange}` })}
                 </p>
               </div>
             )}
@@ -530,14 +533,17 @@ export default function DashboardPage() {
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={320}>
               <BarChart data={chartData} margin={{ bottom: 48 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <CartesianGrid vertical={false} strokeDasharray="3 5" stroke="#e2e8f0" />
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 11 }}
                   stroke="#9ca3af"
                   interval={0}
-                  angle={-30}
-                  textAnchor="end"
+                  angle={0}
+                  textAnchor="middle"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={12}
                   tickFormatter={(name: string) =>
                     name.length > 28 ? `${name.slice(0, 27)}…` : name
                   }
@@ -545,17 +551,22 @@ export default function DashboardPage() {
                 <YAxis
                   tick={{ fontSize: 12 }}
                   stroke="#9ca3af"
-                  domain={completionIsCount ? [0, "auto"] : [0, 100]}
+                  domain={completionIsCount ? [0, (max: number) => Math.max(4, Math.ceil(max))] : [0, 100]}
+                  allowDecimals={!completionIsCount}
+                  axisLine={false}
+                  tickLine={false}
+                  width={40}
                   tickFormatter={(v: number) => completionIsCount ? String(v) : `${v}%`}
                 />
                 <Tooltip
                   labelFormatter={(name) => String(name)}
-                  formatter={(value: number) => [completionIsCount ? `${value} completions` : `${value}%`, completionIsCount ? "Completed courses" : t("dashboard.completion")]}
+                  formatter={(value: number) => [completionIsCount ? `${value} ${t("dashboard.completions")}` : `${value}%`, completionIsCount ? t("dashboard.completedCourses") : t("dashboard.completion")]}
                   contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
                 />
                 <Bar
                   dataKey="completion"
                   fill="#6366f1"
+                  maxBarSize={48}
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>
@@ -589,7 +600,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Recent activity */}
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <div className="self-start rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-gray-900">
               {t("dashboard.recentActivity")}
@@ -613,8 +624,8 @@ export default function DashboardPage() {
               {visibleActivity
                 .filter((e: any) => e && typeof e === "object" && e.id)
                 .map((enrollment: any) => (
-                <li key={enrollment.id} className="flex items-start gap-3">
-                  <div className="mt-0.5 rounded-full bg-indigo-100 p-2">
+                <li key={enrollment.id} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                  <div className="mt-0.5 rounded-xl bg-indigo-100 p-2">
                     <Play className="h-4 w-4 text-indigo-600" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -633,7 +644,7 @@ export default function DashboardPage() {
           ) : (
             <div className="rounded-lg bg-gray-50 p-4 text-center">
               <p className="text-sm text-gray-500">{t("dashboard.noRecentActivity")}</p>
-              <Link to="/my-learning" className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">Open My Learning</Link>
+              <Link to="/my-learning" className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:text-indigo-700">{t("dashboard.viewYourLearning")}</Link>
             </div>
           )}
           <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3">

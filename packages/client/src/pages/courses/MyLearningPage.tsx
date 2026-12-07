@@ -78,17 +78,17 @@ export default function MyLearningPage() {
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/50">
           <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">{inProgressCount}</p>
-          <p className="text-sm text-gray-500">In progress</p>
+          <p className="text-sm text-gray-500">{t("myLearning.tabInProgress")}</p>
         </div>
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
           <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">{completedCount}</p>
-          <p className="text-sm text-gray-500">Completed</p>
+          <p className="text-sm text-gray-500">{t("myLearning.tabCompleted")}</p>
         </div>
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/50">
           <Library className="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">{averageProgress}%</p>
-          <p className="text-sm text-gray-500">Average progress</p>
+          <p className="text-sm text-gray-500">{t("myLearning.averageProgress")}</p>
         </div>
       </div>
 
@@ -111,9 +111,9 @@ export default function MyLearningPage() {
         </nav>
       </div>
       <label className="relative mb-6 block max-w-md">
-        <span className="sr-only">Search your learning</span>
+        <span className="sr-only">{t("myLearning.searchLabel")}</span>
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search courses" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("myLearning.searchPlaceholder")} className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
       </label>
 
       {/* Empty state — copy depends on which tab is active and whether the
