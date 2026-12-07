@@ -348,16 +348,27 @@ export async function getComplianceRecords(
   }
 ) {
   const db = getDB();
+  // Resolve the organization's non-deleted users before pagination so orphaned
+  // records do not occupy pages or inflate totals. Keep inactive users' history.
+  // Let directory failures propagate instead of disguising them as missing users.
+  const users = await getEmpCloudDB()("users")
+    .where({ organization_id: orgId })
+    .whereNot("status", 2)
+    .select("id", "first_name", "last_name", "email");
+  const usersById = new Map(users.map((user: any) => [Number(user.id), user]));
+  const userIds = users.map((user: any) => Number(user.id));
 
   const queryOptions: QueryOptions = {
     page: filters?.page || 1,
     limit: filters?.limit || 20,
-    filters: { org_id: orgId },
+    filters: { org_id: orgId, user_id: userIds },
     sort: { field: "due_date", order: "asc" },
   };
 
   if (filters?.status) queryOptions.filters!.status = filters.status;
-  if (filters?.user_id) queryOptions.filters!.user_id = filters.user_id;
+  if (filters?.user_id) {
+    queryOptions.filters!.user_id = usersById.has(Number(filters.user_id)) ? [Number(filters.user_id)] : [];
+  }
   if (filters?.assignment_id) queryOptions.filters!.assignment_id = filters.assignment_id;
   if (filters?.course_id) queryOptions.filters!.course_id = filters.course_id;
   if (filters?.due_date) queryOptions.filters!.due_date = filters.due_date;
@@ -388,10 +399,10 @@ export async function getComplianceRecords(
       if (uid && cid) {
         record = await reconcileCompletedEnrollment(db, record, orgId, uid, cid);
       }
-      const [user, course] = await Promise.all([
-        uid ? findUserById(uid).catch(() => null) : null,
-        cid ? db.findById<any>("courses", cid).catch(() => null) : null,
-      ]);
+      const user: any = usersById.get(Number(uid));
+      const course = cid ? await db.findById<any>("courses", cid).catch(() => null) : null;
+      const userName = [user?.first_name, user?.last_name].filter(Boolean).join(" ").trim()
+        || user?.email || `User #${uid}`;
       // Derive a progress percentage from status for the frontend bar
       // (mirrors getUserComplianceRecords).
       const progress =
@@ -405,12 +416,8 @@ export async function getComplianceRecords(
         assignment_id: aid,
         due_date: record.dueDate ?? record.due_date,
         progress,
-        user_name: user
-          ? `${user.first_name} ${user.last_name}`
-          : "Unknown User",
-        userName: user
-          ? `${user.first_name} ${user.last_name}`
-          : "Unknown User",
+        user_name: userName,
+        userName,
         user_email: user?.email || null,
         course_title: course?.title || null,
         courseName: course?.title || null,

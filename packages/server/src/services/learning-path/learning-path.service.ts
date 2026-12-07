@@ -235,6 +235,16 @@ export async function deleteLearningPath(orgId: number, id: string) {
   return { id, status: "archived" };
 }
 
+export async function permanentlyDeleteLearningPath(orgId: number, id: string) {
+  const db = getDB();
+  // Foreign keys atomically remove path-course links and path enrollments.
+  // Courses and their individual enrollments are retained.
+  const deleted = await db.deleteMany("learning_paths", { id, org_id: orgId });
+  if (!deleted) throw new NotFoundError("Learning path", id);
+  logger.info(`Learning path permanently deleted: ${id} for org ${orgId}`);
+  return { id, deleted: true };
+}
+
 export async function publishLearningPath(orgId: number, id: string) {
   const db = getDB();
 

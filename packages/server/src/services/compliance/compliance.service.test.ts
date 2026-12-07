@@ -19,6 +19,7 @@ vi.mock("uuid", () => ({
 // Mock empcloud DB utilities
 const mockEmpDbChain = {
   where: vi.fn().mockReturnThis(),
+  whereNot: vi.fn().mockReturnThis(),
   whereIn: vi.fn().mockReturnThis(),
   select: vi.fn().mockResolvedValue([]),
 };
@@ -402,6 +403,10 @@ describe("deactivateAssignment", () => {
 // ── getComplianceRecords ────────────────────────────────────────────────
 
 describe("getComplianceRecords", () => {
+  beforeEach(() => {
+    mockEmpDbChain.select.mockResolvedValue([{ id: 42, first_name: "John", last_name: "Doe", email: "john@example.com" }]);
+  });
+
   it("should return enriched compliance records", async () => {
     mockDB.findMany.mockResolvedValue({
       data: [
@@ -426,21 +431,46 @@ describe("getComplianceRecords", () => {
     expect(result.data[0].course_title).toBe("Safety Training");
   });
 
-  it("should handle unknown user gracefully", async () => {
+  it("excludes deleted and missing users before pagination and totals", async () => {
+    mockEmpDbChain.select.mockResolvedValue([]);
     mockDB.findMany.mockResolvedValue({
-      data: [{ id: "r1", user_id: 999, course_id: "c1" }],
-      total: 1,
+      data: [],
+      total: 0,
       page: 1,
       limit: 20,
-      totalPages: 1,
+      totalPages: 0,
     });
-    (findUserById as any).mockResolvedValueOnce(null);
-    mockDB.findById.mockResolvedValueOnce(null);
-
     const result = await getComplianceRecords(1);
 
-    expect(result.data[0].user_name).toBe("Unknown User");
-    expect(result.data[0].course_title).toBeNull();
+    expect(mockEmpDbChain.where).toHaveBeenCalledWith({ organization_id: 1 });
+    expect(mockEmpDbChain.whereNot).toHaveBeenCalledWith("status", 2);
+    expect(mockDB.findMany).toHaveBeenCalledWith("compliance_records", expect.objectContaining({
+      filters: { org_id: 1, user_id: [] },
+    }));
+    expect(result.data).toEqual([]);
+    expect(result.total).toBe(0);
+  });
+
+  it("cannot include a missing or other-organization user through an employee filter", async () => {
+    mockDB.findMany.mockResolvedValue({ data: [], total: 0, page: 1, limit: 20, totalPages: 0 });
+    await getComplianceRecords(1, { user_id: 999 });
+    expect(mockDB.findMany).toHaveBeenCalledWith("compliance_records", expect.objectContaining({
+      filters: { org_id: 1, user_id: [] },
+    }));
+  });
+
+  it("uses only existing same-organization users for the page query", async () => {
+    mockDB.findMany.mockResolvedValue({ data: [], total: 0, page: 2, limit: 10, totalPages: 0 });
+    await getComplianceRecords(1, { page: 2, limit: 10 });
+    expect(mockDB.findMany).toHaveBeenCalledWith("compliance_records", expect.objectContaining({
+      page: 2, limit: 10, filters: { org_id: 1, user_id: [42] },
+    }));
+  });
+
+  it("reports directory failures instead of displaying unknown users", async () => {
+    mockEmpDbChain.select.mockRejectedValueOnce(new Error("directory unavailable"));
+    await expect(getComplianceRecords(1)).rejects.toThrow("directory unavailable");
+    expect(mockDB.findMany).not.toHaveBeenCalled();
   });
 
   it("should apply status filter", async () => {
