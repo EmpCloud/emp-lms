@@ -17,7 +17,6 @@ import {
   Plus,
   Play,
   CheckCircle2,
-  AlertTriangle,
   Star,
   X,
   Trash2,
@@ -206,32 +205,6 @@ export default function LearningPathsPage() {
         </div>
       </div>
 
-      {/* Mandatory paths */}
-      {mandatory.length > 0 && (
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-red-500" />
-            <h2 className="text-sm font-semibold text-red-700 uppercase tracking-wide">
-              {t("learningPaths.requiredPaths")}
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {mandatory.map((path) => (
-              <PathCard
-                key={path.id}
-                path={path}
-                isAdmin={isAdmin}
-                onEnroll={handleEnroll}
-                onEdit={openEdit}
-                onDelete={openDelete}
-                enrollPending={enrollMutation.isPending}
-                mandatory
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Empty state */}
       {regular.length === 0 && mandatory.length === 0 && (
         <div className="text-center py-20">
@@ -252,10 +225,11 @@ export default function LearningPathsPage() {
         </div>
       )}
 
-      {/* Regular paths */}
-      {regular.length > 0 && (
+      {/* One grid lets remaining cards fill gaps after a deletion. Required
+          paths stay first and retain their badge and highlighted border. */}
+      {visiblePaths.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {regular.map((path) => (
+          {[...mandatory, ...regular].map((path) => (
             <PathCard
               key={path.id}
               path={path}
@@ -264,6 +238,7 @@ export default function LearningPathsPage() {
               onEdit={openEdit}
               onDelete={openDelete}
               enrollPending={enrollMutation.isPending}
+              mandatory={!!(path.isMandatory ?? path.is_mandatory)}
             />
           ))}
         </div>
@@ -390,7 +365,7 @@ function PathCard({
         >
           {isEnrolled ? (isCompleted ? t("learningPaths.review") : t("learningPaths.continue")) : t("learningPaths.viewDetails")}
         </Link>
-        {!isEnrolled && (
+        {!isEnrolled && path.status === "published" && (
           <button
             onClick={() => onEnroll(path.id)}
             disabled={enrollPending}
