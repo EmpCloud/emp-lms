@@ -14,6 +14,7 @@ import {
   Pencil,
   Trash2,
   Loader2,
+  ArrowUpRight,
 } from "lucide-react";
 import { useCourses, useCategories, useDeleteCourse } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
@@ -27,13 +28,13 @@ const TABS = ["All", "Published", "Draft"] as const;
 function DifficultyBadge({ level }: { level: string }) {
   const { t } = useTranslation();
   const color =
-    level === "Advanced"
-      ? "bg-red-100 text-red-700"
-      : level === "Intermediate"
-        ? "bg-amber-100 text-amber-700"
-        : "bg-green-100 text-green-700";
+    level.toLowerCase() === "advanced" || level.toLowerCase() === "expert"
+      ? "bg-violet-100 text-violet-800 ring-violet-200"
+      : level.toLowerCase() === "intermediate"
+        ? "bg-amber-50 text-amber-800 ring-amber-200"
+        : "bg-emerald-50 text-emerald-800 ring-emerald-200";
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${color}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${color}`}>
       {t(`courseList.difficulty.${level.toLowerCase()}`, { defaultValue: level })}
     </span>
   );
@@ -239,14 +240,14 @@ export default function CourseListPage() {
             .map((course: any) => (
             <div
               key={course.id}
-              className="group relative overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-md"
+              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:border-indigo-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <Link
                 to={`/courses/${course.id}`}
                 className="block"
               >
                 {/* Thumbnail */}
-                <div className="relative h-40 overflow-hidden bg-gray-100">
+                <div className="relative h-32 overflow-hidden bg-slate-100">
                   {/* /courses list endpoint (db.raw) returns snake_case */}
                   {(course.thumbnail_url ?? course.thumbnailUrl) && !failedThumbnails.has(course.thumbnail_url ?? course.thumbnailUrl) ? (
                     <img
@@ -256,14 +257,18 @@ export default function CourseListPage() {
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950">
-                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner">
-                        <BookOpen className="h-9 w-9 text-indigo-300" />
+                    <div className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br", {
+                      "from-violet-50 via-indigo-50 to-purple-100 dark:from-violet-950 dark:via-slate-900 dark:to-indigo-950": ["advanced", "expert"].includes(course.difficulty?.toLowerCase()),
+                      "from-amber-50 via-orange-50 to-rose-100 dark:from-amber-950 dark:via-slate-900 dark:to-orange-950": course.difficulty?.toLowerCase() === "intermediate",
+                      "from-sky-50 via-blue-50 to-indigo-100 dark:from-sky-950 dark:via-slate-900 dark:to-indigo-950": !["advanced", "expert", "intermediate"].includes(course.difficulty?.toLowerCase()),
+                    })}>
+                      <div className="rounded-2xl border border-white/80 bg-white/70 p-3 shadow-sm dark:border-white/10 dark:bg-white/5">
+                        <BookOpen aria-hidden="true" className="h-8 w-8 text-indigo-500 dark:text-indigo-300" />
                       </div>
                     </div>
                   )}
                   {course.difficulty && (
-                    <div className="absolute left-2 top-2">
+                    <div className="absolute left-3 top-3">
                       <DifficultyBadge level={course.difficulty} />
                     </div>
                   )}
@@ -272,7 +277,7 @@ export default function CourseListPage() {
 
               {/* Admin actions overlay */}
               {isAdmin && (
-                <div className="absolute right-2 top-2 flex gap-1.5 opacity-0 transition group-hover:opacity-100">
+                <div className="absolute right-3 top-3 flex gap-1.5">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -304,21 +309,21 @@ export default function CourseListPage() {
 
               <Link
                 to={`/courses/${course.id}`}
-                className="block"
+                className="flex flex-1 flex-col"
               >
 
               {/* Body */}
-              <div className="p-4">
-                <h3 className="line-clamp-2 text-sm font-semibold text-gray-900 group-hover:text-indigo-600">
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="min-h-12 line-clamp-2 text-base font-semibold leading-6 text-slate-900 group-hover:text-indigo-600 dark:text-slate-100">
                   {course.title}
                 </h3>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
                   {course.instructor ?? course.instructorName ?? course.instructor_name ?? t("courseList.notAssigned")}
                 </p>
 
                 {/* Meta row */}
                 {/* /courses list endpoint (db.raw) returns snake_case */}
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
                   {(course.duration_minutes ?? course.duration) != null && (
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
@@ -332,6 +337,10 @@ export default function CourseListPage() {
                   {Number(course.avg_rating ?? course.avgRating ?? 0) > 0 && (
                     <StarRating rating={Number(course.avg_rating ?? course.avgRating ?? 0)} />
                   )}
+                </div>
+                <div className="mt-4 flex items-center justify-between text-sm font-medium text-indigo-600 dark:text-indigo-300">
+                  <span>{t("courseList.viewCourse", { defaultValue: "View course" })}</span>
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </div>
               </div>
               </Link>
