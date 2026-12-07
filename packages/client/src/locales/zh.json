@@ -165,7 +165,10 @@
     "minSpent": "已花费 {{count}} 分钟",
     "lastAccessed": "上次访问 {{date}}",
     "completed": "已完成",
-    "continue": "继续"
+    "continue": "继续",
+    "averageProgress": "平均进度",
+    "searchLabel": "搜索我的学习",
+    "searchPlaceholder": "搜索课程"
   },
   "courseList": {
     "title": "课程",

@@ -172,7 +172,10 @@
     "minSpent": "{{count}} मिनट व्यतीत",
     "lastAccessed": "अंतिम बार देखा {{date}}",
     "completed": "पूर्ण",
-    "continue": "जारी रखें"
+    "continue": "जारी रखें",
+    "averageProgress": "औसत प्रगति",
+    "searchLabel": "अपने अध्ययन में खोजें",
+    "searchPlaceholder": "पाठ्यक्रम खोजें"
   },
   "courseList": {
     "title": "कोर्स",

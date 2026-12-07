@@ -165,7 +165,10 @@
     "minSpent": "{{count}} 分費やしました",
     "lastAccessed": "最終アクセス {{date}}",
     "completed": "完了",
-    "continue": "続ける"
+    "continue": "続ける",
+    "averageProgress": "平均進捗率",
+    "searchLabel": "自分の学習を検索",
+    "searchPlaceholder": "コースを検索"
   },
   "courseList": {
     "title": "コース",

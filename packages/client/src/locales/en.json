@@ -172,7 +172,10 @@
     "minSpent": "{{count}} min spent",
     "lastAccessed": "Last accessed {{date}}",
     "completed": "Completed",
-    "continue": "Continue"
+    "continue": "Continue",
+    "averageProgress": "Average progress",
+    "searchLabel": "Search your learning",
+    "searchPlaceholder": "Search courses"
   },
   "courseList": {
     "title": "Courses",

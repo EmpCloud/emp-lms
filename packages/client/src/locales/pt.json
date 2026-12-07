@@ -165,7 +165,10 @@
     "minSpent": "{{count}} min gastos",
     "lastAccessed": "Último acesso {{date}}",
     "completed": "Concluído",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "averageProgress": "Progresso médio",
+    "searchLabel": "Pesquisar na sua aprendizagem",
+    "searchPlaceholder": "Pesquisar cursos"
   },
   "courseList": {
     "title": "Cursos",

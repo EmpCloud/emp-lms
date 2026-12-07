@@ -172,7 +172,10 @@
     "minSpent": "تم قضاء {{count}} دقيقة",
     "lastAccessed": "آخر وصول {{date}}",
     "completed": "مكتمل",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "averageProgress": "متوسط التقدم",
+    "searchLabel": "ابحث في تعلمك",
+    "searchPlaceholder": "البحث عن الدورات"
   },
   "courseList": {
     "title": "الدورات",
