@@ -32,6 +32,7 @@ import {
   useUpdateLearningPath,
   usePublishLearningPath,
   useDeleteLearningPath,
+  usePermanentlyDeleteLearningPath,
   useAddCourseToPath,
   useRemoveCourseFromPath,
   useEnrollInPath,
@@ -71,6 +72,22 @@ export default function LearningPathsPage() {
 
   const { data, isLoading, isError, error, refetch } = useLearningPaths();
   const enrollMutation = useEnrollInPath();
+  const deleteMutation = usePermanentlyDeleteLearningPath();
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const openDelete = (path: any) => { setDeleteError(null); setDeleteTarget(path); };
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleteMutation.isPending) return;
+    setDeleteError(null);
+    try {
+      await deleteMutation.mutateAsync(deleteTarget.id);
+      setDeleteTarget(null);
+      setPage(1);
+      toast.success(t("learningPaths.deleted", { defaultValue: "Learning path deleted" }));
+    } catch (err: any) {
+      setDeleteError(err?.response?.data?.error?.message || t("learningPaths.deleteFailed", { defaultValue: "Failed to delete learning path" }));
+    }
+  };
 
   const allPaths: any[] = data?.data ?? [];
 
@@ -127,6 +144,21 @@ export default function LearningPathsPage() {
 
   return (
     <div>
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="delete-path-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <h2 id="delete-path-title" className="text-lg font-semibold">{t("learningPaths.deletePath", { defaultValue: "Delete learning path?" })}</h2>
+            <p className="mt-3 text-sm text-gray-600">{t("learningPaths.deleteConfirmation", { title: deleteTarget.title, defaultValue: 'Permanently delete "{{title}}" and its path enrollment records? Courses will be kept. This cannot be undone.' })}</p>
+            {deleteError && <p role="alert" className="mt-2 text-sm text-red-600">{deleteError}</p>}
+            <div className="mt-5 flex justify-end gap-3">
+              <button autoFocus disabled={deleteMutation.isPending} onClick={() => setDeleteTarget(null)} className="rounded-lg border px-4 py-2 text-sm">{t("common.cancel")}</button>
+              <button disabled={deleteMutation.isPending} onClick={confirmDelete} className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+                {deleteMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}{t("common.delete")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -191,6 +223,7 @@ export default function LearningPathsPage() {
                 isAdmin={isAdmin}
                 onEnroll={handleEnroll}
                 onEdit={openEdit}
+                onDelete={openDelete}
                 enrollPending={enrollMutation.isPending}
                 mandatory
               />
@@ -229,6 +262,7 @@ export default function LearningPathsPage() {
               isAdmin={isAdmin}
               onEnroll={handleEnroll}
               onEdit={openEdit}
+              onDelete={openDelete}
               enrollPending={enrollMutation.isPending}
             />
           ))}
@@ -262,6 +296,7 @@ function PathCard({
   isAdmin,
   onEnroll,
   onEdit,
+  onDelete,
   enrollPending,
   mandatory,
 }: {
@@ -269,6 +304,7 @@ function PathCard({
   isAdmin: boolean;
   onEnroll: (id: string) => void;
   onEdit: (p: any) => void;
+  onDelete: (p: any) => void;
   enrollPending: boolean;
   mandatory?: boolean;
 }) {
@@ -347,7 +383,7 @@ function PathCard({
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-2 mt-auto">
+      <div className="flex flex-wrap items-center gap-2 mt-auto">
         <Link
           to={`/learning-paths/${path.id}`}
           className="flex-1 text-center px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50"
@@ -370,6 +406,11 @@ function PathCard({
             className="px-3 py-2 text-sm text-gray-500 border border-gray-200 rounded-lg hover:bg-gray-50"
           >
             {t("learningPaths.edit")}
+          </button>
+        )}
+        {isAdmin && (
+          <button onClick={() => onDelete(path)} aria-label={t("learningPaths.deleteNamedPath", { title: path.title, defaultValue: 'Delete {{title}}' })} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+            <Trash2 className="h-4 w-4" />{t("common.delete")}
           </button>
         )}
       </div>

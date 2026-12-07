@@ -30,6 +30,7 @@ import {
   createLearningPath,
   updateLearningPath,
   deleteLearningPath,
+  permanentlyDeleteLearningPath,
   publishLearningPath,
   addCourse,
   removeCourse,
@@ -56,6 +57,26 @@ const mockDB = {
   updateMany: vi.fn(),
   createMany: vi.fn(),
 };
+
+describe("permanentlyDeleteLearningPath", () => {
+  it("deletes only the selected organization's path", async () => {
+    mockDB.deleteMany.mockResolvedValue(1);
+    await expect(permanentlyDeleteLearningPath(7, "lp1")).resolves.toEqual({ id: "lp1", deleted: true });
+    expect(mockDB.deleteMany).toHaveBeenCalledWith("learning_paths", { id: "lp1", org_id: 7 });
+    expect(mockDB.deleteMany).toHaveBeenCalledTimes(1);
+    expect(mockDB.delete).not.toHaveBeenCalled();
+  });
+
+  it("rejects missing and other-organization paths", async () => {
+    mockDB.deleteMany.mockResolvedValue(0);
+    await expect(permanentlyDeleteLearningPath(8, "lp1")).rejects.toThrow("not found");
+  });
+
+  it("propagates deletion failures", async () => {
+    mockDB.deleteMany.mockRejectedValue(new Error("database unavailable"));
+    await expect(permanentlyDeleteLearningPath(7, "lp1")).rejects.toThrow("database unavailable");
+  });
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

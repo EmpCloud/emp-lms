@@ -120,6 +120,14 @@ export function useDeleteLearningPath() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: (id: string) => apiDelete<any>(`/learning-paths/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["learning-paths"] }) });
 }
+
+export function usePermanentlyDeleteLearningPath() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiDelete<any>(`/learning-paths/${id}/permanent`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["learning-paths"] }),
+  });
+}
 export function useAddCourseToPath(pathId: string) {
   const qc = useQueryClient();
   return useMutation({

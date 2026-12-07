@@ -69,6 +69,7 @@ function CardSkeleton() {
 
 /* ── Main Page ───────────────────────────────────────────────────────────── */
 export default function CourseListPage() {
+  const [failedThumbnails, setFailedThumbnails] = useState<Set<string>>(() => new Set());
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
@@ -247,10 +248,11 @@ export default function CourseListPage() {
                 {/* Thumbnail */}
                 <div className="relative h-40 overflow-hidden bg-gray-100">
                   {/* /courses list endpoint (db.raw) returns snake_case */}
-                  {(course.thumbnail_url ?? course.thumbnailUrl) ? (
+                  {(course.thumbnail_url ?? course.thumbnailUrl) && !failedThumbnails.has(course.thumbnail_url ?? course.thumbnailUrl) ? (
                     <img
                       src={course.thumbnail_url ?? course.thumbnailUrl}
                       alt={course.title}
+                      onError={() => setFailedThumbnails((failed) => new Set(failed).add(course.thumbnail_url ?? course.thumbnailUrl))}
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                   ) : (

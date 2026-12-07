@@ -13,6 +13,20 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 
+router.delete(
+  "/:id/permanent",
+  authorize("super_admin", "org_admin", "hr_admin"),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      sendSuccess(res, await learningPathService.permanentlyDeleteLearningPath(
+        req.user!.empcloudOrgId, req.params.id,
+      ));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // GET /learning-paths/my/enrollments — current user's enrollments
 // Must be defined before /:id to avoid route conflict
 router.get(
