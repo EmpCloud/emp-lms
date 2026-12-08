@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from "uuid";
 import { getDB } from "../../db/adapters/index";
 import { lmsEvents } from "../../events/index";
 import { logger } from "../../utils/logger";
+import { requireLessonEvidence } from "./learner.service";
 import {
   NotFoundError,
   BadRequestError,
@@ -237,7 +238,9 @@ export async function listUserEnrollments(
   let whereClause = "e.org_id = ? AND e.user_id = ?";
   const params: any[] = [orgId, userId];
 
-  if (filters?.status) {
+  if (filters?.status === "active") {
+    whereClause += " AND e.status IN ('enrolled', 'in_progress', 'failed')";
+  } else if (filters?.status) {
     whereClause += " AND e.status = ?";
     params.push(filters.status);
   }
@@ -251,11 +254,13 @@ export async function listUserEnrollments(
 
   const dataQuery = `
     SELECT e.*, c.title AS course_title, c.thumbnail_url AS course_thumbnail,
-           c.slug AS course_slug, c.difficulty AS course_difficulty
+           c.slug AS course_slug, c.difficulty AS course_difficulty, c.is_mandatory,
+           (SELECT MIN(cr.due_date) FROM compliance_records cr WHERE cr.course_id = e.course_id
+             AND cr.org_id = e.org_id AND cr.user_id = e.user_id AND cr.status <> 'completed') AS compliance_due_date
     FROM enrollments e
     JOIN courses c ON c.id = e.course_id
     WHERE ${whereClause}
-    ORDER BY e.enrolled_at DESC
+    ORDER BY COALESCE(e.last_accessed_at, e.enrolled_at) DESC
     LIMIT ? OFFSET ?
   `;
   params.push(perPage, offset);
@@ -350,7 +355,7 @@ export async function markLessonComplete(
     throw new NotFoundError("Enrollment", enrollmentId);
   }
 
-  if (enrollment.status === "completed" || enrollment.status === "dropped") {
+  if (enrollment.status === "dropped") {
     throw new BadRequestError(
       `Cannot update progress on a ${enrollment.status} enrollment`
     );
@@ -369,11 +374,32 @@ export async function markLessonComplete(
     throw new NotFoundError("Lesson", lessonId);
   }
 
+  if (["text", "slide"].includes(lesson[0].content_type) && !String(lesson[0].content_text || "").trim()) throw new BadRequestError("This lesson has no content. Contact the course author.");
+  if (["video", "document", "link", "embed"].includes(lesson[0].content_type) && !lesson[0].content_url) throw new BadRequestError("This lesson has no resource. Contact the course author.");
+
   // Upsert lesson progress
   const existingProgress = await db.findOne<any>("lesson_progress", {
     enrollment_id: enrollmentId,
     lesson_id: lessonId,
   });
+  if (existingProgress?.isCompleted || existingProgress?.is_completed) {
+    return { enrollment_id: enrollmentId, lesson_id: lessonId, progress_percentage: Number(enrollment.progressPercentage ?? enrollment.progress_percentage ?? 100), is_course_completed: enrollment.status === "completed" };
+  }
+
+  // findOne returns camelCase, while the evidence policy also accepts SQL rows.
+  requireLessonEvidence(lesson[0], existingProgress ? {
+    duration_seconds: existingProgress.durationSeconds ?? existingProgress.duration_seconds,
+    watched_seconds: existingProgress.watchedSeconds ?? existingProgress.watched_seconds,
+    review_acknowledged: existingProgress.reviewAcknowledged ?? existingProgress.review_acknowledged,
+  } : undefined);
+  if (lesson[0].content_type === "scorm") {
+    const evidence = await db.raw<any[]>(
+      `SELECT st.id FROM scorm_tracking st JOIN scorm_packages sp ON sp.id = st.package_id
+       WHERE sp.lesson_id = ? AND st.enrollment_id = ? AND sp.org_id = ?
+         AND (st.status IN ('completed', 'passed') OR st.completion_status = 'completed')
+         AND COALESCE(st.success_status, '') <> 'failed' AND st.status <> 'failed' LIMIT 1`, [lessonId, enrollmentId, orgId]);
+    if (!evidence.length) throw new BadRequestError("Complete the SCORM activity before completing this lesson");
+  }
 
   if (existingProgress) {
     // findOne camelCases the row → timeSpentMinutes; reading the snake key
@@ -411,16 +437,16 @@ export async function markLessonComplete(
     });
   }
 
-  // Recalculate progress
-  const progress = await calculateProgress(enrollmentId);
-
   // Update time spent
   if (timeSpent) {
     await updateTimeSpent(enrollmentId, timeSpent);
   }
 
-  // Check if course is now complete
-  if (progress >= 100) {
+  // Recalculate after recording time so time-based rules include this lesson.
+  const progress = enrollment.status === "completed" ? 100 : await calculateProgress(enrollmentId);
+
+  // Check if course is now complete, respecting configured course rules.
+  if (progress >= 100 && enrollment.status !== "completed") {
     await completeEnrollment(orgId, enrollmentId);
   }
 
@@ -451,13 +477,20 @@ export async function calculateProgress(enrollmentId: string): Promise<number> {
   const totalResult = await db.raw<any[]>(
     `SELECT COUNT(*) AS total FROM lessons l
      JOIN course_modules m ON m.id = l.module_id
-     WHERE m.course_id = ? AND l.is_mandatory = true`,
+     WHERE m.course_id = ? AND (l.is_mandatory = true OR NOT EXISTS (
+       SELECT 1 FROM lessons ml JOIN course_modules mm ON mm.id = ml.module_id
+       WHERE mm.course_id = m.course_id AND ml.is_mandatory = true))`,
     [courseId]
   );
   const totalLessons = totalResult[0]?.total || 0;
 
   if (totalLessons === 0) {
-    return 100; // No mandatory lessons means complete
+    const course = await db.findById<any>("courses", courseId);
+    if ((course?.completionCriteria ?? course?.completion_criteria) !== "quiz_pass") return 0;
+    const quizzes = await db.raw<any[]>(`SELECT q.id, EXISTS(SELECT 1 FROM quiz_attempts a WHERE a.quiz_id = q.id AND a.enrollment_id = ? AND a.passed = true AND a.completed_at IS NOT NULL) AS passed FROM quizzes q WHERE q.course_id = ? AND q.type = 'graded'`, [enrollmentId, courseId]);
+    const progress = quizzes.length > 0 && quizzes.every((q) => Number(q.passed) === 1) ? 100 : 0;
+    await db.update("enrollments", enrollmentId, { progress_percentage: progress });
+    return progress;
   }
 
   // Count completed mandatory lessons
@@ -467,13 +500,27 @@ export async function calculateProgress(enrollmentId: string): Promise<number> {
      JOIN course_modules m ON m.id = l.module_id
      WHERE lp.enrollment_id = ?
        AND lp.is_completed = true
-       AND l.is_mandatory = true
+       AND (l.is_mandatory = true OR NOT EXISTS (
+         SELECT 1 FROM lessons ml JOIN course_modules mm ON mm.id = ml.module_id
+         WHERE mm.course_id = m.course_id AND ml.is_mandatory = true))
        AND m.course_id = ?`,
     [enrollmentId, courseId]
   );
   const completedLessons = completedResult[0]?.total || 0;
 
-  const progress = Math.round((completedLessons / totalLessons) * 100);
+  let progress = Math.min(100, Math.floor((completedLessons / totalLessons) * 100));
+  if (progress >= 100) {
+    const course = await db.findById<any>("courses", courseId);
+    const criteria = course?.completionCriteria ?? course?.completion_criteria ?? "all_lessons";
+    if (criteria === "manual") progress = 99;
+    if (criteria === "time_based" && Number(enrollment.timeSpentMinutes ?? enrollment.time_spent_minutes ?? 0) < Number(course?.durationMinutes ?? course?.duration_minutes ?? 0)) progress = 99;
+    if (criteria === "quiz_pass") {
+      const remaining = await db.raw<any[]>(`SELECT COUNT(*) AS remaining FROM quizzes q WHERE q.course_id = ? AND q.type = 'graded'
+        AND NOT EXISTS (SELECT 1 FROM quiz_attempts a WHERE a.quiz_id = q.id AND a.enrollment_id = ? AND a.passed = true AND a.completed_at IS NOT NULL)`, [courseId, enrollmentId]);
+      const quizCount = await db.count("quizzes", { course_id: courseId, type: "graded" });
+      if (!quizCount || Number(remaining[0]?.remaining ?? 1) > 0) progress = 99;
+    }
+  }
 
   // Update enrollment progress
   await db.update("enrollments", enrollmentId, {

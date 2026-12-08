@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { X, Loader2, AlertCircle, Maximize, Minimize } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { apiGet, apiPost, api } from "@/api/client";
+import { apiGet, apiPost, apiPut } from "@/api/client";
 
 interface ScormLaunch {
-  url: string;
+  url?: string;
+  launchUrl?: string;
   title?: string;
 }
 
@@ -46,13 +47,19 @@ export default function ScormPlayerPage() {
     refetch: refetchTracking,
   } = useQuery({
     queryKey: ["scorm", packageId, "tracking"],
-    queryFn: () => apiGet<ScormTracking>(`/scorm/${packageId}/tracking`),
+    queryFn: async () => {
+      const pkg = await apiGet<any>(`/scorm/${packageId}`);
+      const courseId = pkg.data?.courseId ?? pkg.data?.course_id;
+      const progress = await apiGet<any>(`/enrollments/my/${courseId}`);
+      await apiPost(`/scorm/${packageId}/tracking/init`, { enrollmentId: progress.data?.enrollment?.id });
+      return apiGet<ScormTracking>(`/scorm/${packageId}/tracking`);
+    },
     enabled: !!packageId,
     refetchInterval: 15000,
   });
 
   const tracking = trackingData?.data;
-  const launchUrl = launchData?.data?.url;
+  const launchUrl = launchData?.data?.launchUrl ?? launchData?.data?.url;
   const title = launchData?.data?.title ?? t("scorm.defaultTitle");
 
   // Sync tracking progress
@@ -65,12 +72,18 @@ export default function ScormPlayerPage() {
   // Listen for postMessage from SCORM content
   const handleMessage = useCallback(
     async (event: MessageEvent) => {
-      if (!packageId) return;
+      if (!packageId || !launchUrl || event.source !== iframeRef.current?.contentWindow || event.origin !== new URL(launchUrl, window.location.href).origin) return;
 
       const { type, payload } = event.data ?? {};
       if (type === "scorm:commit" || type === "scorm:progress") {
         try {
-          await apiPost(`/scorm/${packageId}/tracking`, payload);
+          await apiPost(`/scorm/${packageId}/tracking/commit`, {
+            status: payload?.status,
+            completion_status: payload?.completion_status ?? payload?.completionStatus,
+            success_status: payload?.success_status ?? payload?.successStatus,
+            score: payload?.score, location: payload?.location,
+            suspend_data: payload?.suspend_data ?? payload?.suspendData,
+          });
           refetchTracking();
           if (payload?.progressMeasure != null) {
             setProgress(Math.round(payload.progressMeasure * 100));
@@ -86,7 +99,7 @@ export default function ScormPlayerPage() {
         refetchTracking();
       }
     },
-    [packageId, refetchTracking],
+    [packageId, refetchTracking, launchUrl],
   );
 
   useEffect(() => {
@@ -116,12 +129,10 @@ export default function ScormPlayerPage() {
     setSaving(true);
     try {
       // Send terminate to iframe content
-      iframeRef.current?.contentWindow?.postMessage({ type: "scorm:terminate" }, "*");
+      iframeRef.current?.contentWindow?.postMessage({ type: "scorm:terminate" }, launchUrl ? new URL(launchUrl, window.location.href).origin : window.location.origin);
       // Save current state
-      await apiPost(`/scorm/${packageId}/tracking`, {
-        action: "exit",
-        completionStatus: tracking?.completionStatus ?? "incomplete",
-        progressMeasure: progress / 100,
+      await apiPut(`/scorm/${packageId}/tracking`, {
+        location: (tracking as any)?.location,
       });
       toast.success(t("scorm.progressSaved"));
     } catch {

@@ -7,7 +7,6 @@ import { v4 as uuidv4 } from "uuid";
 import fs from "fs";
 import path from "path";
 import { getDB } from "../../db/adapters/index";
-import { lmsEvents } from "../../events/index";
 import { config } from "../../config/index";
 import { logger } from "../../utils/logger";
 import {
@@ -57,9 +56,7 @@ interface ScormTracking {
 
 // Format a Date as `YYYY-MM-DD HH:MM:SS`; MySQL DATETIME columns reject the
 // fractional-second `.sssZ` produced by Date.toISOString() under strict mode.
-function mysqlDateTime(d: Date = new Date()): string {
-  return d.toISOString().slice(0, 19).replace("T", " ");
-}
+
 
 // ---------------------------------------------------------------------------
 // Ownership helper
@@ -536,78 +533,16 @@ export async function commitTracking(
     data.status === "passed" ||
     data.success_status === "passed";
 
-  if (isCompleted) {
-    // Get the package to find enrollment info
-    const pkg = await db.findById<ScormPackage>("scorm_packages", packageId);
-    if (pkg) {
-      // Get the tracking record with enrollment_id
-      const fullTracking = await db.findOne<ScormTracking>("scorm_tracking", {
-        package_id: packageId,
-        user_id: userId,
-      });
-
-      // adapter camelCases row keys; fall back to snake.
-      const enrollmentId =
-        (fullTracking as any)?.enrollmentId ?? fullTracking?.enrollment_id;
-
-      if (fullTracking && enrollmentId) {
-        // Update enrollment progress
-        const enrollment = await db.findById<any>(
-          "enrollments",
-          enrollmentId
-        );
-
-        if (enrollment) {
-          const updateData: Record<string, any> = {
-            last_accessed_at: mysqlDateTime(),
-          };
-
-          if (data.time_spent !== undefined) {
-            const currentMinutes =
-              enrollment.timeSpentMinutes ?? enrollment.time_spent_minutes ?? 0;
-            updateData.time_spent_minutes = Math.round(
-              currentMinutes + data.time_spent / 60
-            );
-          }
-
-          if (data.score !== undefined) {
-            updateData.score = data.score;
-          }
-
-          // Mark enrollment as completed if SCORM is completed/passed
-          if (
-            enrollment.status !== "completed" &&
-            enrollment.status !== "failed"
-          ) {
-            const isPassed =
-              data.success_status === "passed" ||
-              data.status === "passed";
-            const isFailed =
-              data.success_status === "failed" ||
-              data.status === "failed";
-
-            if (isPassed || data.completion_status === "completed") {
-              updateData.status = "completed";
-              updateData.completed_at = mysqlDateTime();
-              updateData.progress_percentage = 100;
-
-              lmsEvents.emit("enrollment.completed", {
-                enrollmentId,
-                courseId: (pkg as any).courseId ?? pkg.course_id,
-                userId,
-                orgId: (pkg as any).orgId ?? pkg.org_id,
-                completedAt: new Date(),
-                score: data.score,
-              });
-            } else if (isFailed) {
-              updateData.status = "failed";
-            } else {
-              updateData.status = "in_progress";
-            }
-          }
-
-          await db.update("enrollments", enrollmentId, updateData);
-        }
+  if (isCompleted && data.success_status !== "failed" && data.status !== "failed") {
+    const pkg = await db.findById<any>("scorm_packages", packageId);
+    const enrollmentId = (tracking as any).enrollmentId ?? tracking.enrollment_id;
+    const lessonId = pkg?.lessonId ?? pkg?.lesson_id;
+    // A package completes its bound lesson, never unrelated course lessons.
+    if (lessonId && enrollmentId) {
+      const enrollment = await db.findById<any>("enrollments", enrollmentId);
+      if (enrollment?.status !== "completed" && enrollment?.status !== "dropped") {
+        const { markLessonComplete } = await import("../enrollment/enrollment.service");
+        await markLessonComplete(orgId, enrollmentId, lessonId);
       }
     }
   }

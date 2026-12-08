@@ -28,6 +28,8 @@ EMP LMS is the learning management module of the [EmpCloud](https://empcloud.com
 
 ## Features
 
+See [learner workflows and accessibility evidence](docs/learner-experience.md) for resume behavior, completion rules, captions, discovery filters, and the limits of current verification.
+
 | Feature | Description |
 |---------|-------------|
 | **Course Management** | CRUD courses with modules and lessons. Course builder with drag-reorder. Categories, tags, prerequisites. Multiple content types (video, document, SCORM, text). |

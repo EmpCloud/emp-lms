@@ -21,7 +21,13 @@ import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { formatDuration, cn } from "@/lib/utils";
 import Pagination from "@/components/Pagination";
 
-const DIFFICULTIES = ["All", "Beginner", "Intermediate", "Advanced"] as const;
+const DIFFICULTIES = [
+  "All",
+  "Beginner",
+  "Intermediate",
+  "Advanced",
+  "Expert",
+] as const;
 const TABS = ["All", "Published", "Draft"] as const;
 
 /* ── Difficulty Badge ────────────────────────────────────────────────────── */
@@ -34,8 +40,12 @@ function DifficultyBadge({ level }: { level: string }) {
         ? "bg-amber-50 text-amber-800 ring-amber-200"
         : "bg-emerald-50 text-emerald-800 ring-emerald-200";
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${color}`}>
-      {t(`courseList.difficulty.${level.toLowerCase()}`, { defaultValue: level })}
+    <span
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${color}`}
+    >
+      {t(`courseList.difficulty.${level.toLowerCase()}`, {
+        defaultValue: level,
+      })}
     </span>
   );
 }
@@ -70,7 +80,9 @@ function CardSkeleton() {
 
 /* ── Main Page ───────────────────────────────────────────────────────────── */
 export default function CourseListPage() {
-  const [failedThumbnails, setFailedThumbnails] = useState<Set<string>>(() => new Set());
+  const [failedThumbnails, setFailedThumbnails] = useState<Set<string>>(
+    () => new Set(),
+  );
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((s) => s.user);
@@ -80,16 +92,26 @@ export default function CourseListPage() {
   const search = searchParams.get("search") ?? "";
   const category = searchParams.get("category") ?? "";
   const difficulty = searchParams.get("difficulty") ?? "All";
-  const tab = (searchParams.get("tab") ?? "All") as (typeof TABS)[number];
-  const page = Number(searchParams.get("page") ?? "1");
-  const limit = Number(searchParams.get("pageSize") ?? "10");
+  const tab = (isAdmin ? searchParams.get("tab") ?? "All" : "Published") as (typeof TABS)[number];
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const limit = Math.min(
+    100,
+    Math.max(1, Number(searchParams.get("pageSize")) || 10),
+  );
 
   /* Local search state (debounce-friendly) */
   const [searchInput, setSearchInput] = useState(search);
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   /* Build query params */
   const queryParams = useMemo(() => {
-    const p: Record<string, any> = { page, limit };
+    const p: Record<string, any> = { page, perPage: limit };
+    for (const key of ["skill", "role", "language", "max_duration"]) {
+      const value = searchParams.get(key);
+      if (value) p[key] = value;
+    }
     if (search) p.search = search;
     // BUG-06: the server filter (courseFilterSchema / course.service) reads
     // `category_id`, not `category` — sending the wrong key silently did nothing.
@@ -97,14 +119,24 @@ export default function CourseListPage() {
     if (difficulty !== "All") p.difficulty = difficulty.toLowerCase();
     if (tab === "Published") p.status = "published";
     else if (tab === "Draft") p.status = "draft";
+    if (!isAdmin) p.status = "published";
     return p;
-  }, [search, category, difficulty, tab, page, limit]);
+  }, [search, category, difficulty, tab, page, limit, searchParams, isAdmin]);
 
-  const { data: coursesRes, isLoading } = useCourses(queryParams);
+  const {
+    data: coursesRes,
+    isLoading,
+    isError,
+    refetch,
+    isFetching,
+  } = useCourses(queryParams);
   const { data: categoriesRes } = useCategories();
   const deleteCourse = useDeleteCourse();
   const navigate = useNavigate();
-  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const courses = coursesRes?.data ?? [];
   const meta = coursesRes?.meta;
@@ -137,11 +169,13 @@ export default function CourseListPage() {
 
   /* ── render ────────────────────────────────────────────────────────── */
   return (
-    <div className="space-y-6 p-6">
+    <div className="learner-experience space-y-6 p-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t("courseList.title")}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("courseList.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
             {t("courseList.subtitle")}
           </p>
@@ -163,7 +197,8 @@ export default function CourseListPage() {
         <form onSubmit={handleSearch} className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
-            type="text"
+            type="search"
+            aria-label={t("courseList.searchPlaceholder")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t("courseList.searchPlaceholder")}
@@ -175,6 +210,7 @@ export default function CourseListPage() {
         <div className="relative">
           <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <select
+            aria-label={t("courseForm.category")}
             value={category}
             onChange={(e) => setParam("category", e.target.value)}
             className="appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-10 pr-8 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
@@ -192,23 +228,86 @@ export default function CourseListPage() {
 
         {/* Difficulty */}
         <select
+          aria-label={t("courseList.allLevels")}
           value={difficulty}
           onChange={(e) => setParam("difficulty", e.target.value)}
           className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
         >
           {DIFFICULTIES.map((d) => (
             <option key={d} value={d}>
-              {d === "All" ? t("courseList.allLevels") : t(`courseList.difficulty.${d.toLowerCase()}`, { defaultValue: d })}
+              {d === "All"
+                ? t("courseList.allLevels")
+                : t(`courseList.difficulty.${d.toLowerCase()}`, {
+                    defaultValue: d,
+                  })}
             </option>
           ))}
         </select>
       </div>
 
+      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        {["skill", "role", "language"].map((key) => (
+          <label key={key} className="text-sm font-medium text-slate-700">
+            {t(`learnerExperience.${key}`)}
+            <input
+              name={key}
+              value={searchParams.get(key) || ""}
+              onChange={(e) => setParam(key, e.target.value)}
+              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal"
+            />
+          </label>
+        ))}
+        <label className="text-sm font-medium text-slate-700">
+          {t("learnerExperience.duration")}
+          <select
+            value={searchParams.get("max_duration") || ""}
+            onChange={(e) => setParam("max_duration", e.target.value)}
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal"
+          >
+            <option value="">{t("common.all")}</option>
+            {[15, 30, 60, 120].map((n) => (
+              <option key={n} value={n}>
+                {t("learnerExperience.withinMinutes", { count: n })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          onClick={() => {
+            setSearchInput("");
+            setSearchParams({});
+          }}
+          className="min-h-11 self-end rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium"
+        >
+          {t("learnerExperience.clearFilters")}
+        </button>
+      </div>
+      {isError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4"
+        >
+          <p>{t("learnerExperience.discoveryError")}</p>
+          <button
+            disabled={isFetching}
+            onClick={() => {
+              void refetch();
+            }}
+            className="mt-2 min-h-11 font-medium underline"
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      )}
+      <p role="status" className="text-sm text-slate-600">
+        {t("learnerExperience.resultCount", { count: total })}
+      </p>
       {/* Status Tabs */}
       <div className="flex gap-1 rounded-lg bg-gray-100 p-1">
-        {TABS.map((tabName) => (
+        {(isAdmin ? TABS : (["Published"] as const)).map((tabName) => (
           <button
             key={tabName}
+            aria-pressed={tab === tabName}
             onClick={() => setParam("tab", tabName)}
             className={cn(
               "flex-1 rounded-md px-4 py-2 text-sm font-medium transition",
@@ -233,119 +332,157 @@ export default function CourseListPage() {
             <CardSkeleton key={i} />
           ))}
         </div>
-      ) : Array.isArray(courses) && courses.length > 0 ? (
+      ) : isError ? null : Array.isArray(courses) && courses.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {courses
-            .filter((course: any) => course && typeof course === "object" && course.id)
+            .filter(
+              (course: any) =>
+                course && typeof course === "object" && course.id,
+            )
             .map((course: any) => (
-            <div
-              key={course.id}
-              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:border-indigo-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900"
-            >
-              <Link
-                to={`/courses/${course.id}`}
-                className="block"
+              <div
+                key={course.id}
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:border-indigo-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900"
               >
-                {/* Thumbnail */}
-                <div className="relative h-32 overflow-hidden bg-slate-100">
-                  {/* /courses list endpoint (db.raw) returns snake_case */}
-                  {(course.thumbnail_url ?? course.thumbnailUrl) && !failedThumbnails.has(course.thumbnail_url ?? course.thumbnailUrl) ? (
-                    <img
-                      src={course.thumbnail_url ?? course.thumbnailUrl}
-                      alt={course.title}
-                      onError={() => setFailedThumbnails((failed) => new Set(failed).add(course.thumbnail_url ?? course.thumbnailUrl))}
-                      className="h-full w-full object-cover transition group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br", {
-                      "from-violet-50 via-indigo-50 to-purple-100 dark:from-violet-950 dark:via-slate-900 dark:to-indigo-950": ["advanced", "expert"].includes(course.difficulty?.toLowerCase()),
-                      "from-amber-50 via-orange-50 to-rose-100 dark:from-amber-950 dark:via-slate-900 dark:to-orange-950": course.difficulty?.toLowerCase() === "intermediate",
-                      "from-sky-50 via-blue-50 to-indigo-100 dark:from-sky-950 dark:via-slate-900 dark:to-indigo-950": !["advanced", "expert", "intermediate"].includes(course.difficulty?.toLowerCase()),
-                    })}>
-                      <div className="rounded-2xl border border-white/80 bg-white/70 p-3 shadow-sm dark:border-white/10 dark:bg-white/5">
-                        <BookOpen aria-hidden="true" className="h-8 w-8 text-indigo-500 dark:text-indigo-300" />
+                <Link to={`/courses/${course.id}`} className="block">
+                  {/* Thumbnail */}
+                  <div className="relative h-32 overflow-hidden bg-slate-100">
+                    {/* /courses list endpoint (db.raw) returns snake_case */}
+                    {(course.thumbnail_url ?? course.thumbnailUrl) &&
+                    !failedThumbnails.has(
+                      course.thumbnail_url ?? course.thumbnailUrl,
+                    ) ? (
+                      <img
+                        src={course.thumbnail_url ?? course.thumbnailUrl}
+                        alt={course.title}
+                        onError={() =>
+                          setFailedThumbnails((failed) =>
+                            new Set(failed).add(
+                              course.thumbnail_url ?? course.thumbnailUrl,
+                            ),
+                          )
+                        }
+                        className="h-full w-full object-cover transition group-hover:scale-105"
+                      />
+                    ) : (
+                      <div
+                        className={cn(
+                          "flex h-full w-full items-center justify-center bg-gradient-to-br",
+                          {
+                            "from-violet-50 via-indigo-50 to-purple-100 dark:from-violet-950 dark:via-slate-900 dark:to-indigo-950":
+                              ["advanced", "expert"].includes(
+                                course.difficulty?.toLowerCase(),
+                              ),
+                            "from-amber-50 via-orange-50 to-rose-100 dark:from-amber-950 dark:via-slate-900 dark:to-orange-950":
+                              course.difficulty?.toLowerCase() ===
+                              "intermediate",
+                            "from-sky-50 via-blue-50 to-indigo-100 dark:from-sky-950 dark:via-slate-900 dark:to-indigo-950":
+                              !["advanced", "expert", "intermediate"].includes(
+                                course.difficulty?.toLowerCase(),
+                              ),
+                          },
+                        )}
+                      >
+                        <div className="rounded-2xl border border-white/80 bg-white/70 p-3 shadow-sm dark:border-white/10 dark:bg-white/5">
+                          <BookOpen
+                            aria-hidden="true"
+                            className="h-8 w-8 text-indigo-500 dark:text-indigo-300"
+                          />
+                        </div>
                       </div>
+                    )}
+                    {course.difficulty && (
+                      <div className="absolute left-3 top-3">
+                        <DifficultyBadge level={course.difficulty} />
+                      </div>
+                    )}
+                  </div>
+                </Link>
+
+                {/* Admin actions overlay */}
+                {isAdmin && (
+                  <div className="absolute right-3 top-3 flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        navigate(`/courses/${course.id}/edit`);
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/95 text-gray-700 shadow-sm hover:bg-indigo-50 hover:text-indigo-600"
+                      title={t("courseList.editCourse")}
+                      aria-label={`${t("courseList.editCourse")} ${course.title}`}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setDeleteTarget({ id: course.id, title: course.title });
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/95 text-gray-700 shadow-sm hover:bg-red-50 hover:text-red-600"
+                      title={t("courseList.deleteCourse")}
+                      aria-label={`${t("courseList.deleteCourse")} ${course.title}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+
+                <Link
+                  to={`/courses/${course.id}`}
+                  className="flex flex-1 flex-col"
+                >
+                  {/* Body */}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="min-h-12 line-clamp-2 text-base font-semibold leading-6 text-slate-900 group-hover:text-indigo-600 dark:text-slate-100">
+                      {course.title}
+                    </h3>
+                    <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                      {course.instructor ??
+                        course.instructorName ??
+                        course.instructor_name ??
+                        t("courseList.notAssigned")}
+                    </p>
+
+                    {/* Meta row */}
+                    {/* /courses list endpoint (db.raw) returns snake_case */}
+                    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+                      {(course.duration_minutes ?? course.duration) != null && (
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5" />
+                          {formatDuration(
+                            course.duration_minutes ?? course.duration,
+                          )}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5" />
+                        {course.enrollment_count ?? course.enrollmentCount ?? 0}
+                      </span>
+                      {Number(course.avg_rating ?? course.avgRating ?? 0) >
+                        0 && (
+                        <StarRating
+                          rating={Number(
+                            course.avg_rating ?? course.avgRating ?? 0,
+                          )}
+                        />
+                      )}
                     </div>
-                  )}
-                  {course.difficulty && (
-                    <div className="absolute left-3 top-3">
-                      <DifficultyBadge level={course.difficulty} />
+                    <div className="mt-4 flex items-center justify-between text-sm font-medium text-indigo-600 dark:text-indigo-300">
+                      <span>
+                        {t("courseList.viewCourse", {
+                          defaultValue: "View course",
+                        })}
+                      </span>
+                      <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                     </div>
-                  )}
-                </div>
-              </Link>
-
-              {/* Admin actions overlay */}
-              {isAdmin && (
-                <div className="absolute right-3 top-3 flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      navigate(`/courses/${course.id}/edit`);
-                    }}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/95 text-gray-700 shadow-sm hover:bg-indigo-50 hover:text-indigo-600"
-                    title={t("courseList.editCourse")}
-                    aria-label={`${t("courseList.editCourse")} ${course.title}`}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setDeleteTarget({ id: course.id, title: course.title });
-                    }}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/95 text-gray-700 shadow-sm hover:bg-red-50 hover:text-red-600"
-                    title={t("courseList.deleteCourse")}
-                    aria-label={`${t("courseList.deleteCourse")} ${course.title}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-
-              <Link
-                to={`/courses/${course.id}`}
-                className="flex flex-1 flex-col"
-              >
-
-              {/* Body */}
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="min-h-12 line-clamp-2 text-base font-semibold leading-6 text-slate-900 group-hover:text-indigo-600 dark:text-slate-100">
-                  {course.title}
-                </h3>
-                <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
-                  {course.instructor ?? course.instructorName ?? course.instructor_name ?? t("courseList.notAssigned")}
-                </p>
-
-                {/* Meta row */}
-                {/* /courses list endpoint (db.raw) returns snake_case */}
-                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-                  {(course.duration_minutes ?? course.duration) != null && (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {formatDuration(course.duration_minutes ?? course.duration)}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1">
-                    <Users className="h-3.5 w-3.5" />
-                    {course.enrollment_count ?? course.enrollmentCount ?? 0}
-                  </span>
-                  {Number(course.avg_rating ?? course.avgRating ?? 0) > 0 && (
-                    <StarRating rating={Number(course.avg_rating ?? course.avgRating ?? 0)} />
-                  )}
-                </div>
-                <div className="mt-4 flex items-center justify-between text-sm font-medium text-indigo-600 dark:text-indigo-300">
-                  <span>{t("courseList.viewCourse", { defaultValue: "View course" })}</span>
-                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                </div>
+                  </div>
+                </Link>
               </div>
-              </Link>
-            </div>
-          ))}
+            ))}
         </div>
       ) : (
         /* Empty state */
@@ -384,7 +521,9 @@ export default function CourseListPage() {
                   <Trash2 className="h-5 w-5 text-red-600" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">{t("courseList.deleteCourse")}</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {t("courseList.deleteCourse")}
+                  </h3>
                   <p className="mt-1 text-sm text-gray-500">
                     {t("courseList.deleteBody", { title: deleteTarget.title })}
                   </p>
@@ -409,7 +548,10 @@ export default function CourseListPage() {
                       setDeleteTarget(null);
                     },
                     onError: (err: any) => {
-                      toast.error(err?.response?.data?.error?.message || t("courseList.deleteFailed"));
+                      toast.error(
+                        err?.response?.data?.error?.message ||
+                          t("courseList.deleteFailed"),
+                      );
                     },
                   })
                 }
@@ -418,7 +560,8 @@ export default function CourseListPage() {
               >
                 {deleteCourse.isPending ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> {t("courseList.deleting")}
+                    <Loader2 className="h-4 w-4 animate-spin" />{" "}
+                    {t("courseList.deleting")}
                   </>
                 ) : (
                   t("common.delete")

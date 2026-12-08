@@ -15,6 +15,7 @@ import { logger } from "./utils/logger";
 
 // Route imports
 import { healthRoutes } from "./api/routes/health.routes";
+import { learnerMediaRoutes } from "./api/routes/learner-media.routes";
 import { authRoutes } from "./api/routes/auth.routes";
 import { courseRoutes } from "./api/routes/course.routes";
 import { enrollmentRoutes } from "./api/routes/enrollment.routes";
@@ -85,7 +86,8 @@ app.use((req, _res, next) => {
   next();
 });
 app.use(cookieParser());
-app.use(morgan("combined", { stream: { write: (msg) => logger.info(msg.trim()) } }));
+morgan.token("safe-url", (req) => (req.url || "").split("?")[0]);
+app.use(morgan(':remote-addr :method :safe-url :status :res[content-length] :response-time ms', { stream: { write: (msg) => logger.info(msg.trim()) } }));
 app.use(defaultLimiter);
 
 // ---------------------------------------------------------------------------
@@ -105,6 +107,7 @@ v1.use("/auth", authLimiter, authRoutes);
 // Core LMS routes
 v1.use("/courses", courseRoutes);
 v1.use("/enrollments", enrollmentRoutes);
+v1.use("/learner-media", learnerMediaRoutes);
 v1.use("/quizzes", quizRoutes);
 v1.use("/certificates", certificationRoutes);
 v1.use("/learning-paths", learningPathRoutes);

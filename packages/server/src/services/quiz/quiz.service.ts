@@ -571,6 +571,11 @@ export async function submitQuizAttempt(
     totalScore: totalPointsPossible,
   });
 
+  if (passed && enrollment.status !== "completed" && enrollment.status !== "dropped") {
+    const { calculateProgress, completeEnrollment } = await import("../enrollment/enrollment.service");
+    if (await calculateProgress(enrollmentId) >= 100) await completeEnrollment(orgId, enrollmentId);
+  }
+
   if (passed) {
     lmsEvents.emit("quiz.passed", {
       quizAttemptId: attemptId,
@@ -582,23 +587,6 @@ export async function submitQuizAttempt(
       passingScore: quiz.passingScore || 70,
     });
 
-    // If course completion criteria is quiz_pass, check enrollment completion
-    if (course && course.completionCriteria === "quiz_pass") {
-      await db.update("enrollments", enrollmentId, {
-        status: "completed",
-        completed_at: new Date(),
-        score: scorePercentage,
-      });
-
-      lmsEvents.emit("enrollment.completed", {
-        enrollmentId,
-        courseId,
-        userId,
-        orgId,
-        completedAt: new Date(),
-        score: scorePercentage,
-      });
-    }
   } else {
     lmsEvents.emit("quiz.failed", {
       quizAttemptId: attemptId,

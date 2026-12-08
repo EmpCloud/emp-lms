@@ -48,7 +48,9 @@
     "noNotifications": "No notifications yet",
     "viewAll": "View all",
     "review": "Review",
-    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user"
+    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user",
+    "retry": "Try again",
+    "saved": "Saved"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -89,8 +91,19 @@
     "org_admin": "Org Admin",
     "super_admin": "Super Admin"
   },
-  "theme": { "colorTheme": "Color theme", "useLight": "Use light theme", "useDark": "Use dark theme", "useSystem": "Use system theme" },
-  "pagination": { "label": "Pagination", "showing": "Showing {{first}}–{{last}} of {{total}}", "rowsPerPage": "Rows per page", "previous": "Previous", "next": "Next" },
+  "theme": {
+    "colorTheme": "Color theme",
+    "useLight": "Use light theme",
+    "useDark": "Use dark theme",
+    "useSystem": "Use system theme"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "showing": "Showing {{first}}–{{last}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back! Here's your learning overview.",
@@ -1208,5 +1221,53 @@
     "lessonVideo": "Lesson video",
     "toggleChapters": "Toggle chapters",
     "fullscreen": "Fullscreen"
+  },
+  "learnerExperience": {
+    "resume": "Resume lesson",
+    "nextAction": "Your next steps",
+    "required": "Required training",
+    "deadlines": "Training deadlines",
+    "noRequired": "No required training pending.",
+    "noDeadlines": "No pending compliance deadlines.",
+    "startHint": "Choose a course to start learning.",
+    "overdue": "Overdue",
+    "skill": "Skill",
+    "role": "Role",
+    "language": "Language code",
+    "duration": "Maximum duration",
+    "withinMinutes": "Up to {{count}} min",
+    "clearFilters": "Clear filters",
+    "noMatches": "No courses match your filters. Try a different search.",
+    "resultCount": "{{count}} courses found",
+    "commaSeparated": "Separate values with commas",
+    "transcript": "Transcript",
+    "accessibleMedia": "Captions and transcript",
+    "captionsUrl": "WebVTT captions URL",
+    "captionsLanguage": "Caption language code",
+    "captionHelp": "Use WebVTT. Verify timing and accuracy before publishing. External videos use provider captions.",
+    "noCaptions": "Captions have not been provided for this video.",
+    "videoRule": "Watch at least 90% of the video, then mark the lesson complete. Seeking alone does not count as watching.",
+    "reviewRule": "Review the resource and confirm below. This records your acknowledgement, not proof of reading.",
+    "reviewed": "I have reviewed this resource",
+    "scormRule": "Complete this activity in the SCORM player. Progress comes from the activity runtime.",
+    "launchScorm": "Open SCORM activity",
+    "openDocument": "Open document in a new tab",
+    "openResource": "Open resource in a new tab",
+    "unsupported": "This content needs a supported player or author configuration. It cannot be completed here.",
+    "missingContent": "Content is unavailable. Contact the course author.",
+    "completionHint": "Your course rules may also require an assessment or administrator approval.",
+    "assessments": "View course assessments and details",
+    "skipLesson": "Skip to lesson content",
+    "lessonNavigation": "Lesson navigation",
+    "lessonCount": "{{done}} of {{total}} lessons completed",
+    "saved": "Playback position saved",
+    "saveFailed": "Progress could not be saved. Check your connection and retry before leaving.",
+    "saveHint": "Position saves every five seconds and when paused.",
+    "embeddedNotice": "Provider controls and captions are used here. Exact playback resume is for uploaded videos only.",
+    "mediaError": "The video could not be loaded. Check your connection and retry.",
+    "actionsError": "Learning actions could not be loaded. Retry to see required training and deadlines.",
+    "discoveryError": "Courses could not be loaded. Your filters are kept; retry safely.",
+    "uploadCaptions": "Upload WebVTT captions",
+    "captionUploadError": "Upload a valid WebVTT file smaller than 90 KB."
   }
 }

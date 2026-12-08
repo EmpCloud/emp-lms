@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     include: ["integration/**/*.test.ts"],
     environment: "node",
+    pool: "forks",
+    setupFiles: ["./integration/setup.ts"],
     fileParallelism: false,
     testTimeout: 30000,
     hookTimeout: 60000,

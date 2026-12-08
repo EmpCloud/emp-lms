@@ -1,3 +1,4 @@
+import LearnerActions from "@/components/LearnerActions";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -192,7 +193,7 @@ export default function DashboardPage() {
     dataUpdatedAt: enrollmentsUpdatedAt,
     isFetching: enrollmentsFetching,
   } =
-    useMyEnrollments({ limit: 100 });
+    useMyEnrollments({ perPage: 100 });
   const { data: certs, refetch: refetchCerts } = useMyCertificates();
   // Streak is always a personal metric (the logged-in user's own streak),
   // regardless of admin vs employee.
@@ -446,6 +447,8 @@ export default function DashboardPage() {
       )}
 
       {/* ── Stats Grid ──────────────────────────────────────────────────── */}
+      <LearnerActions />
+
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-gray-700">{t("dashboard.overviewCards")}</h2>
         <button type="button" onClick={() => setCustomizing((value) => !value)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">
