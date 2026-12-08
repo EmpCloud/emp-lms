@@ -41,6 +41,10 @@ jobs:
           node-version: 22.20.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Integration routes import the workspace package through its dist entry.
+      # A clean runner has no build artifacts from the separate verify job.
+      - name: Build shared integration dependency
+        run: pnpm --filter @emp-lms/shared build
       - run: pnpm --filter @emp-lms/server exec vitest run src/jobs/queue.test.ts
       - run: pnpm --filter @emp-lms/server test:jobs:integration
 
