@@ -20,39 +20,33 @@ export async function processEmailJob(jobData: any): Promise<void> {
       return;
     }
 
-    let emailService: any;
-    try {
-      emailService = await import("../services/email/email.service");
-    } catch {
-      logger.warn("Email service not available, skipping email job");
-      return;
-    }
+    const emailService = await import("../services/email/email.service");
 
     switch (jobData.type) {
       case "enrollment_created":
-        await emailService.sendEnrollmentEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendEnrollmentEmail(user.email, user.first_name, jobData);
         break;
       case "enrollment_completed":
-        await emailService.sendCompletionEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendCompletionEmail(user.email, user.first_name, jobData);
         break;
       case "certificate_issued":
-        await emailService.sendCertificateEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendCertificateEmail(user.email, user.first_name, jobData);
         break;
       case "compliance_reminder":
-        await emailService.sendComplianceReminderEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendComplianceReminderEmail(user.email, user.first_name, jobData);
         break;
       case "compliance_overdue":
-        await emailService.sendComplianceOverdueEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendComplianceOverdueEmail(user.email, user.first_name, jobData);
         break;
       case "ilt_reminder":
-        await emailService.sendILTReminderEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendILTReminderEmail(user.email, user.first_name, jobData);
         break;
       case "quiz_passed":
       case "quiz_failed":
-        await emailService.sendQuizResultEmail?.(user.email, user.first_name, jobData);
+        await emailService.sendQuizResultEmail(user.email, user.first_name, jobData);
         break;
       default:
-        logger.warn(`Unknown email job type: ${jobData.type}`);
+        throw new Error(`Unknown email job type: ${jobData.type}`);
     }
   } catch (error) {
     logger.error(`Email job failed:`, error);
@@ -71,13 +65,13 @@ export async function processComplianceCheckJob(): Promise<void> {
 
     // Get all org IDs that have compliance assignments
     const orgs = await db.raw<any[]>(
-      `SELECT DISTINCT organization_id FROM compliance_assignments`
+      `SELECT DISTINCT org_id FROM compliance_assignments`
     );
 
     const { checkOverdue } = await import("../services/compliance/compliance.service");
 
     for (const org of orgs) {
-      await checkOverdue(org.organization_id);
+      await checkOverdue(org.org_id);
     }
 
     logger.info(`Compliance check completed for ${orgs.length} organizations`);
@@ -98,15 +92,15 @@ export async function processCertificateExpiryJob(): Promise<void> {
 
     // Get all org IDs that have certificates
     const orgs = await db.raw<any[]>(
-      `SELECT DISTINCT organization_id FROM certificates WHERE status = 'active' AND expires_at IS NOT NULL`
+      `SELECT DISTINCT org_id FROM certificates WHERE status IN ('active', 'expired') AND expires_at IS NOT NULL`
     );
 
-    const { checkExpiringCertificates } = await import(
+    const { processCertificateExpiry } = await import(
       "../services/certification/certification.service"
     );
 
     for (const org of orgs) {
-      await checkExpiringCertificates(org.organization_id);
+      await processCertificateExpiry(org.org_id);
     }
 
     logger.info(`Certificate expiry check completed for ${orgs.length} organizations`);
@@ -117,7 +111,7 @@ export async function processCertificateExpiryJob(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Reminders worker processor (reuses compliance overdue check)
+// Reminders worker processor (creates due-soon inbox notifications)
 // ---------------------------------------------------------------------------
 
 export async function processRemindersJob(): Promise<void> {
@@ -126,13 +120,13 @@ export async function processRemindersJob(): Promise<void> {
     const db = getDB();
 
     const orgs = await db.raw<any[]>(
-      `SELECT DISTINCT organization_id FROM compliance_records WHERE status IN ('not_started', 'in_progress')`
+      `SELECT DISTINCT org_id FROM compliance_records WHERE status != 'completed'`
     );
 
-    const { checkOverdue } = await import("../services/compliance/compliance.service");
+    const { sendReminders } = await import("../services/compliance/compliance.service");
 
     for (const org of orgs) {
-      await checkOverdue(org.organization_id);
+      await sendReminders(org.org_id);
     }
 
     logger.info(`Reminders processed for ${orgs.length} organizations`);

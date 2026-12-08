@@ -44,15 +44,22 @@ export function formatTime(date: string | Date | null | undefined): string {
   }).format(new Date(date));
 }
 
-export function formatNumber(value: number): string {
-  return new Intl.NumberFormat(activeLocale()).format(value);
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(activeLocale(), options).format(value);
+}
+
+export function formatPercent(value: number): string {
+  return formatNumber(Number(value) / 100, { style: "percent", maximumFractionDigits: 1 });
 }
 
 export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes}m`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
+  const safe = Math.max(0, Math.round(Number(minutes) || 0));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  const parts = [];
+  if (h) parts.push(i18n.t("application.hourShort", { count: h }));
+  if (m || !h) parts.push(i18n.t("application.minuteShort", { count: m }));
+  return parts.join(" ");
 }
 
 export function truncate(str: string, max: number): string {

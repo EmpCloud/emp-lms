@@ -10,8 +10,29 @@ import { sendSuccess, sendPaginated } from "../../utils/response";
 import { enrollCourseSchema } from "@emp-lms/shared";
 import * as enrollmentService from "../../services/enrollment/enrollment.service";
 import { z } from "zod";
+import { checkpointSchema, getResume, saveCheckpoint, getLearnerActions, getLearningSummary } from "../../services/enrollment/learner.service";
 
 const router = Router();
+
+router.get("/summary", authenticate, async (req, res, next) => {
+  try { sendSuccess(res, await getLearningSummary(req.user!.empcloudOrgId, req.user!.empcloudUserId)); }
+  catch (error) { next(error); }
+});
+
+router.get("/actions", authenticate, async (req, res, next) => {
+  try { sendSuccess(res, await getLearnerActions(req.user!.empcloudOrgId, req.user!.empcloudUserId)); }
+  catch (error) { next(error); }
+});
+
+router.get("/my/:courseId/resume", authenticate, async (req, res, next) => {
+  try { sendSuccess(res, await getResume(req.user!.empcloudOrgId, req.user!.empcloudUserId, req.params.courseId)); }
+  catch (error) { next(error); }
+});
+
+router.put("/:id/lessons/:lessonId/checkpoint", authenticate, validateBody(checkpointSchema), async (req, res, next) => {
+  try { sendSuccess(res, await saveCheckpoint(req.user!.empcloudOrgId, req.user!.empcloudUserId, req.params.id, req.params.lessonId, req.body)); }
+  catch (error) { next(error); }
+});
 
 const adminRoles: Parameters<typeof authorize>[0][] = [
   "super_admin",

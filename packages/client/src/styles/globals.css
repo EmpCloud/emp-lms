@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shared keyboard focus: keep the outline visible in light and dark themes. */
+:where(a, button, input, select, textarea, video, summary, [tabindex]):focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+.dark :where(a, button, input, select, textarea, video, summary, [tabindex]):focus-visible { outline-color: #a5b4fc; }
+.learner-experience :where(a, button, input, select, textarea, video, summary, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
+.dark .learner-experience :where(a, button, input, select, textarea, video, summary, [tabindex]):focus-visible { outline-color: #a5b4fc; }
+.dark .learner-experience :is(.text-slate-900, .text-slate-800, .text-indigo-950) { color: #f1f5f9; }
+.dark .learner-experience :is(.text-slate-700, .text-slate-600) { color: #cbd5e1; }
+.dark .learner-experience :is(.text-indigo-700, .text-indigo-800) { color: #c7d2fe; }
+.dark .learner-experience .bg-indigo-50 { background-color: #1e1b4b; }
+.dark .learner-experience .bg-slate-50 { background-color: #0f172a; }
+@media (prefers-reduced-motion: reduce) {
+  .learner-experience *, .learner-experience *::before, .learner-experience *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @layer base {
   body {
     @apply bg-gray-50 text-gray-900 font-sans;
@@ -47,8 +68,16 @@
     border-left-width: 1px;
   }
 
-  [dir="rtl"] .lms-sidebar.lms-sidebar-closed {
-    transform: translateX(100%);
+  @media (max-width: 1023px) {
+    [dir="rtl"] .lms-sidebar.lms-sidebar-closed {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [dir="rtl"] .lms-sidebar {
+      transform: none;
+    }
   }
 
   [dir="rtl"] .lms-sidebar .ml-auto {

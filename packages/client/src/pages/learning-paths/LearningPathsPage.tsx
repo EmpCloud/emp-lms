@@ -1,3 +1,6 @@
+import { formatDuration } from "@/lib/utils";
+import { formatPercent } from "@/lib/utils";
+import { localizedError } from "@/lib/localized-error";
 // ---------------------------------------------------------------------------
 // Learning Paths — Catalog + Admin Builder (Phase 1)
 //
@@ -84,7 +87,7 @@ export default function LearningPathsPage() {
       setPage(1);
       toast.success(t("learningPaths.deleted", { defaultValue: "Learning path deleted" }));
     } catch (err: any) {
-      setDeleteError(err?.response?.data?.error?.message || t("learningPaths.deleteFailed", { defaultValue: "Failed to delete learning path" }));
+      setDeleteError(localizedError(err, t("learningPaths.deleteFailed", { defaultValue: "Failed to delete learning path" })));
     }
   };
 
@@ -138,7 +141,7 @@ export default function LearningPathsPage() {
   }
 
   if (isError) {
-    return <PageQueryError title="Learning paths could not be loaded" error={error} onRetry={() => void refetch()} />;
+    return <PageQueryError title={t("application.learningPathsCouldNotBeLoaded")} error={error} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -336,7 +339,7 @@ function PathCard({
         {duration != null && duration > 0 && (
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />{" "}
-            {duration >= 60 ? `${Math.round(duration / 60)}h` : `${duration}m`}
+            {formatDuration(duration)}
           </span>
         )}
       </div>
@@ -346,7 +349,7 @@ function PathCard({
         <div className="mb-4">
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="text-gray-500">{isCompleted ? t("learningPaths.completed") : t("learningPaths.inProgress")}</span>
-            <span className="font-semibold text-gray-900">{progress}%</span>
+            <span className="font-semibold text-gray-900">{formatPercent(progress)}</span>
           </div>
           <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
             <div
@@ -434,7 +437,7 @@ function PathBuilder({ path, onClose }: { path: any; onClose: () => void }) {
       }
       setStep("courses");
     } catch (err: any) {
-      toast.error(err?.response?.data?.error?.message || t("learningPaths.saveFailed"));
+      toast.error(localizedError(err, t("learningPaths.saveFailed")));
     }
   };
 
@@ -445,7 +448,7 @@ function PathBuilder({ path, onClose }: { path: any; onClose: () => void }) {
       toast.success(t("learningPaths.pathPublished"));
       onClose();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error?.message || t("learningPaths.publishNeedsCourse"));
+      toast.error(localizedError(err, t("learningPaths.publishNeedsCourse")));
     }
   };
 
@@ -657,7 +660,7 @@ function PathCourseRow({ course, index, pathId }: { course: any; index: number; 
           {course.duration_minutes != null && (
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
-              {course.duration_minutes >= 60 ? `${Math.round(course.duration_minutes / 60)}h` : `${course.duration_minutes}m`}
+              {formatDuration(course.duration_minutes)}
             </span>
           )}
           {course.difficulty && (
@@ -746,7 +749,7 @@ function CoursePicker({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{course.title}</p>
                 <p className="text-xs text-gray-500">
-                  {course.duration_minutes != null && `${course.duration_minutes}m`}
+                  {course.duration_minutes != null && formatDuration(course.duration_minutes)}
                   {course.difficulty && ` · ${course.difficulty}`}
                 </p>
               </div>

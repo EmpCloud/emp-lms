@@ -57,6 +57,9 @@ export async function createLesson(
     sort_order?: number;
     is_mandatory?: boolean;
     is_preview?: boolean;
+    captions_url?: string | null;
+    captions_language?: string;
+    transcript_text?: string | null;
   }
 ) {
   const db = getDB();
@@ -99,6 +102,9 @@ export async function createLesson(
     sort_order: sortOrder,
     is_mandatory: data.is_mandatory ?? true,
     is_preview: data.is_preview ?? false,
+    captions_url: data.captions_url || null,
+    captions_language: data.captions_language || "en",
+    transcript_text: data.transcript_text || null,
   });
 
   return lesson;

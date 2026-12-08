@@ -1,3 +1,4 @@
+import { formatPercent } from "@/lib/utils";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Play, Pause, Maximize, List } from "lucide-react";
@@ -230,7 +231,7 @@ export default function VideoPlayer({ videoUrl, chapters = [], onProgress }: Vid
         <div className="w-full lg:w-72 shrink-0 bg-gray-900 border-l border-gray-800 overflow-y-auto max-h-[30vh] lg:max-h-none">
           <div className="sticky top-0 bg-gray-900 border-b border-gray-800 px-4 py-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-              Chapters ({chapters.length})
+              {t("application.chapters", { count: chapters.length })}
             </h3>
           </div>
           <ul className="divide-y divide-gray-800">

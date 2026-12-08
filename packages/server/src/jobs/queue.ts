@@ -32,7 +32,7 @@ function createRedisConnection(): IORedis {
     },
   });
 
-  connection.on("connect", () => {
+  connection.on("ready", () => {
     isRedisAvailable = true;
     logger.info("Redis connected for job queues");
   });
@@ -62,12 +62,12 @@ function getRedisConnection(): IORedis {
 // ---------------------------------------------------------------------------
 
 export const QUEUE_NAMES = {
-  EMAIL: "lms:email",
-  COMPLIANCE_CHECK: "lms:compliance-check",
-  CERTIFICATE_EXPIRY: "lms:certificate-expiry",
-  REMINDERS: "lms:reminders",
-  ANALYTICS: "lms:analytics",
-  STREAK_UPDATE: "lms:streak-update",
+  EMAIL: "lms-email",
+  COMPLIANCE_CHECK: "lms-compliance-check",
+  CERTIFICATE_EXPIRY: "lms-certificate-expiry",
+  REMINDERS: "lms-reminders",
+  ANALYTICS: "lms-analytics",
+  STREAK_UPDATE: "lms-streak-update",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -125,38 +125,14 @@ export async function getQueueStatus(): Promise<
 }
 
 // ---------------------------------------------------------------------------
-// Job processor stubs (to be replaced with real implementations)
+// Job processors are loaded lazily to avoid a queue/worker import cycle.
 // ---------------------------------------------------------------------------
 
-async function processEmail(): Promise<void> {
-  logger.debug("Processing email job");
-}
-
-async function processComplianceCheck(): Promise<void> {
-  logger.debug("Processing compliance check job");
-}
-
-async function processCertificateExpiry(): Promise<void> {
-  logger.debug("Processing certificate expiry job");
-}
-
-async function processReminders(): Promise<void> {
-  logger.debug("Processing reminders job");
-}
-
-async function processAnalytics(): Promise<void> {
-  logger.debug("Processing analytics job");
-}
-
-async function processStreakUpdate(): Promise<void> {
-  logger.debug("Processing streak update job");
-}
-
-// ---------------------------------------------------------------------------
 // Initialization
 // ---------------------------------------------------------------------------
 
 export async function initJobQueues(): Promise<void> {
+  if (workers.length) return;
   try {
     const connection = getRedisConnection();
 
@@ -178,6 +154,7 @@ export async function initJobQueues(): Promise<void> {
     }
 
     const connectionOpts = { connection: connection as any };
+    const scheduledOptions = { attempts: 3, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: 100, removeOnFail: 1000 };
 
     // Create queues
     queues = {
@@ -193,32 +170,32 @@ export async function initJobQueues(): Promise<void> {
     workers = [
       new Worker(
         QUEUE_NAMES.EMAIL,
-        async () => { await processEmail(); },
+        async (job) => { const processors = await import("./index"); await processors.processEmailJob(job.data); },
         connectionOpts
       ),
       new Worker(
         QUEUE_NAMES.COMPLIANCE_CHECK,
-        async () => { await processComplianceCheck(); },
+        async (job) => { const processors = await import("./index"); await processors.processComplianceCheckJob(); },
         connectionOpts
       ),
       new Worker(
         QUEUE_NAMES.CERTIFICATE_EXPIRY,
-        async () => { await processCertificateExpiry(); },
+        async (job) => { const processors = await import("./index"); await processors.processCertificateExpiryJob(); },
         connectionOpts
       ),
       new Worker(
         QUEUE_NAMES.REMINDERS,
-        async () => { await processReminders(); },
+        async (job) => { const processors = await import("./index"); await processors.processRemindersJob(); },
         connectionOpts
       ),
       new Worker(
         QUEUE_NAMES.ANALYTICS,
-        async () => { await processAnalytics(); },
+        async (): Promise<void> => { throw new Error("Scheduled analytics processing is not implemented"); },
         connectionOpts
       ),
       new Worker(
         QUEUE_NAMES.STREAK_UPDATE,
-        async () => { await processStreakUpdate(); },
+        async (job) => { const processors = await import("./index"); await processors.processStreakUpdateJob(); },
         connectionOpts
       ),
     ];
@@ -239,28 +216,28 @@ export async function initJobQueues(): Promise<void> {
     await queues[QUEUE_NAMES.COMPLIANCE_CHECK].upsertJobScheduler(
       "daily-compliance-check",
       { pattern: "0 8 * * *" },
-      { name: "compliance-check" }
+      { name: "compliance-check", opts: scheduledOptions }
     );
 
     // Certificate expiry checks at 2:00 AM
     await queues[QUEUE_NAMES.CERTIFICATE_EXPIRY].upsertJobScheduler(
       "daily-certificate-expiry",
       { pattern: "0 2 * * *" },
-      { name: "certificate-expiry-check" }
+      { name: "certificate-expiry-check", opts: scheduledOptions }
     );
 
     // Streak updates at midnight
     await queues[QUEUE_NAMES.STREAK_UPDATE].upsertJobScheduler(
       "daily-streak-update",
       { pattern: "0 0 * * *" },
-      { name: "streak-update" }
+      { name: "streak-update", opts: scheduledOptions }
     );
 
     // Reminders at 9:00 AM
     await queues[QUEUE_NAMES.REMINDERS].upsertJobScheduler(
       "daily-reminders",
       { pattern: "0 9 * * *" },
-      { name: "daily-reminders" }
+      { name: "daily-reminders", opts: scheduledOptions }
     );
 
     logger.info("Job queues initialized — compliance checks at 8 AM, certificate expiry at 2 AM, streaks at midnight, reminders at 9 AM");
@@ -284,5 +261,8 @@ export async function closeJobQueues(): Promise<void> {
     redisConnection.disconnect();
     redisConnection = null;
   }
+  queues = {};
+  workers = [];
+  isRedisAvailable = false;
   logger.info("Job queues shut down");
 }

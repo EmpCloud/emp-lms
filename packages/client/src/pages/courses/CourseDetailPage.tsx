@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ import {
 } from "@/api/hooks";
 import { apiPost } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
-import { formatDuration, formatDate, cn, progressColor } from "@/lib/utils";
+import { formatDuration, formatDate, formatNumber, cn, progressColor, formatPercent } from "@/lib/utils";
 
 /* ── Tabs ────────────────────────────────────────────────────────────────── */
 const TABS = ["Modules & Lessons", "Quizzes", "Discussions", "Ratings"] as const;
@@ -156,7 +157,7 @@ function RatingDistribution({ ratings }: { ratings: any[] }) {
     <div className="space-y-4">
       <div className="flex items-center gap-4">
         <span className="text-4xl font-bold text-gray-900">
-          {avg.toFixed(1)}
+          {formatNumber(avg, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
         </span>
         <div>
           <Stars rating={avg} size={5} />
@@ -224,7 +225,7 @@ export default function CourseDetailPage() {
       qc.invalidateQueries({ queryKey: ["course", id] });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.error?.message || t("courseDetail.ratingFailed", { defaultValue: "Unable to submit rating" }));
+      toast.error(localizedError(err, t("courseDetail.ratingFailed", { defaultValue: "Unable to submit rating" })));
     },
   });
 
@@ -236,7 +237,7 @@ export default function CourseDetailPage() {
       qc.invalidateQueries({ queryKey: ["courses"] });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.error?.message || t("courseDetail.publishFailed"));
+      toast.error(localizedError(err, t("courseDetail.publishFailed")));
     },
   });
 
@@ -248,7 +249,7 @@ export default function CourseDetailPage() {
       qc.invalidateQueries({ queryKey: ["courses"] });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.error?.message || t("courseDetail.unpublishFailed"));
+      toast.error(localizedError(err, t("courseDetail.unpublishFailed")));
     },
   });
   const { data: quizzesRes } = useQuizzes(id!);
@@ -274,7 +275,7 @@ export default function CourseDetailPage() {
       {
         onSuccess: () => toast.success(t("courseDetail.enrollSuccess")),
         onError: (err: any) => {
-          const msg = err?.response?.data?.error?.message || t("courseDetail.enrollFailed");
+          const msg = localizedError(err, t("courseDetail.enrollFailed"));
           toast.error(msg);
         },
       },
@@ -361,7 +362,7 @@ export default function CourseDetailPage() {
             {course.rating != null && (
               <span className="inline-flex items-center gap-1">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                {course.rating.toFixed(1)}
+                {formatNumber(course.rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
               </span>
             )}
           </div>
@@ -371,7 +372,7 @@ export default function CourseDetailPage() {
             <div className="mt-4">
               <div className="mb-1 flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-700">{t("courseDetail.progress")}</span>
-                <span className="text-gray-500">{progress}%</span>
+                <span className="text-gray-500">{formatPercent(progress)}</span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
                 <div
@@ -469,7 +470,7 @@ export default function CourseDetailPage() {
                     <Award className="h-4 w-4 text-gray-400" />
                     {t("courseDetail.passingScore")}
                   </span>
-                  <span className="font-medium">{course.passingScore}%</span>
+                  <span className="font-medium">{formatPercent(course.passingScore)}</span>
                 </div>
               )}
             </div>
@@ -627,7 +628,7 @@ export default function CourseDetailPage() {
                   type="button"
                   role="radio"
                   aria-checked={ratingValue === value}
-                  aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                  aria-label={t("application.stars", { count: value })}
                   onClick={() => setRatingValue(value)}
                   className="rounded p-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >

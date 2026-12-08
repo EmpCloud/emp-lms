@@ -33,6 +33,9 @@ export function useDeleteCourse() {
 export function useMyEnrollments(params?: Record<string, any>) {
   return useQuery({ queryKey: ["enrollments", "my", params], queryFn: () => apiGet<any>("/enrollments/my", params) });
 }
+export function useMyLearningSummary() {
+  return useQuery({ queryKey: ["enrollments", "summary"], queryFn: () => apiGet<any>("/enrollments/summary") });
+}
 export function useEnrollment(id: string) {
   return useQuery({ queryKey: ["enrollments", id], queryFn: () => apiGet<any>(`/enrollments/${id}`), enabled: !!id });
 }

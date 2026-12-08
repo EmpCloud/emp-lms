@@ -48,7 +48,9 @@ router.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const orgId = req.user!.empcloudOrgId;
-      const result = await courseService.listCourses(orgId, req.query as any);
+      const isAdmin = ["super_admin", "org_admin", "hr_admin"].includes(req.user!.role);
+      const filters = { ...req.query, ...(!isAdmin ? { status: "published" } : {}) };
+      const result = await courseService.listCourses(orgId, filters as any);
       sendPaginated(res, result.data, result.total, result.page, result.perPage);
     } catch (err) {
       next(err);

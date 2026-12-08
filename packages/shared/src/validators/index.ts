@@ -67,6 +67,10 @@ export const createCourseSchema = z.object({
 export const updateCourseSchema = createCourseSchema.partial();
 
 export const courseFilterSchema = paginationSchema.extend({
+  skill: z.string().trim().max(100).optional(),
+  role: z.string().trim().max(100).optional(),
+  language: z.string().trim().max(35).optional(),
+  max_duration: z.coerce.number().int().min(1).max(100000).optional(),
   status: z.nativeEnum(CourseStatus).optional(),
   category_id: z.string().uuid().optional(),
   difficulty: z.nativeEnum(DifficultyLevel).optional(),
@@ -110,6 +114,9 @@ export const updateCourseModuleSchema = createCourseModuleSchema.partial().omit(
 // ---------------------------------------------------------------------------
 
 export const createLessonSchema = z.object({
+  captions_url: z.string().max(2000).refine((v) => /^https?:\/\//i.test(v) || /^\/uploads\//.test(v), "Use an HTTP(S) or uploads URL").nullable().optional(),
+  captions_language: z.string().min(2).max(35).default("en"),
+  transcript_text: z.string().max(200000).nullable().optional(),
   module_id: z.string().uuid(),
   title: z.string().min(2).max(300),
   description: z.string().optional(),

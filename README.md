@@ -1,13 +1,11 @@
 # EMP LMS
 
-> Full-featured Learning Management System -- courses, quizzes, learning paths, certifications, SCORM, ILT, compliance training, gamification, discussions, analytics, and ratings.
+> Learning Management System -- courses, quizzes, learning paths, certifications, SCORM, ILT, compliance training, gamification, discussions, analytics, and ratings.
 
 [![Part of EmpCloud](https://img.shields.io/badge/EmpCloud-Module-blue)]()
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-purple.svg)](LICENSE)
-[![Tests: 657 passing](https://img.shields.io/badge/tests-657%20passing-brightgreen.svg)]()
-[![Status: Built](https://img.shields.io/badge/Status-Built-green)]()
 
-EMP LMS is the learning management module of the [EmpCloud](https://empcloud.com) HRMS ecosystem. It provides a course builder with drag-reorder modules and lessons, 7-type quiz engine with auto-grading, multi-course learning paths, certificate generation with PDF export, SCORM 1.2/2004 package support, video learning with progress tracking, instructor-led training (virtual and in-person), mandatory compliance training with due dates and overdue tracking, gamification with points/badges/leaderboards, course discussions and Q&A, ratings and reviews, AI-powered recommendations via OpenAI, a content marketplace, extended enterprise portals, and comprehensive analytics with CSV export.
+EMP LMS is the learning management module of the [EmpCloud](https://empcloud.com) HRMS ecosystem. It provides a course builder with drag-reorder modules and lessons, 7-type quiz engine with auto-grading, multi-course learning paths, certificate generation with PDF export, SCORM 1.2/2004 package support, video learning with progress tracking, instructor-led training (virtual and in-person), mandatory compliance training with due dates and overdue tracking, gamification with points/badges/leaderboards, course discussions and Q&A, ratings and reviews, rule-based course recommendations, a content marketplace, extended enterprise portals, and comprehensive analytics with CSV export.
 
 ---
 
@@ -30,24 +28,26 @@ EMP LMS is the learning management module of the [EmpCloud](https://empcloud.com
 
 ## Features
 
+See [learner workflows and accessibility evidence](docs/learner-experience.md) for resume behavior, completion rules, captions, discovery filters, and the limits of current verification.
+
 | Feature | Description |
 |---------|-------------|
 | **Course Management** | CRUD courses with modules and lessons. Course builder with drag-reorder. Categories, tags, prerequisites. Multiple content types (video, document, SCORM, text). |
 | **Quizzes** | 7 question types: multiple choice, multi-select, true/false, fill-in-the-blank, essay, matching, ordering. Auto-grading for objective types. Configurable attempts, time limits, passing score. |
 | **Learning Paths** | Multi-course sequences with mandatory and optional courses. Auto progress tracking. Completion certificates. |
 | **Certifications** | HTML templates with Puppeteer PDF generation. Issue, renew, and revoke certificates. Expiry alerts. Verification endpoint. |
-| **SCORM / xAPI** | Upload SCORM 1.2 and 2004 packages. Iframe-based player with runtime tracking. xAPI statement support. |
+| **SCORM / xAPI** | SCORM upload/player/runtime implementation exists. Full SCORM 2004 sequencing and interoperability are unverified. xAPI is a content-type declaration; no complete statement-processing API is implemented. |
 | **Video Learning** | Upload and stream video content. HTML5 player with chapter markers. Progress tracking per lesson. |
-| **Compliance Training** | Assign mandatory training by department, role, or individual user. Due dates, overdue tracking, reminder emails. Daily compliance check job. |
+| **Compliance Training** | Assign mandatory training by department, role, or individual user. Due dates, overdue tracking, due-soon inbox reminders. Daily compliance check job; SMTP delivery is a separate configured workflow. |
 | **ILT Sessions** | Schedule virtual or in-person instructor-led training sessions. Registration, attendance tracking, capacity management. |
 | **Gamification** | Points awarded per course completion, quiz pass, learning streak. Leaderboards (org-wide, department). Badge system. Integrates with EMP Rewards API. |
-| **AI Recommendations** | OpenAI integration for personalized course suggestions. Role and skill-based recommendations. Trending and similar course suggestions. |
+| **Recommendations** | Rule-based course suggestions using roles, skills, trending, and similar courses. No OpenAI-backed recommendation engine. |
 | **Discussions** | Course-level discussion forums and Q&A threads. Reply threading. |
 | **Ratings & Reviews** | Star ratings and written reviews per course. Average rating calculation. One review per user per course. |
 | **Content Marketplace** | Curated content library. Import external content into courses. |
 | **Extended Enterprise** | External portals for customers, partners, and vendors. Invite external users and assign courses. |
 | **Analytics** | Overview dashboard, course analytics, user analytics, org analytics, completion trends. CSV export. Recharts visualizations. |
-| **Offline / PWA** | Service worker caches app shell and API responses. Responsive UI. PWA manifest for installable experience. |
+| **Offline / PWA** | Service worker caches the app shell and public build assets only. Authenticated APIs and uploads require connectivity. No lesson downloads or offline progress synchronization. |
 | **Training Needs** | Links to EMP Performance skills gap API for targeted course recommendations. |
 | **API Documentation** | Health check endpoint. Full route documentation. |
 
@@ -64,7 +64,7 @@ EMP LMS is the learning management module of the [EmpCloud](https://empcloud.com
 | Queue | BullMQ + Redis 7 |
 | Auth | JWT (HS256), SSO via EmpCloud OAuth2 |
 | Validation | Zod 3.24 |
-| Testing | Vitest 2.1 (657 tests) |
+| Testing | Vitest 2.1; see current reliability baseline |
 | State | Zustand 5, TanStack React Query 5 |
 | Charts | Recharts 2.14 |
 | Email | Nodemailer + Handlebars templates (7 templates) |
@@ -119,7 +119,7 @@ pnpm run dev           # Start server + client concurrently
 pnpm run dev:server    # Server only (tsx watch)
 pnpm run dev:client    # Client only (vite dev)
 pnpm run build         # Build all packages
-pnpm run test          # Run all tests (657 passing)
+pnpm run test          # Run all tests; known server failures are tracked
 pnpm run db:migrate    # Run database migrations
 pnpm run db:seed       # Load sample data
 pnpm run db:rollback   # Rollback last migration
@@ -345,12 +345,14 @@ All endpoints under `/api/v1/`. Server runs on port **6021**.
 
 ## Testing
 
+See [operational reliability and capability audit](docs/operational-reliability.md) for current results, limitations, and the isolated MySQL job test command. Historical counts are not release evidence.
+
 ### Running Tests
 
 ```bash
 # All tests
 cd packages/server
-pnpm exec vitest run              # 657 tests, 28 suites
+pnpm exec vitest run              # Full server suite; see reliability baseline
 
 # Coverage report
 pnpm exec vitest run --coverage
@@ -375,12 +377,12 @@ pnpm exec vitest --watch
 
 | Queue | Schedule | Purpose |
 |-------|----------|---------|
-| `lms:compliance-check` | Daily 8 AM | Mark overdue compliance records |
-| `lms:certificate-expiry` | Daily 2 AM | Check expiring certificates |
-| `lms:streak-update` | Daily midnight | Reset stale learning streaks |
-| `lms:reminders` | Daily 9 AM | Send compliance/training reminders |
-| `lms:email` | On demand | Process email queue |
-| `lms:analytics` | On demand | Analytics aggregation |
+| `lms-compliance-check` | Daily 8 AM | Mark overdue compliance records |
+| `lms-certificate-expiry` | Daily 2 AM | Check expiring certificates |
+| `lms-streak-update` | Daily midnight | Reset stale learning streaks |
+| `lms-reminders` | Daily 9 AM | Send compliance/training reminders |
+| `lms-email` | On demand | Process email queue |
+| `lms-analytics` | Not scheduled | Aggregation processor is not implemented; jobs fail explicitly |
 
 ---
 
@@ -409,7 +411,7 @@ See [`.env.example`](.env.example) for all variables. Key ones:
 | `REDIS_HOST` | `localhost` | Redis for BullMQ |
 | `JWT_SECRET` | -- | JWT signing secret |
 | `SMTP_HOST` | `localhost` | Email SMTP server |
-| `AI_API_KEY` | -- | OpenAI key (optional, for AI recommendations) |
+| `AI_API_KEY` | -- | Legacy configuration; unused by rule-based recommendations |
 | `REWARDS_API_URL` | -- | EMP Rewards API URL (optional, for gamification sync) |
 
 ---

@@ -1,3 +1,5 @@
+import RouteTitle from "@/components/RouteTitle";
+import { localizedError } from "@/lib/localized-error";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -40,6 +42,7 @@ const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 // ---------- Spinner fallback ----------
 function LoadingSpinner() {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -47,7 +50,7 @@ function LoadingSpinner() {
       className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 p-6"
     >
       <Loader2 className="h-8 w-8 animate-spin text-brand-600" aria-hidden="true" />
-      <p className="text-sm font-medium text-gray-600">Loading page…</p>
+      <p className="text-sm font-medium text-gray-600">{t("application.loadingPage")}</p>
     </div>
   );
 }
@@ -103,7 +106,7 @@ function SSOGate({ children }: { children: React.ReactNode }) {
       } catch (err: any) {
         if (cancelled) return;
         clearTimeout(timeout);
-        const message = err?.response?.data?.error?.message || t("auth.ssoFailed");
+        const message = localizedError(err, t("auth.ssoFailed"));
         console.error("SSO exchange failed:", err);
         toast.error(message);
       } finally {
@@ -137,42 +140,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function RootRedirect() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />;
-}
-
-const ROUTE_TITLES: Array<[RegExp, string]> = [
-  [/^\/dashboard$/, "Dashboard"],
-  [/^\/courses\/new$/, "Create Course"],
-  [/^\/courses\/[^/]+\/edit$/, "Edit Course"],
-  [/^\/courses\/[^/]+\/builder$/, "Course Builder"],
-  [/^\/courses\/[^/]+\/learn$/, "Course Learning"],
-  [/^\/courses\/[^/]+$/, "Course Details"],
-  [/^\/courses$/, "Courses"],
-  [/^\/my-learning$/, "My Learning"],
-  [/^\/learning-paths\/[^/]+$/, "Learning Path"],
-  [/^\/learning-paths$/, "Learning Paths"],
-  [/^\/quizzes\/manage$/, "Quiz Management"],
-  [/^\/quizzes\/[^/]+/, "Quiz"],
-  [/^\/certifications$/, "Certifications"],
-  [/^\/compliance$/, "Compliance"],
-  [/^\/ilt\/[^/]+$/, "Live Training Session"],
-  [/^\/ilt$/, "Live Training"],
-  [/^\/analytics$/, "Analytics"],
-  [/^\/marketplace$/, "Marketplace"],
-  [/^\/discussions$/, "Discussions"],
-  [/^\/bulk-enroll$/, "Bulk Enrollment"],
-  [/^\/settings$/, "Settings"],
-  [/^\/users$/, "Users"],
-  [/^\/leaderboard$/, "Leaderboard"],
-  [/^\/login$/, "Sign In"],
-];
-
-function RouteTitle() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    const page = ROUTE_TITLES.find(([pattern]) => pattern.test(pathname))?.[1];
-    document.title = page ? `${page} — EMP LMS` : "EMP LMS — Learning Management System";
-  }, [pathname]);
-  return null;
 }
 
 // ---------- App ----------

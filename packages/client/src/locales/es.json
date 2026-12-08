@@ -48,7 +48,10 @@
     "noNotifications": "Aún no hay notificaciones",
     "viewAll": "Ver todo",
     "review": "Revisar",
-    "cancelInvitationTooltip": "Cancelar esta invitación y eliminar al usuario no activado"
+    "cancelInvitationTooltip": "Cancelar esta invitación y eliminar al usuario no activado",
+    "retry": "Reintentar",
+    "saved": "Guardado",
+    "saving": "Guardando…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -89,7 +92,14 @@
     "org_admin": "Administrador de organización",
     "super_admin": "Superadministrador"
   },
-  "pagination": { "label": "Paginación", "showing": "Mostrando {{first}}–{{last}} de {{total}}", "rowsPerPage": "Filas por página", "previous": "Anterior", "next": "Siguiente" },
+  "pagination": {
+    "label": "Paginación",
+    "showing": "{{first}}–{{last}} de {{total}}",
+    "rowsPerPage": "Filas por página",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{count}}"
+  },
   "dashboard": {
     "title": "Panel",
     "welcome": "¡Bienvenido de nuevo! Aquí tienes tu resumen de aprendizaje.",
@@ -136,8 +146,8 @@
     "courseCompletionsByMonth": "Cursos completados por mes",
     "monthlyCompletionBreakdown": "Desglose mensual de cursos completados",
     "courseProgressBreakdown": "Desglose del progreso de los cursos",
-    "monthlyCompletionCounts": "Cantidad mensual de cursos completados",
-    "courseProgressPercentages": "Porcentajes de progreso",
+    "monthlyCompletionCounts": "Cursos completados por mes",
+    "courseProgressPercentages": "Porcentajes de progreso de los cursos",
     "courseOrPeriod": "Curso o período",
     "completions": "Finalizaciones",
     "previous": "Anterior",
@@ -152,7 +162,11 @@
     "averageValue": "Promedio: {{value}}",
     "completionChange": "{{value}} finalizaciones respecto al período anterior",
     "pointChange": "{{value}} puntos respecto al período anterior",
-    "periodComparison": "Compara la segunda mitad del período seleccionado con la primera"
+    "periodComparison": "Compara la segunda mitad del período seleccionado con la primera",
+    "filtersAria": "Filtros del panel",
+    "activityFilterAria": "Filtrar actividad reciente por estado",
+    "moveCardUp": "Mover {{title}} hacia arriba",
+    "moveCardDown": "Mover {{title}} hacia abajo"
   },
   "myLearning": {
     "title": "Mi aprendizaje",
@@ -183,7 +197,8 @@
     "allLevels": "Todos los niveles",
     "tabPublished": "Publicados",
     "tabDraft": "Borrador",
-    "instructorFallback": "Instructor", "notAssigned": "Sin asignar",
+    "instructorFallback": "Instructor",
+    "notAssigned": "Sin asignar",
     "noCoursesFound": "No se encontraron cursos",
     "adjustFilters": "Prueba a ajustar los filtros o el término de búsqueda.",
     "pageInfo": "Página {{page}} de {{total}}",
@@ -197,8 +212,10 @@
     "difficulty": {
       "beginner": "Principiante",
       "intermediate": "Intermedio",
-      "advanced": "Avanzado"
-    }
+      "advanced": "Avanzado",
+      "expert": "Experto"
+    },
+    "viewCourse": "Ver curso"
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -283,7 +300,12 @@
       "draft": "Borrador",
       "published": "Publicada",
       "archived": "Archivada"
-    }
+    },
+    "deleted": "Ruta de aprendizaje eliminada",
+    "deleteFailed": "No se pudo eliminar la ruta de aprendizaje",
+    "deletePath": "¿Eliminar ruta de aprendizaje?",
+    "deleteConfirmation": "¿Eliminar permanentemente «{{title}}» y sus inscripciones? Los cursos se conservarán. Esta acción no se puede deshacer.",
+    "deleteNamedPath": "Eliminar {{title}}"
   },
   "analytics": {
     "accessRestricted": "Acceso restringido",
@@ -420,7 +442,13 @@
       "draft": "Borrador",
       "published": "Publicado",
       "archived": "Archivado"
-    }
+    },
+    "ratingSubmitted": "Valoración enviada",
+    "ratingFailed": "No se pudo enviar la valoración",
+    "startDiscussion": "Iniciar una discusión",
+    "rateCourse": "Valorar este curso",
+    "ratingReview": "Reseña (opcional)",
+    "submitRating": "Enviar valoración"
   },
   "courseForm": {
     "validation": {
@@ -666,7 +694,11 @@
       "deleteBodyNoCourses": "Esta categoría no tiene cursos. Esta acción no se puede deshacer.",
       "movedToParent": "Se moverán a la categoría principal.",
       "leftUncategorized": "Se dejarán sin categorizar."
-    }
+    },
+    "loadFailed": "No se pudieron cargar las preferencias",
+    "loadBeforeSave": "No se pudieron cargar las preferencias. Reintenta antes de guardar.",
+    "unsavedHint": "Tienes cambios sin guardar.",
+    "savedHint": "Tus preferencias están actualizadas."
   },
   "auth": {
     "brandTagline": "Potencia el aprendizaje y el desarrollo",
@@ -802,7 +834,8 @@
     "done": "Hecho",
     "seeAbove": "Ver arriba",
     "start": "Iniciar",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "statusFilterLabel": "Filtrar mi formación de cumplimiento por estado"
   },
   "courseBuilder": {
     "titleLabel": "Título",
@@ -1038,7 +1071,9 @@
     "boolean": {
       "true": "Verdadero",
       "false": "Falso"
-    }
+    },
+    "attemptLimitReached": "Límite de intentos alcanzado",
+    "attemptLimitBody": "Has utilizado los {{count}} intentos permitidos para este cuestionario."
   },
   "quizzes": {
     "title": "Gestión de cuestionarios",
@@ -1204,5 +1239,126 @@
     "lessonVideo": "Video de la lección",
     "toggleChapters": "Alternar capítulos",
     "fullscreen": "Pantalla completa"
+  },
+  "learnerExperience": {
+    "resume": "Reanudar lección",
+    "nextAction": "Tus próximos pasos",
+    "required": "Formación obligatoria",
+    "deadlines": "Fechas límite",
+    "noRequired": "No hay formación obligatoria pendiente.",
+    "noDeadlines": "No hay plazos de cumplimiento pendientes.",
+    "startHint": "Elige un curso para empezar.",
+    "overdue": "Vencido",
+    "skill": "Habilidad",
+    "role": "Rol",
+    "language": "Código de idioma",
+    "duration": "Duración máxima",
+    "withinMinutes": "Hasta {{count}} min",
+    "clearFilters": "Borrar filtros",
+    "noMatches": "No hay cursos coincidentes. Cambia la búsqueda.",
+    "resultCount": "{{count}} cursos encontrados",
+    "commaSeparated": "Separa los valores con comas",
+    "transcript": "Transcripción",
+    "accessibleMedia": "Subtítulos y transcripción",
+    "captionsUrl": "URL de subtítulos WebVTT",
+    "captionsLanguage": "Código de idioma de subtítulos",
+    "captionHelp": "Usa WebVTT. Revisa tiempos y texto. Los vídeos externos usan subtítulos del proveedor.",
+    "noCaptions": "Este vídeo no tiene subtítulos proporcionados.",
+    "videoRule": "Mira al menos el 90 % y marca la lección como completada. Adelantar no cuenta.",
+    "reviewRule": "Revisa el recurso y confirma. Se registra tu confirmación, no una prueba de lectura.",
+    "reviewed": "He revisado este recurso",
+    "scormRule": "Completa la actividad en SCORM. El progreso lo informa la actividad.",
+    "launchScorm": "Abrir actividad SCORM",
+    "openDocument": "Abrir documento en otra pestaña",
+    "openResource": "Abrir recurso en otra pestaña",
+    "unsupported": "Requiere un reproductor compatible o configuración. No puede completarse aquí.",
+    "missingContent": "Contenido no disponible. Contacta con el autor.",
+    "completionHint": "También puede requerir una evaluación o aprobación del administrador.",
+    "assessments": "Ver evaluaciones y detalles",
+    "skipLesson": "Ir al contenido de la lección",
+    "lessonNavigation": "Navegación de lecciones",
+    "lessonCount": "{{done}} de {{total}} lecciones completadas",
+    "saved": "Posición guardada",
+    "saveFailed": "No se guardó. Revisa la conexión y reintenta antes de salir.",
+    "saveHint": "Se guarda cada cinco segundos y al pausar.",
+    "embeddedNotice": "Controles y subtítulos del proveedor. Reanudación exacta solo para vídeos subidos.",
+    "mediaError": "No se cargó el vídeo. Revisa la conexión y reintenta.",
+    "actionsError": "No se cargaron tus tareas. Reintenta para ver formación y plazos.",
+    "discoveryError": "No se cargaron los cursos. Tus filtros se conservan; reintenta.",
+    "uploadCaptions": "Subir subtítulos WebVTT",
+    "captionUploadError": "Sube un WebVTT válido menor de 90 KB."
+  },
+  "application": {
+    "loadingPage": "Cargando página…",
+    "usersCouldNotBeLoaded": "No se pudieron cargar los usuarios",
+    "pleaseTryAgain": "Inténtalo de nuevo.",
+    "swipeToViewMoreColumns": "Desliza para ver más columnas",
+    "usersTableScrollHorizontallyToViewMoreColumns": "Tabla de usuarios; desplázate horizontalmente para ver más columnas",
+    "analyticsCouldNotBeLoaded": "No se pudieron cargar los análisis",
+    "lastUpdated": "Última actualización",
+    "analyticsChartDataTables": "Tablas de datos de los gráficos de análisis",
+    "topCoursesByEnrollment": "Cursos con más inscripciones",
+    "certificatesCouldNotBeLoaded": "No se pudieron cargar los certificados",
+    "filterCertificatesByStatus": "Filtrar certificados por estado",
+    "browseCourses": "Explorar cursos",
+    "filterComplianceRecordsByEmployee": "Filtrar registros de cumplimiento por empleado",
+    "filterComplianceRecordsByCourse": "Filtrar registros de cumplimiento por curso",
+    "allCourses": "Todos los cursos",
+    "filterComplianceRecordsByDueDate": "Filtrar registros de cumplimiento por fecha límite",
+    "filterComplianceRecordsByType": "Filtrar registros de cumplimiento por tipo",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "Tabla de cumplimiento; desplázate horizontalmente para ver más columnas",
+    "dashboardDataCouldNotBeLoaded": "No se pudieron cargar los datos del panel",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "Algunos datos no están disponibles. Comprueba la conexión al servidor e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "setUpYourLearningWorkspace": "Configura tu espacio de aprendizaje",
+    "startYourFirstCourse": "Comienza tu primer curso",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "Crea un curso e invita a estudiantes para empezar a seguir su actividad aquí.",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "Explora el catálogo e inscríbete para ver tu progreso y recomendaciones.",
+    "createYourFirstCourse": "Crea tu primer curso",
+    "inviteLearners": "Invitar estudiantes",
+    "createACourse": "Crear un curso",
+    "findACourse": "Buscar un curso",
+    "leaderboardCouldNotBeLoaded": "No se pudo cargar la clasificación",
+    "searchLeaderboard": "Buscar en la clasificación",
+    "searchLearners": "Buscar estudiantes",
+    "filterLeaderboardStandings": "Filtrar la clasificación",
+    "allStandings": "Todas las posiciones",
+    "top10": "Los 10 primeros",
+    "activeStreak": "Racha activa",
+    "searchLiveTraining": "Buscar formación en directo",
+    "searchSessionsInstructorsOrLocations": "Buscar sesiones, instructores o ubicaciones",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "No se pudieron cargar las rutas de aprendizaje. Inténtalo más tarde.",
+    "allDifficulties": "Todos los niveles",
+    "noLearningPathsFound": "No se encontraron rutas de aprendizaje.",
+    "noDescriptionAvailable": "No hay descripción disponible.",
+    "learningPathsCouldNotBeLoaded": "No se pudieron cargar las rutas de aprendizaje",
+    "searchQuizzes": "Buscar cuestionarios",
+    "filterQuizzesByCourse": "Filtrar cuestionarios por curso",
+    "filterQuizzesByType": "Filtrar cuestionarios por tipo",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "Tabla de cuestionarios; desplázate horizontalmente para ver más columnas",
+    "chapters": "Capítulos ({{count}})",
+    "pageErrorTitle": "No se pudo mostrar esta página",
+    "pageErrorBody": "Se produjo un error inesperado. Inténtalo de nuevo o vuelve al panel.",
+    "backendUnavailable": "No se pudo conectar con el LMS. Comprueba tu conexión e inténtalo de nuevo.",
+    "httpError": "No se pudo completar la solicitud (HTTP {{status}}). Inténtalo de nuevo.",
+    "sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+    "accessDenied": "No tienes permiso para realizar esta acción.",
+    "productTitle": "Sistema de gestión del aprendizaje",
+    "courseLearning": "Aprendizaje del curso",
+    "liveTrainingSession": "Sesión de formación en directo",
+    "stars": "{{count}} estrellas",
+    "minuteShort": "{{count}} min",
+    "hourShort": "{{count}} h",
+    "skillSearch": "Buscar por habilidad",
+    "languageSelection": "Selección de idioma",
+    "routeLearningPath": "Ruta de aprendizaje",
+    "stars_one": "{{count}} estrella",
+    "stars_other": "{{count}} estrellas"
+  },
+  "theme": {
+    "colorTheme": "Tema de color",
+    "useLight": "Usar tema claro",
+    "useDark": "Usar tema oscuro",
+    "useSystem": "Usar tema del sistema"
   }
 }

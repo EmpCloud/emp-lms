@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useEffect, useMemo } from "react";
 import { useParams, useNavigate, Navigate, Link } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
@@ -22,7 +23,12 @@ import {
   Layers,
   Star,
 } from "lucide-react";
-import { useCourse, useCreateCourse, useUpdateCourse, useCategories } from "@/api/hooks";
+import {
+  useCourse,
+  useCreateCourse,
+  useUpdateCourse,
+  useCategories,
+} from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +55,14 @@ const buildCourseSchema = (t: TFunction) =>
     is_mandatory: z.boolean().default(false),
     is_featured: z.boolean().default(false),
     is_compliance: z.boolean().default(false),
-    compliance_type: z.enum(["policy", "training", "document_submission", "quiz"]).nullable().optional(),
+    compliance_type: z
+      .enum(["policy", "training", "document_submission", "quiz"])
+      .nullable()
+      .optional(),
     compliance_code: z.string().max(50).optional().or(z.literal("")),
+    skills: z.string().optional(),
+    roles: z.string().optional(),
+    language: z.string().max(35).optional(),
     tags: z.string().optional().or(z.literal("")),
     passing_score: z.coerce
       .number()
@@ -59,7 +71,11 @@ const buildCourseSchema = (t: TFunction) =>
       .max(100)
       .optional()
       .or(z.literal(0)),
-    thumbnail_url: z.string().url(t("courseForm.validation.urlInvalid")).optional().or(z.literal("")),
+    thumbnail_url: z
+      .string()
+      .url(t("courseForm.validation.urlInvalid"))
+      .optional()
+      .or(z.literal("")),
   });
 
 type CourseFormData = z.infer<ReturnType<typeof buildCourseSchema>>;
@@ -161,7 +177,10 @@ function CourseFormContent() {
         is_compliance: Boolean(c.isCompliance ?? c.is_compliance ?? false),
         compliance_type: c.complianceType ?? c.compliance_type ?? null,
         compliance_code: c.complianceCode ?? c.compliance_code ?? "",
-        tags: Array.isArray(c.tags) ? c.tags.join(", ") : c.tags ?? "",
+        skills: (c.metadata?.skills ?? []).join(", "),
+        roles: (c.metadata?.roles ?? []).join(", "),
+        language: c.metadata?.language ?? "",
+        tags: Array.isArray(c.tags) ? c.tags.join(", ") : (c.tags ?? ""),
         passing_score: c.passingScore ?? c.passing_score ?? 70,
         thumbnail_url: c.thumbnailUrl ?? c.thumbnail_url ?? "",
       });
@@ -173,11 +192,27 @@ function CourseFormContent() {
     // unknown keys — sending `duration` would persist the default of 0.
     // thumbnail_url is validated as a URL, so an empty string must become
     // an omission (create) or an explicit null (edit, to clear the saved one).
-    const { duration, thumbnail_url, ...rest } = data;
+    const { duration, thumbnail_url, skills, roles, language, ...rest } = data;
     const payload = {
       ...rest,
+      metadata: {
+        ...(courseRes?.data?.metadata ?? {}),
+        skills: (skills || "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean),
+        roles: (roles || "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean),
+        language: language?.trim() || null,
+      },
       duration_minutes: duration,
-      ...(thumbnail_url ? { thumbnail_url } : isEdit ? { thumbnail_url: null } : {}),
+      ...(thumbnail_url
+        ? { thumbnail_url }
+        : isEdit
+          ? { thumbnail_url: null }
+          : {}),
       tags: data.tags
         ? data.tags
             .split(",")
@@ -209,7 +244,8 @@ function CourseFormContent() {
   }
 
   const thumbnailUrl = watch("thumbnail_url");
-  const saving = isSubmitting || createCourse.isPending || updateCourse.isPending;
+  const saving =
+    isSubmitting || createCourse.isPending || updateCourse.isPending;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6 pb-6 sm:pb-24">
@@ -229,7 +265,9 @@ function CourseFormContent() {
             </div>
             <div>
               <h1 className="text-2xl font-bold">
-                {isEdit ? t("courseForm.editTitle") : t("courseForm.createTitle")}
+                {isEdit
+                  ? t("courseForm.editTitle")
+                  : t("courseForm.createTitle")}
               </h1>
               <p className="mt-0.5 text-sm text-indigo-100">
                 {isEdit
@@ -246,11 +284,14 @@ function CourseFormContent() {
         <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
           <div>
-            <strong className="font-semibold">{t("courseForm.fixErrors")}</strong>
+            <strong className="font-semibold">
+              {t("courseForm.fixErrors")}
+            </strong>
             <ul className="mt-1 list-disc pl-5">
               {Object.entries(errors).map(([field, err]: [string, any]) => (
                 <li key={field}>
-                  <span className="font-medium">{field}</span>: {err?.message || t("courseForm.invalid")}
+                  <span className="font-medium">{field}</span>:{" "}
+                  {localizedError(err, t("courseForm.invalid"))}
                 </li>
               ))}
             </ul>
@@ -272,14 +313,52 @@ function CourseFormContent() {
             <div className="rounded-lg bg-indigo-100 p-1.5">
               <FileText className="h-4 w-4 text-indigo-600" />
             </div>
-            <h2 className="text-sm font-semibold text-gray-900">{t("courseForm.sectionBasic")}</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t("courseForm.sectionBasic")}
+            </h2>
           </div>
           <div className="space-y-5 p-6">
-            <Field label={t("courseForm.title")} error={errors.title?.message} required>
-              <input aria-label={t("courseForm.title")} {...register("title")} className={inputCls} placeholder={t("courseForm.titlePlaceholder")} />
+            <Field
+              label={t("courseForm.title")}
+              error={errors.title?.message}
+              required
+            >
+              <input
+                aria-label={t("courseForm.title")}
+                {...register("title")}
+                className={inputCls}
+                placeholder={t("courseForm.titlePlaceholder")}
+              />
+            </Field>
+            <Field label={t("learnerExperience.skill")}>
+              <input
+                aria-label={t("learnerExperience.skill")}
+                {...register("skills")}
+                className={inputCls}
+                placeholder={t("learnerExperience.commaSeparated")}
+              />
+            </Field>
+            <Field label={t("learnerExperience.role")}>
+              <input
+                aria-label={t("learnerExperience.role")}
+                {...register("roles")}
+                className={inputCls}
+                placeholder={t("learnerExperience.commaSeparated")}
+              />
+            </Field>
+            <Field label={t("learnerExperience.language")}>
+              <input
+                aria-label={t("learnerExperience.language")}
+                {...register("language")}
+                className={inputCls}
+                placeholder="en"
+              />
             </Field>
 
-            <Field label={t("courseForm.shortDescription")} error={errors.short_description?.message}>
+            <Field
+              label={t("courseForm.shortDescription")}
+              error={errors.short_description?.message}
+            >
               <input
                 aria-label={t("courseForm.shortDescription")}
                 {...register("short_description")}
@@ -289,7 +368,11 @@ function CourseFormContent() {
               />
             </Field>
 
-            <Field label={t("courseForm.description")} error={errors.description?.message} required>
+            <Field
+              label={t("courseForm.description")}
+              error={errors.description?.message}
+              required
+            >
               <textarea
                 aria-label={t("courseForm.description")}
                 {...register("description")}
@@ -307,12 +390,22 @@ function CourseFormContent() {
             <div className="rounded-lg bg-sky-100 p-1.5">
               <Layers className="h-4 w-4 text-sky-600" />
             </div>
-            <h2 className="text-sm font-semibold text-gray-900">{t("courseForm.sectionDetails")}</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t("courseForm.sectionDetails")}
+            </h2>
           </div>
           <div className="space-y-5 p-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={t("courseForm.category")} error={errors.category_id?.message} required>
-                <select aria-label={t("courseForm.category")} {...register("category_id")} className={inputCls}>
+              <Field
+                label={t("courseForm.category")}
+                error={errors.category_id?.message}
+                required
+              >
+                <select
+                  aria-label={t("courseForm.category")}
+                  {...register("category_id")}
+                  className={inputCls}
+                >
                   <option value="">{t("courseForm.selectCategory")}</option>
                   {categories
                     .filter((c: any) => c && typeof c === "object" && c.id)
@@ -323,25 +416,48 @@ function CourseFormContent() {
                     ))}
                 </select>
                 <p className="mt-1 text-xs text-gray-500">
-                  {categories.length === 0 ? t("courseForm.noCategoriesYet") : ""}
-                  <Link to="/settings" className="font-medium text-indigo-600 hover:text-indigo-700">
+                  {categories.length === 0
+                    ? t("courseForm.noCategoriesYet")
+                    : ""}
+                  <Link
+                    to="/settings"
+                    className="font-medium text-indigo-600 hover:text-indigo-700"
+                  >
                     {t("courseForm.manageCategories")}
                   </Link>
                 </p>
               </Field>
 
-              <Field label={t("courseForm.difficultyLabel")} error={errors.difficulty?.message} required>
-                <select aria-label={t("courseForm.difficultyLabel")} {...register("difficulty")} className={inputCls}>
+              <Field
+                label={t("courseForm.difficultyLabel")}
+                error={errors.difficulty?.message}
+                required
+              >
+                <select
+                  aria-label={t("courseForm.difficultyLabel")}
+                  {...register("difficulty")}
+                  className={inputCls}
+                >
                   <option value="">{t("courseForm.selectDifficulty")}</option>
-                  <option value="beginner">{t("courseForm.difficulty.beginner")}</option>
-                  <option value="intermediate">{t("courseForm.difficulty.intermediate")}</option>
-                  <option value="advanced">{t("courseForm.difficulty.advanced")}</option>
+                  <option value="beginner">
+                    {t("courseForm.difficulty.beginner")}
+                  </option>
+                  <option value="intermediate">
+                    {t("courseForm.difficulty.intermediate")}
+                  </option>
+                  <option value="advanced">
+                    {t("courseForm.difficulty.advanced")}
+                  </option>
                 </select>
               </Field>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={t("courseForm.durationLabel")} error={errors.duration?.message} required>
+              <Field
+                label={t("courseForm.durationLabel")}
+                error={errors.duration?.message}
+                required
+              >
                 <div className="relative">
                   <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                   <input
@@ -355,7 +471,10 @@ function CourseFormContent() {
                 </div>
               </Field>
 
-              <Field label={t("courseForm.passingScoreLabel")} error={errors.passing_score?.message}>
+              <Field
+                label={t("courseForm.passingScoreLabel")}
+                error={errors.passing_score?.message}
+              >
                 <div className="relative">
                   <Target className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                   <input
@@ -379,12 +498,17 @@ function CourseFormContent() {
             <div className="rounded-lg bg-amber-100 p-1.5">
               <ImageIcon className="h-4 w-4 text-amber-600" />
             </div>
-            <h2 className="text-sm font-semibold text-gray-900">{t("courseForm.sectionMedia")}</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t("courseForm.sectionMedia")}
+            </h2>
           </div>
           <div className="space-y-5 p-6">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="lg:col-span-2">
-                <Field label={t("courseForm.thumbnailUrl")} error={errors.thumbnail_url?.message}>
+                <Field
+                  label={t("courseForm.thumbnailUrl")}
+                  error={errors.thumbnail_url?.message}
+                >
                   <input
                     aria-label={t("courseForm.thumbnailUrl")}
                     {...register("thumbnail_url")}
@@ -397,7 +521,9 @@ function CourseFormContent() {
                 </p>
               </div>
               <div className="lg:col-span-1">
-                <label className="mb-1.5 block text-sm font-medium text-gray-700">{t("courseForm.preview")}</label>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  {t("courseForm.preview")}
+                </label>
                 <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-200 bg-gray-50">
                   {thumbnailUrl ? (
                     <img
@@ -438,7 +564,9 @@ function CourseFormContent() {
             <div className="rounded-lg bg-emerald-100 p-1.5">
               <Settings2 className="h-4 w-4 text-emerald-600" />
             </div>
-            <h2 className="text-sm font-semibold text-gray-900">{t("courseForm.sectionOptions")}</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t("courseForm.sectionOptions")}
+            </h2>
           </div>
           <div className="grid gap-3 p-6 sm:grid-cols-2">
             <Controller
@@ -450,7 +578,7 @@ function CourseFormContent() {
                     "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition",
                     field.value
                       ? "border-indigo-300 bg-indigo-50"
-                      : "border-gray-200 bg-white hover:bg-gray-50"
+                      : "border-gray-200 bg-white hover:bg-gray-50",
                   )}
                 >
                   <input
@@ -461,7 +589,9 @@ function CourseFormContent() {
                     className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                   />
                   <div>
-                    <p className="text-sm font-medium text-gray-800">{t("courseForm.mandatoryCourse")}</p>
+                    <p className="text-sm font-medium text-gray-800">
+                      {t("courseForm.mandatoryCourse")}
+                    </p>
                     <p className="mt-0.5 text-xs text-gray-500">
                       {t("courseForm.mandatoryCourseHint")}
                     </p>
@@ -478,7 +608,7 @@ function CourseFormContent() {
                     "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition",
                     field.value
                       ? "border-amber-300 bg-amber-50"
-                      : "border-gray-200 bg-white hover:bg-gray-50"
+                      : "border-gray-200 bg-white hover:bg-gray-50",
                   )}
                 >
                   <input
@@ -490,7 +620,8 @@ function CourseFormContent() {
                   />
                   <div>
                     <p className="flex items-center gap-1 text-sm font-medium text-gray-800">
-                      {t("courseForm.featuredCourse")} <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {t("courseForm.featuredCourse")}{" "}
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500">
                       {t("courseForm.featuredCourseHint")}
@@ -508,7 +639,9 @@ function CourseFormContent() {
             <div className="rounded-lg bg-purple-100 p-1.5">
               <ShieldCheck className="h-4 w-4 text-purple-600" />
             </div>
-            <h2 className="text-sm font-semibold text-gray-900">{t("courseForm.sectionCompliance")}</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              {t("courseForm.sectionCompliance")}
+            </h2>
           </div>
           <div className="space-y-5 p-6">
             <Controller
@@ -520,7 +653,7 @@ function CourseFormContent() {
                     "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition",
                     field.value
                       ? "border-purple-300 bg-purple-50"
-                      : "border-gray-200 bg-white hover:bg-gray-50"
+                      : "border-gray-200 bg-white hover:bg-gray-50",
                   )}
                 >
                   <input
@@ -544,17 +677,35 @@ function CourseFormContent() {
 
             {watch("is_compliance") && (
               <div className="grid grid-cols-1 gap-4 rounded-lg border border-purple-100 bg-purple-50/40 p-4 sm:grid-cols-2">
-                <Field label={t("courseForm.complianceType")} error={errors.compliance_type?.message}>
-                  <select aria-label={t("courseForm.complianceType")} {...register("compliance_type")} className={inputCls}>
+                <Field
+                  label={t("courseForm.complianceType")}
+                  error={errors.compliance_type?.message}
+                >
+                  <select
+                    aria-label={t("courseForm.complianceType")}
+                    {...register("compliance_type")}
+                    className={inputCls}
+                  >
                     <option value="">{t("courseForm.selectType")}</option>
-                    <option value="policy">{t("courseForm.complianceTypes.policy")}</option>
-                    <option value="training">{t("courseForm.complianceTypes.training")}</option>
-                    <option value="document_submission">{t("courseForm.complianceTypes.document")}</option>
-                    <option value="quiz">{t("courseForm.complianceTypes.quiz")}</option>
+                    <option value="policy">
+                      {t("courseForm.complianceTypes.policy")}
+                    </option>
+                    <option value="training">
+                      {t("courseForm.complianceTypes.training")}
+                    </option>
+                    <option value="document_submission">
+                      {t("courseForm.complianceTypes.document")}
+                    </option>
+                    <option value="quiz">
+                      {t("courseForm.complianceTypes.quiz")}
+                    </option>
                   </select>
                 </Field>
 
-                <Field label={t("courseForm.complianceCode")} error={errors.compliance_code?.message}>
+                <Field
+                  label={t("courseForm.complianceCode")}
+                  error={errors.compliance_code?.message}
+                >
                   <input
                     aria-label={t("courseForm.complianceCode")}
                     {...register("compliance_code")}
@@ -588,7 +739,9 @@ function CourseFormContent() {
               ) : (
                 <Save className="h-4 w-4" />
               )}
-              {isEdit ? t("courseForm.updateCourse") : t("courseForm.createCourse")}
+              {isEdit
+                ? t("courseForm.updateCourse")
+                : t("courseForm.createCourse")}
             </button>
           </div>
         </div>

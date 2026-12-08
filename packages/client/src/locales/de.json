@@ -48,7 +48,10 @@
     "noNotifications": "Noch keine Benachrichtigungen",
     "viewAll": "Alle anzeigen",
     "review": "Prüfen",
-    "cancelInvitationTooltip": "Diese Einladung stornieren und den nicht aktivierten Benutzer entfernen"
+    "cancelInvitationTooltip": "Diese Einladung stornieren und den nicht aktivierten Benutzer entfernen",
+    "retry": "Erneut versuchen",
+    "saved": "Gespeichert",
+    "saving": "Wird gespeichert…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -89,7 +92,14 @@
     "org_admin": "Organisationsadmin",
     "super_admin": "Super-Admin"
   },
-  "pagination": { "label": "Seitennavigation", "showing": "{{first}}–{{last}} von {{total}}", "rowsPerPage": "Zeilen pro Seite", "previous": "Zurück", "next": "Weiter" },
+  "pagination": {
+    "label": "Seitennavigation",
+    "showing": "{{first}}–{{last}} von {{total}}",
+    "rowsPerPage": "Zeilen pro Seite",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {{count}}"
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Willkommen zurück! Hier ist Ihr Lernüberblick.",
@@ -152,7 +162,11 @@
     "averageValue": "Durchschnitt: {{value}}",
     "completionChange": "{{value}} Abschlüsse gegenüber dem vorherigen Zeitraum",
     "pointChange": "{{value}} Punkte gegenüber dem vorherigen Zeitraum",
-    "periodComparison": "Vergleicht die zweite Hälfte des gewählten Zeitraums mit der ersten"
+    "periodComparison": "Vergleicht die zweite Hälfte des gewählten Zeitraums mit der ersten",
+    "filtersAria": "Dashboard-Filter",
+    "activityFilterAria": "Letzte Aktivitäten nach Status filtern",
+    "moveCardUp": "{{title}} nach oben verschieben",
+    "moveCardDown": "{{title}} nach unten verschieben"
   },
   "myLearning": {
     "title": "Mein Lernen",
@@ -183,7 +197,8 @@
     "allLevels": "Alle Stufen",
     "tabPublished": "Veröffentlicht",
     "tabDraft": "Entwurf",
-    "instructorFallback": "Ausbilder", "notAssigned": "Nicht zugewiesen",
+    "instructorFallback": "Ausbilder",
+    "notAssigned": "Nicht zugewiesen",
     "noCoursesFound": "Keine Kurse gefunden",
     "adjustFilters": "Passen Sie Ihre Filter oder Ihren Suchbegriff an.",
     "pageInfo": "Seite {{page}} von {{total}}",
@@ -197,8 +212,10 @@
     "difficulty": {
       "beginner": "Anfänger",
       "intermediate": "Fortgeschritten",
-      "advanced": "Experte"
-    }
+      "advanced": "Experte",
+      "expert": "Experte"
+    },
+    "viewCourse": "Kurs ansehen"
   },
   "leaderboard": {
     "title": "Bestenliste",
@@ -283,7 +300,12 @@
       "draft": "Entwurf",
       "published": "Veröffentlicht",
       "archived": "Archiviert"
-    }
+    },
+    "deleted": "Lernpfad gelöscht",
+    "deleteFailed": "Lernpfad konnte nicht gelöscht werden",
+    "deletePath": "Lernpfad löschen?",
+    "deleteConfirmation": "„{{title}}“ und zugehörige Einschreibungen dauerhaft löschen? Die Kurse bleiben erhalten. Dies kann nicht rückgängig gemacht werden.",
+    "deleteNamedPath": "{{title}} löschen"
   },
   "analytics": {
     "accessRestricted": "Zugriff eingeschränkt",
@@ -420,7 +442,13 @@
       "draft": "Entwurf",
       "published": "Veröffentlicht",
       "archived": "Archiviert"
-    }
+    },
+    "ratingSubmitted": "Bewertung abgegeben",
+    "ratingFailed": "Bewertung konnte nicht gesendet werden",
+    "startDiscussion": "Diskussion starten",
+    "rateCourse": "Diesen Kurs bewerten",
+    "ratingReview": "Rezension (optional)",
+    "submitRating": "Bewertung senden"
   },
   "courseForm": {
     "validation": {
@@ -666,7 +694,11 @@
       "deleteBodyNoCourses": "Diese Kategorie enthält keine Kurse. Diese Aktion kann nicht rückgängig gemacht werden.",
       "movedToParent": "Sie werden in die übergeordnete Kategorie verschoben.",
       "leftUncategorized": "Sie bleiben nicht kategorisiert."
-    }
+    },
+    "loadFailed": "Einstellungen konnten nicht geladen werden",
+    "loadBeforeSave": "Einstellungen konnten nicht geladen werden. Vor dem Speichern erneut versuchen.",
+    "unsavedHint": "Sie haben ungespeicherte Änderungen.",
+    "savedHint": "Ihre Einstellungen sind aktuell."
   },
   "auth": {
     "brandTagline": "Fördern Sie Lernen und Entwicklung",
@@ -802,7 +834,8 @@
     "done": "Erledigt",
     "seeAbove": "Siehe oben",
     "start": "Starten",
-    "continue": "Fortsetzen"
+    "continue": "Fortsetzen",
+    "statusFilterLabel": "Meine Compliance-Schulungen nach Status filtern"
   },
   "courseBuilder": {
     "titleLabel": "Titel",
@@ -1038,7 +1071,9 @@
     "boolean": {
       "true": "Wahr",
       "false": "Falsch"
-    }
+    },
+    "attemptLimitReached": "Versuchslimit erreicht",
+    "attemptLimitBody": "Sie haben alle {{count}} zulässigen Versuche für dieses Quiz genutzt."
   },
   "quizzes": {
     "title": "Quiz-Verwaltung",
@@ -1204,5 +1239,126 @@
     "lessonVideo": "Lektionsvideo",
     "toggleChapters": "Kapitel umschalten",
     "fullscreen": "Vollbild"
+  },
+  "learnerExperience": {
+    "resume": "Lektion fortsetzen",
+    "nextAction": "Ihre nächsten Schritte",
+    "required": "Pflichtschulungen",
+    "deadlines": "Schulungsfristen",
+    "noRequired": "Keine Pflichtschulung ausstehend.",
+    "noDeadlines": "Keine offenen Compliance-Fristen.",
+    "startHint": "Wählen Sie einen Kurs zum Einstieg.",
+    "overdue": "Überfällig",
+    "skill": "Kompetenz",
+    "role": "Rolle",
+    "language": "Sprachcode",
+    "duration": "Maximale Dauer",
+    "withinMinutes": "Bis zu {{count}} Min.",
+    "clearFilters": "Filter zurücksetzen",
+    "noMatches": "Keine passenden Kurse. Ändern Sie die Suche.",
+    "resultCount": "{{count}} Kurse gefunden",
+    "commaSeparated": "Werte durch Kommas trennen",
+    "transcript": "Transkript",
+    "accessibleMedia": "Untertitel und Transkript",
+    "captionsUrl": "WebVTT-Untertitel-URL",
+    "captionsLanguage": "Sprachcode der Untertitel",
+    "captionHelp": "WebVTT verwenden. Timing und Text prüfen. Externe Videos nutzen Anbieter-Untertitel.",
+    "noCaptions": "Für dieses Video fehlen Untertitel.",
+    "videoRule": "Mindestens 90 % ansehen und dann abschließen. Vorspulen zählt nicht.",
+    "reviewRule": "Inhalt prüfen und bestätigen. Dies ist kein Lesenachweis.",
+    "reviewed": "Ich habe diesen Inhalt geprüft",
+    "scormRule": "Aktivität im SCORM-Player abschließen. Der Fortschritt stammt aus der Aktivität.",
+    "launchScorm": "SCORM-Aktivität öffnen",
+    "openDocument": "Dokument in neuem Tab öffnen",
+    "openResource": "Ressource in neuem Tab öffnen",
+    "unsupported": "Passender Player oder Konfiguration erforderlich. Hier ist kein Abschluss möglich.",
+    "missingContent": "Inhalt nicht verfügbar. Kursautor kontaktieren.",
+    "completionHint": "Die Kursregeln können eine Prüfung oder Admin-Freigabe erfordern.",
+    "assessments": "Prüfungen und Kursdetails anzeigen",
+    "skipLesson": "Zum Lektionsinhalt springen",
+    "lessonNavigation": "Lektionsnavigation",
+    "lessonCount": "{{done}} von {{total}} Lektionen abgeschlossen",
+    "saved": "Wiedergabeposition gespeichert",
+    "saveFailed": "Nicht gespeichert. Verbindung prüfen und vor dem Verlassen erneut versuchen.",
+    "saveHint": "Position wird alle fünf Sekunden und beim Pausieren gespeichert.",
+    "embeddedNotice": "Anbieter-Steuerung und Untertitel. Genaue Fortsetzung nur bei hochgeladenen Videos.",
+    "mediaError": "Video nicht geladen. Verbindung prüfen und erneut versuchen.",
+    "actionsError": "Lernaufgaben nicht geladen. Erneut versuchen.",
+    "discoveryError": "Kurse nicht geladen. Filter bleiben erhalten; erneut versuchen.",
+    "uploadCaptions": "WebVTT-Untertitel hochladen",
+    "captionUploadError": "Gültige WebVTT-Datei unter 90 KB erforderlich."
+  },
+  "application": {
+    "loadingPage": "Seite wird geladen…",
+    "usersCouldNotBeLoaded": "Benutzer konnten nicht geladen werden",
+    "pleaseTryAgain": "Bitte erneut versuchen.",
+    "swipeToViewMoreColumns": "Wischen, um weitere Spalten anzuzeigen",
+    "usersTableScrollHorizontallyToViewMoreColumns": "Benutzertabelle; horizontal scrollen, um weitere Spalten anzuzeigen",
+    "analyticsCouldNotBeLoaded": "Analysen konnten nicht geladen werden",
+    "lastUpdated": "Zuletzt aktualisiert",
+    "analyticsChartDataTables": "Datentabellen der Analysediagramme",
+    "topCoursesByEnrollment": "Kurse mit den meisten Einschreibungen",
+    "certificatesCouldNotBeLoaded": "Zertifikate konnten nicht geladen werden",
+    "filterCertificatesByStatus": "Zertifikate nach Status filtern",
+    "browseCourses": "Kurse durchsuchen",
+    "filterComplianceRecordsByEmployee": "Compliance-Nachweise nach Mitarbeitenden filtern",
+    "filterComplianceRecordsByCourse": "Compliance-Nachweise nach Kurs filtern",
+    "allCourses": "Alle Kurse",
+    "filterComplianceRecordsByDueDate": "Compliance-Nachweise nach Fälligkeit filtern",
+    "filterComplianceRecordsByType": "Compliance-Nachweise nach Typ filtern",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "Compliance-Tabelle; horizontal scrollen, um weitere Spalten anzuzeigen",
+    "dashboardDataCouldNotBeLoaded": "Dashboard-Daten konnten nicht geladen werden",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "Einige Werte sind nicht verfügbar. Serververbindung prüfen und erneut versuchen.",
+    "retry": "Erneut versuchen",
+    "setUpYourLearningWorkspace": "Lernbereich einrichten",
+    "startYourFirstCourse": "Ersten Kurs starten",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "Kurs erstellen und Lernende einladen, um hier Aktivitäten zu verfolgen.",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "Katalog durchsuchen und einschreiben, um Fortschritt und Empfehlungen zu sehen.",
+    "createYourFirstCourse": "Ersten Kurs erstellen",
+    "inviteLearners": "Lernende einladen",
+    "createACourse": "Kurs erstellen",
+    "findACourse": "Kurs finden",
+    "leaderboardCouldNotBeLoaded": "Rangliste konnte nicht geladen werden",
+    "searchLeaderboard": "Rangliste durchsuchen",
+    "searchLearners": "Lernende suchen",
+    "filterLeaderboardStandings": "Rangliste filtern",
+    "allStandings": "Alle Platzierungen",
+    "top10": "Top 10",
+    "activeStreak": "Aktive Serie",
+    "searchLiveTraining": "Live-Schulungen suchen",
+    "searchSessionsInstructorsOrLocations": "Termine, Lehrkräfte oder Orte suchen",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "Lernpfade konnten nicht geladen werden. Bitte später erneut versuchen.",
+    "allDifficulties": "Alle Schwierigkeitsgrade",
+    "noLearningPathsFound": "Keine Lernpfade gefunden.",
+    "noDescriptionAvailable": "Keine Beschreibung verfügbar.",
+    "learningPathsCouldNotBeLoaded": "Lernpfade konnten nicht geladen werden",
+    "searchQuizzes": "Quiz suchen",
+    "filterQuizzesByCourse": "Quiz nach Kurs filtern",
+    "filterQuizzesByType": "Quiz nach Typ filtern",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "Quiztabelle; horizontal scrollen, um weitere Spalten anzuzeigen",
+    "chapters": "Kapitel ({{count}})",
+    "pageErrorTitle": "Diese Seite konnte nicht angezeigt werden",
+    "pageErrorBody": "Ein unerwarteter Fehler ist aufgetreten. Erneut versuchen oder zum Dashboard zurückkehren.",
+    "backendUnavailable": "Das LMS ist nicht erreichbar. Verbindung prüfen und erneut versuchen.",
+    "httpError": "Die Anfrage konnte nicht abgeschlossen werden (HTTP {{status}}). Bitte erneut versuchen.",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte erneut anmelden.",
+    "accessDenied": "Sie haben keine Berechtigung für diese Aktion.",
+    "productTitle": "Lernmanagementsystem",
+    "courseLearning": "Kurslernen",
+    "liveTrainingSession": "Live-Schulungstermin",
+    "stars": "{{count}} Sterne",
+    "minuteShort": "{{count}} Min.",
+    "hourShort": "{{count}} Std.",
+    "skillSearch": "Nach Fähigkeit suchen",
+    "languageSelection": "Sprachauswahl",
+    "routeLearningPath": "Lernpfad",
+    "stars_one": "{{count}} Stern",
+    "stars_other": "{{count}} Sterne"
+  },
+  "theme": {
+    "colorTheme": "Farbschema",
+    "useLight": "Helles Design verwenden",
+    "useDark": "Dunkles Design verwenden",
+    "useSystem": "Systemdesign verwenden"
   }
 }

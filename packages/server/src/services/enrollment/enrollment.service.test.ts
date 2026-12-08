@@ -336,6 +336,7 @@ describe("markLessonComplete", () => {
     // calculateProgress mocks
     mockDB.findById.mockResolvedValue({ id: "e1", course_id: "c1" });
     mockDB.raw
+      .mockResolvedValueOnce(undefined) // updateTimeSpent before recalculation
       .mockResolvedValueOnce([{ total: 5 }]) // total mandatory lessons
       .mockResolvedValueOnce([{ total: 1 }]); // completed mandatory lessons
 
@@ -351,10 +352,11 @@ describe("markLessonComplete", () => {
     await expect(markLessonComplete(1, "nonexistent", "l1")).rejects.toThrow("not found");
   });
 
-  it("should throw BadRequestError when enrollment is completed", async () => {
-    mockDB.findOne.mockResolvedValueOnce({ id: "e1", status: "completed", organization_id: 1 });
-
-    await expect(markLessonComplete(1, "e1", "l1")).rejects.toThrow("Cannot update progress");
+  it("preserves completion when a completed lesson is submitted again", async () => {
+    mockDB.findOne.mockResolvedValueOnce({ id: "e1", status: "completed", org_id: 1 }).mockResolvedValueOnce({ isCompleted: true });
+    mockDB.raw.mockResolvedValueOnce([{ id: "l1" }]);
+    expect((await markLessonComplete(1, "e1", "l1")).is_course_completed).toBe(true);
+    expect(mockDB.create).not.toHaveBeenCalled();
   });
 
   it("should throw BadRequestError when enrollment is dropped", async () => {
@@ -387,13 +389,13 @@ describe("calculateProgress", () => {
     expect(mockDB.update).toHaveBeenCalledWith("enrollments", "e1", { progress_percentage: 50 });
   });
 
-  it("should return 100 when no mandatory lessons exist", async () => {
+  it("should not silently complete an empty course", async () => {
     mockDB.findById.mockResolvedValue({ id: "e1", course_id: "c1" });
     mockDB.raw.mockResolvedValueOnce([{ total: 0 }]); // no mandatory lessons
 
     const progress = await calculateProgress("e1");
 
-    expect(progress).toBe(100);
+    expect(progress).toBe(0);
   });
 
   it("should return 0 when enrollment not found", async () => {

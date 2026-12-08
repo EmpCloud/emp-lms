@@ -1,3 +1,4 @@
+import { formatPercent } from "@/lib/utils";
 // ---------------------------------------------------------------------------
 // Learning Path Detail — Journey Timeline (Phase 1)
 //
@@ -370,7 +371,7 @@ function ProgressRing({ progress, size = 120 }: { progress: number; size?: numbe
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold text-gray-900">{Math.round(progress)}%</span>
+        <span className="text-2xl font-bold text-gray-900">{formatPercent(Math.round(progress))}</span>
         <span className="text-[10px] text-gray-500">{t("learningPathDetail.complete")}</span>
       </div>
     </div>

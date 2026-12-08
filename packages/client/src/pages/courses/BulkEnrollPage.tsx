@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -84,11 +85,11 @@ export default function BulkEnrollPage() {
         const successCount = res.data.success_count ?? res.data.successCount ?? 0;
         toast.success(t("bulkEnroll.enrollSuccess", { count: successCount }));
       } else {
-        toast.error(res.error?.message ?? t("bulkEnroll.enrollFailed"));
+        toast.error(localizedError(res, t("bulkEnroll.enrollFailed")));
       }
     } catch (err: any) {
       const msg =
-        err?.response?.data?.error?.message ?? t("bulkEnroll.enrollRequestFailed");
+        localizedError(err, t("bulkEnroll.enrollRequestFailed"));
       toast.error(msg);
     } finally {
       setSubmitting(false);

@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +33,9 @@ interface Lesson {
   duration: number;
   isMandatory: boolean;
   isPreview: boolean;
+  captionsUrl?: string;
+  captionsLanguage?: string;
+  transcriptText?: string;
   sortOrder: number;
 }
 
@@ -69,6 +73,9 @@ interface LessonFormData {
   duration: number;
   isMandatory: boolean;
   isPreview: boolean;
+  captionsUrl?: string;
+  captionsLanguage?: string;
+  transcriptText?: string;
 }
 
 const emptyLesson: LessonFormData = {
@@ -83,7 +90,13 @@ const emptyLesson: LessonFormData = {
 
 // Content types where `content` is a URL (stored in content_url) vs a
 // free-form text/markdown body (stored in content_text).
-const URL_CONTENT_TYPES = new Set(["video", "document", "link", "scorm", "embed"]);
+const URL_CONTENT_TYPES = new Set([
+  "video",
+  "document",
+  "link",
+  "scorm",
+  "embed",
+]);
 
 /**
  * Map the camelCase LessonFormData the UI works in to the snake_case payload
@@ -92,6 +105,9 @@ const URL_CONTENT_TYPES = new Set(["video", "document", "link", "scorm", "embed"
  */
 function lessonToPayload(data: LessonFormData) {
   const payload: Record<string, any> = {
+    captions_url: data.captionsUrl?.trim() || null,
+    captions_language: data.captionsLanguage?.trim() || "en",
+    transcript_text: data.transcriptText?.trim() || null,
     title: data.title.trim(),
     description: data.description?.trim() || undefined,
     content_type: data.contentType,
@@ -145,10 +161,71 @@ function LessonForm({
 
   return (
     <div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+      {form.contentType === "video" && (
+        <fieldset className="space-y-3 rounded-lg border border-indigo-200 bg-white p-4">
+          <legend className="px-1 text-sm font-semibold">
+            {t("learnerExperience.accessibleMedia")}
+          </legend>
+          <label className="block text-sm">
+            {t("learnerExperience.captionsUrl")}
+            <input
+              type="url"
+              value={form.captionsUrl || ""}
+              onChange={(e) => set("captionsUrl", e.target.value)}
+              placeholder="https://example.com/captions.vtt"
+              className="mt-1 w-full rounded-md border p-2"
+            />
+          </label>
+          <label className="block text-sm">
+            {t("learnerExperience.uploadCaptions")}
+            <input
+              type="file"
+              accept=".vtt,text/vtt"
+              className="mt-1 block min-h-11 w-full"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                try {
+                  if (file.size > 90000) throw new Error();
+                  const result = await apiPost<{ url: string }>(
+                    "/videos/captions",
+                    { content: await file.text() },
+                  );
+                  set("captionsUrl", result.data?.url || "");
+                  toast.success(t("common.saved", { defaultValue: "Saved" }));
+                } catch {
+                  toast.error(t("learnerExperience.captionUploadError"));
+                }
+              }}
+            />
+          </label>
+          <label className="block text-sm">
+            {t("learnerExperience.captionsLanguage")}
+            <input
+              value={form.captionsLanguage || "en"}
+              onChange={(e) => set("captionsLanguage", e.target.value)}
+              className="mt-1 w-full rounded-md border p-2"
+            />
+          </label>
+          <label className="block text-sm">
+            {t("learnerExperience.transcript")}
+            <textarea
+              rows={5}
+              value={form.transcriptText || ""}
+              onChange={(e) => set("transcriptText", e.target.value)}
+              className="mt-1 w-full rounded-md border p-2"
+            />
+          </label>
+          <p className="text-sm text-slate-600">
+            {t("learnerExperience.captionHelp")}
+          </p>
+        </fieldset>
+      )}
       {/* Title */}
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">
-          {t("courseBuilder.titleLabel")} <span className="text-red-500">*</span>
+          {t("courseBuilder.titleLabel")}{" "}
+          <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
@@ -185,7 +262,9 @@ function LessonForm({
         >
           {CONTENT_TYPES.map((ct) => (
             <option key={ct.value} value={ct.value}>
-              {t(`courseBuilder.contentType.${ct.value}`, { defaultValue: ct.label })}
+              {t(`courseBuilder.contentType.${ct.value}`, {
+                defaultValue: ct.label,
+              })}
             </option>
           ))}
         </select>
@@ -322,7 +401,9 @@ function ModuleSection({
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.updateModuleFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.updateModuleFailed")),
+      ),
   });
 
   const deleteModule = useMutation({
@@ -332,20 +413,27 @@ function ModuleSection({
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.deleteModuleFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.deleteModuleFailed")),
+      ),
   });
 
   // Lesson mutations — server routes are /courses/:courseId/modules/:moduleId/lessons
   const createLesson = useMutation({
     mutationFn: (data: LessonFormData) =>
-      apiPost(`/courses/${courseId}/modules/${module.id}/lessons`, lessonToPayload(data)),
+      apiPost(
+        `/courses/${courseId}/modules/${module.id}/lessons`,
+        lessonToPayload(data),
+      ),
     onSuccess: () => {
       toast.success(t("courseBuilder.lessonAdded"));
       setAddingLesson(false);
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.addLessonFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.addLessonFailed")),
+      ),
   });
 
   const updateLesson = useMutation({
@@ -357,7 +445,9 @@ function ModuleSection({
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.updateLessonFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.updateLessonFailed")),
+      ),
   });
 
   const deleteLesson = useMutation({
@@ -367,7 +457,9 @@ function ModuleSection({
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.deleteLessonFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.deleteLessonFailed")),
+      ),
   });
 
   // Reorder lessons
@@ -378,7 +470,9 @@ function ModuleSection({
       }),
     onSuccess: () => invalidate(),
     onError: (err: any) =>
-      toast.error(err?.response?.data?.error?.message || t("courseBuilder.reorderLessonsFailed")),
+      toast.error(
+        localizedError(err, t("courseBuilder.reorderLessonsFailed")),
+      ),
   });
 
   const moveLessonUp = (idx: number) => {
@@ -398,7 +492,7 @@ function ModuleSection({
   const handleDeleteModule = () => {
     if (
       window.confirm(
-        t("courseBuilder.confirmDeleteModule", { title: module.title })
+        t("courseBuilder.confirmDeleteModule", { title: module.title }),
       )
     ) {
       deleteModule.mutate();
@@ -408,7 +502,7 @@ function ModuleSection({
   const handleDeleteLesson = (lesson: Lesson) => {
     if (
       window.confirm(
-        t("courseBuilder.confirmDeleteLesson", { title: lesson.title })
+        t("courseBuilder.confirmDeleteLesson", { title: lesson.title }),
       )
     ) {
       deleteLesson.mutate(lesson.id);
@@ -423,7 +517,7 @@ function ModuleSection({
   };
 
   const sortedLessons = [...module.lessons].sort(
-    (a, b) => a.sortOrder - b.sortOrder
+    (a, b) => a.sortOrder - b.sortOrder,
   );
 
   return (
@@ -440,7 +534,11 @@ function ModuleSection({
               onClick={onMoveUp}
               disabled={index === 0}
               className="text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
-              title={index === 0 ? t("courseBuilder.alreadyAtTop") : t("courseBuilder.moveUp")}
+              title={
+                index === 0
+                  ? t("courseBuilder.alreadyAtTop")
+                  : t("courseBuilder.moveUp")
+              }
             >
               <ChevronUp className="h-4 w-4" />
             </button>
@@ -449,7 +547,11 @@ function ModuleSection({
               onClick={onMoveDown}
               disabled={index === total - 1}
               className="text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-30"
-              title={index === total - 1 ? t("courseBuilder.alreadyAtBottom") : t("courseBuilder.moveDown")}
+              title={
+                index === total - 1
+                  ? t("courseBuilder.alreadyAtBottom")
+                  : t("courseBuilder.moveDown")
+              }
             >
               <ChevronDown className="h-4 w-4" />
             </button>
@@ -507,7 +609,10 @@ function ModuleSection({
                     title already starts with a "Module <n>:" prefix. */}
                 {/^\s*module\s+\d+\s*:/i.test(module.title)
                   ? module.title
-                  : t("courseBuilder.modulePrefix", { num: index + 1, title: module.title })}
+                  : t("courseBuilder.modulePrefix", {
+                      num: index + 1,
+                      title: module.title,
+                    })}
               </h3>
               {module.description && (
                 <p className="text-xs text-gray-500">{module.description}</p>
@@ -566,6 +671,9 @@ function ModuleSection({
                       duration: lesson.duration,
                       isMandatory: lesson.isMandatory,
                       isPreview: lesson.isPreview,
+                      captionsUrl: lesson.captionsUrl,
+                      captionsLanguage: lesson.captionsLanguage,
+                      transcriptText: lesson.transcriptText,
                     }}
                     onSave={(data) =>
                       updateLesson.mutate({ id: lesson.id, data })
@@ -607,10 +715,17 @@ function ModuleSection({
                       </p>
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <span className="capitalize">
-                          {t(`courseBuilder.contentType.${lesson.contentType}`, { defaultValue: lesson.contentType })}
+                          {t(
+                            `courseBuilder.contentType.${lesson.contentType}`,
+                            { defaultValue: lesson.contentType },
+                          )}
                         </span>
                         {lesson.duration > 0 && (
-                          <span>{t("courseBuilder.minutesShort", { count: lesson.duration })}</span>
+                          <span>
+                            {t("courseBuilder.minutesShort", {
+                              count: lesson.duration,
+                            })}
+                          </span>
                         )}
                         {lesson.isMandatory && (
                           <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700">
@@ -729,7 +844,9 @@ function CourseBuilderContent() {
 
   const reorderModules = useMutation({
     mutationFn: (moduleIds: string[]) =>
-      apiPost(`/courses/${courseId}/modules/reorder`, { ordered_ids: moduleIds }),
+      apiPost(`/courses/${courseId}/modules/reorder`, {
+        ordered_ids: moduleIds,
+      }),
     onSuccess: () => invalidate(),
     onError: () => toast.error(t("courseBuilder.reorderModulesFailed")),
   });
@@ -824,7 +941,8 @@ function CourseBuilderContent() {
           <div className="space-y-3">
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                {t("courseBuilder.titleLabel")} <span className="text-red-500">*</span>
+                {t("courseBuilder.titleLabel")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"

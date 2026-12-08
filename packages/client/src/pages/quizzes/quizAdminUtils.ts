@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 // Shared helpers for the quiz authoring UI (QuizManagePage and its modals).
 
 // Rows can arrive camelCased (db adapter paths) or snake_cased (raw SQL paths)
@@ -14,7 +15,7 @@ export function getField<T = any>(
 }
 
 export function getErrorMessage(err: any, fallback: string): string {
-  return err?.response?.data?.error?.message || err?.message || fallback;
+  return localizedError(err, fallback);
 }
 
 export const QUESTION_TYPE_LABELS: Record<string, string> = {

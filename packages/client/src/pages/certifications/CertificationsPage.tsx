@@ -288,7 +288,7 @@ function AdminCertificationsView() {
   }
 
   if (isError) {
-    return <PageQueryError title="Certificates could not be loaded" error={error} onRetry={() => void refetch()} />;
+    return <PageQueryError title={t("application.certificatesCouldNotBeLoaded")} error={error} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -324,7 +324,7 @@ function AdminCertificationsView() {
             className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
           />
           </div>
-          <select aria-label="Filter certificates by status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"><option value="all">All statuses</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select>
+          <select aria-label={t("application.filterCertificatesByStatus")} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"><option value="all">{t("compliance.statusFilter.all")}</option><option value="active">{t("common.active")}</option><option value="expired">{t("common.expired")}</option><option value="revoked">{t("certifications.status.revoked")}</option></select>
         </div>
       )}
 
@@ -373,7 +373,7 @@ function EmployeeCertificationsView() {
   }
 
   if (isError) {
-    return <PageQueryError title="Certificates could not be loaded" error={error} onRetry={() => void refetch()} />;
+    return <PageQueryError title={t("application.certificatesCouldNotBeLoaded")} error={error} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -391,8 +391,7 @@ function EmployeeCertificationsView() {
             {t("certifications.noCertsYetBody")}
           </p>
           <Link to="/courses" className="mt-5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
-            Browse courses
-          </Link>
+            {t("application.browseCourses")}</Link>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { resolveLanguage, SUPPORTED_LANGUAGES } from "./locale";
 
 import en from "@/locales/en.json";
 import hi from "@/locales/hi.json";
@@ -25,28 +26,34 @@ const resources = {
   zh: { translation: zh },
 };
 
-const savedLanguage = localStorage.getItem("emp-lms-language") || "en";
+const savedLanguage = resolveLanguage(localStorage.getItem("emp-lms-language") || navigator.language);
 
 i18n.use(initReactI18next).init({
   resources,
   lng: savedLanguage,
   fallbackLng: "en",
+  supportedLngs: [...SUPPORTED_LANGUAGES],
+  nonExplicitSupportedLngs: true,
+  load: "languageOnly",
   interpolation: {
     escapeValue: false, // React already escapes
+    alwaysFormat: true,
+    format: (value, _format, language) => typeof value === "number" ? new Intl.NumberFormat(resolveLanguage(language)).format(value) : String(value ?? ""),
   },
 });
 
 // Apply text direction (RTL for Arabic) on init and on every language change.
 function applyDirection(lng: string) {
-  const dir = RTL_LANGUAGES.includes(lng) ? "rtl" : "ltr";
+  const language = resolveLanguage(lng);
+  const dir = RTL_LANGUAGES.includes(language) ? "rtl" : "ltr";
   document.documentElement.setAttribute("dir", dir);
-  document.documentElement.setAttribute("lang", lng);
+  document.documentElement.setAttribute("lang", language);
 }
 
 applyDirection(savedLanguage);
 
 i18n.on("languageChanged", (lng: string) => {
-  localStorage.setItem("emp-lms-language", lng);
+  localStorage.setItem("emp-lms-language", resolveLanguage(lng));
   applyDirection(lng);
 });
 

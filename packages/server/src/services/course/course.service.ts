@@ -60,6 +60,10 @@ export async function listCourses(
     is_featured?: boolean;
     instructor_id?: number;
     tags?: string;
+    skill?: string;
+    role?: string;
+    language?: string;
+    max_duration?: number;
   }
 ) {
   const db = getDB();
@@ -121,6 +125,11 @@ export async function listCourses(
     }
   }
 
+  for (const [filter, key] of [[filters.skill, "skills"], [filters.role, "roles"]] as const) {
+    if (filter) { whereClause += ` AND JSON_CONTAINS(LOWER(JSON_EXTRACT(c.metadata, '$.${key}')), LOWER(?))`; params.push(JSON.stringify(filter)); }
+  }
+  if (filters.language) { whereClause += " AND LOWER(JSON_UNQUOTE(JSON_EXTRACT(c.metadata, '$.language'))) = LOWER(?)"; params.push(filters.language); }
+  if (filters.max_duration) { whereClause += " AND c.duration_minutes > 0 AND c.duration_minutes <= ?"; params.push(filters.max_duration); }
   const countParams = [...params];
 
   const dataQuery = `
@@ -230,6 +239,9 @@ export async function getCourse(orgId: number, id: string) {
       .map((l: any) => ({
         ...l,
         // Normalize the content_type/content fields the CourseBuilderPage expects
+        captionsUrl: l.captionsUrl ?? l.captions_url,
+        captionsLanguage: l.captionsLanguage ?? l.captions_language,
+        transcriptText: l.transcriptText ?? l.transcript_text,
         contentType: l.contentType ?? l.content_type,
         content: l.contentUrl ?? l.content_url ?? l.contentText ?? l.content_text ?? "",
         duration: l.duration ?? l.durationMinutes ?? l.duration_minutes ?? 0,
@@ -618,6 +630,7 @@ export async function duplicateCourse(
         title: lesson.title,
         description: lesson.description,
         content_type: lesson.content_type,
+        captions_url: lesson.captions_url, captions_language: lesson.captions_language, transcript_text: lesson.transcript_text,
         content_url: lesson.content_url,
         content_text: lesson.content_text,
         duration_minutes: lesson.duration_minutes,

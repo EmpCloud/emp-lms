@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -48,7 +49,7 @@ export default function Pagination({
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
             className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm text-gray-700"
           >
-            {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
+            {pageSizeOptions.map((size) => <option key={size} value={size}>{formatNumber(size)}</option>)}
           </select>
         </label>
         <button type="button" disabled={safePage === 1} onClick={() => onPageChange(safePage - 1)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">
@@ -57,8 +58,8 @@ export default function Pagination({
         {pageWindow(safePage, totalPages).map((item, index) => item === "ellipsis" ? (
           <span key={`ellipsis-${index}`} aria-hidden="true" className="px-1 text-gray-400">…</span>
         ) : (
-          <button key={item} type="button" aria-current={item === safePage ? "page" : undefined} aria-label={`Page ${item}`} onClick={() => onPageChange(item)} className={`min-w-8 rounded-lg px-2 py-1.5 text-sm ${item === safePage ? "bg-indigo-600 text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
-            {item}
+          <button key={item} type="button" aria-current={item === safePage ? "page" : undefined} aria-label={t("pagination.page", { count: item })} onClick={() => onPageChange(item)} className={`min-w-8 rounded-lg px-2 py-1.5 text-sm ${item === safePage ? "bg-indigo-600 text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
+            {formatNumber(item)}
           </button>
         ))}
         <button type="button" disabled={safePage === totalPages} onClick={() => onPageChange(safePage + 1)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">

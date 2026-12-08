@@ -1,3 +1,5 @@
+import { formatPercent } from "@/lib/utils";
+import { localizedError } from "@/lib/localized-error";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -173,9 +175,7 @@ export default function QuizAttemptPage() {
       toast.success(t("quizAttempt.submitSuccess"));
     } catch (err: any) {
       toast.error(
-        err?.response?.data?.error?.message ||
-          err?.message ||
-          t("quizAttempt.submitFailed"),
+        localizedError(err, t("quizAttempt.submitFailed")),
       );
     }
   }, [submitMutation, id, enrollmentId, answers, questions]);
@@ -243,11 +243,11 @@ export default function QuizAttemptPage() {
 
           <div className="flex items-center justify-center gap-8 mb-8">
             <div>
-              <p className="text-3xl font-bold text-gray-900">{result.score ?? 0}%</p>
+              <p className="text-3xl font-bold text-gray-900">{formatPercent(result.score ?? 0)}</p>
               <p className="text-sm text-gray-500">{t("quizAttempt.yourScore")}</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-gray-900">{passingScore}%</p>
+              <p className="text-3xl font-bold text-gray-900">{formatPercent(passingScore)}</p>
               <p className="text-sm text-gray-500">{t("quizAttempt.passingScore")}</p>
             </div>
           </div>

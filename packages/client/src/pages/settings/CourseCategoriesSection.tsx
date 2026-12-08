@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -31,20 +32,7 @@ const inputCls =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100";
 
 function errMsg(err: any, fallback: string): string {
-  return err?.response?.data?.error?.message || fallback;
-}
-
-function categoryCreateError(err: any): string {
-  const endpoint = "POST /api/v1/courses/categories";
-  const status = err?.response?.status;
-  const serverMessage = err?.response?.data?.error?.message;
-  if (!err?.response) {
-    return `${endpoint} could not reach the LMS API. Confirm that the server and MySQL are running, then try again.`;
-  }
-  if (status >= 500) {
-    return `${endpoint} returned HTTP ${status}. ${serverMessage || "The server could not store the category."} Check the LMS database connection and migrations, then try again.`;
-  }
-  return `${endpoint} returned HTTP ${status ?? "error"}. ${serverMessage || err?.message || "The category was not accepted."}`;
+  return localizedError(err, fallback);
 }
 
 // ── Delete confirmation modal (no native confirm) ───────────────────────────
@@ -157,11 +145,7 @@ export default function CourseCategoriesSection() {
       invalidate();
     },
     onError: (err: any) => {
-      const details = err?.response?.data?.error?.details;
-      const detailText = details
-        ? Object.values(details).flat().filter(Boolean).join(" ")
-        : "";
-      const message = detailText || categoryCreateError(err);
+      const message = localizedError(err, t("settings.categories.createFailed"));
       setCreateError(message);
     },
   });

@@ -48,7 +48,10 @@
     "noNotifications": "No notifications yet",
     "viewAll": "View all",
     "review": "Review",
-    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user"
+    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user",
+    "retry": "Try again",
+    "saved": "Saved",
+    "saving": "Saving..."
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -89,8 +92,20 @@
     "org_admin": "Org Admin",
     "super_admin": "Super Admin"
   },
-  "theme": { "colorTheme": "Color theme", "useLight": "Use light theme", "useDark": "Use dark theme", "useSystem": "Use system theme" },
-  "pagination": { "label": "Pagination", "showing": "Showing {{first}}–{{last}} of {{total}}", "rowsPerPage": "Rows per page", "previous": "Previous", "next": "Next" },
+  "theme": {
+    "colorTheme": "Color theme",
+    "useLight": "Use light theme",
+    "useDark": "Use dark theme",
+    "useSystem": "Use system theme"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "showing": "Showing {{first}}–{{last}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{count}}"
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome back! Here's your learning overview.",
@@ -155,7 +170,9 @@
     "averageValue": "{{value}} average",
     "completionChange": "{{value}} completions vs previous period",
     "pointChange": "{{value}} points vs previous period",
-    "periodComparison": "Compares the second half of the selected period with the first half"
+    "periodComparison": "Compares the second half of the selected period with the first half",
+    "moveCardUp": "Move {{title}} up",
+    "moveCardDown": "Move {{title}} down"
   },
   "myLearning": {
     "title": "My Learning",
@@ -201,8 +218,10 @@
     "difficulty": {
       "beginner": "Beginner",
       "intermediate": "Intermediate",
-      "advanced": "Advanced"
-    }
+      "advanced": "Advanced",
+      "expert": "Expert"
+    },
+    "viewCourse": "View course"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -287,7 +306,12 @@
       "draft": "Draft",
       "published": "Published",
       "archived": "Archived"
-    }
+    },
+    "deleted": "Learning path deleted",
+    "deleteFailed": "Failed to delete learning path",
+    "deletePath": "Delete learning path?",
+    "deleteConfirmation": "Permanently delete \"{{title}}\" and its path enrollment records? Courses will be kept. This cannot be undone.",
+    "deleteNamedPath": "Delete {{title}}"
   },
   "analytics": {
     "accessRestricted": "Access Restricted",
@@ -424,7 +448,13 @@
       "draft": "Draft",
       "published": "Published",
       "archived": "Archived"
-    }
+    },
+    "ratingSubmitted": "Rating submitted",
+    "ratingFailed": "Unable to submit rating",
+    "startDiscussion": "Start a discussion",
+    "rateCourse": "Rate this course",
+    "ratingReview": "Review (optional)",
+    "submitRating": "Submit rating"
   },
   "courseForm": {
     "validation": {
@@ -670,7 +700,11 @@
       "deleteBodyNoCourses": "This category has no courses. This action cannot be undone.",
       "movedToParent": "They will be moved to the parent category.",
       "leftUncategorized": "They will be left uncategorized."
-    }
+    },
+    "loadFailed": "Failed to load preferences",
+    "loadBeforeSave": "Preferences could not be loaded. Retry before saving.",
+    "unsavedHint": "You have unsaved changes.",
+    "savedHint": "Your preferences are up to date."
   },
   "auth": {
     "brandTagline": "Empower learning and development",
@@ -806,7 +840,8 @@
     "done": "Done",
     "seeAbove": "See above",
     "start": "Start",
-    "continue": "Continue"
+    "continue": "Continue",
+    "statusFilterLabel": "Filter my compliance training by status"
   },
   "courseBuilder": {
     "titleLabel": "Title",
@@ -1042,7 +1077,9 @@
     "boolean": {
       "true": "True",
       "false": "False"
-    }
+    },
+    "attemptLimitReached": "Attempt limit reached",
+    "attemptLimitBody": "You have used all {{count}} attempts allowed for this quiz."
   },
   "quizzes": {
     "title": "Quiz Management",
@@ -1208,5 +1245,120 @@
     "lessonVideo": "Lesson video",
     "toggleChapters": "Toggle chapters",
     "fullscreen": "Fullscreen"
+  },
+  "learnerExperience": {
+    "resume": "Resume lesson",
+    "nextAction": "Your next steps",
+    "required": "Required training",
+    "deadlines": "Training deadlines",
+    "noRequired": "No required training pending.",
+    "noDeadlines": "No pending compliance deadlines.",
+    "startHint": "Choose a course to start learning.",
+    "overdue": "Overdue",
+    "skill": "Skill",
+    "role": "Role",
+    "language": "Language code",
+    "duration": "Maximum duration",
+    "withinMinutes": "Up to {{count}} min",
+    "clearFilters": "Clear filters",
+    "noMatches": "No courses match your filters. Try a different search.",
+    "resultCount": "{{count}} courses found",
+    "commaSeparated": "Separate values with commas",
+    "transcript": "Transcript",
+    "accessibleMedia": "Captions and transcript",
+    "captionsUrl": "WebVTT captions URL",
+    "captionsLanguage": "Caption language code",
+    "captionHelp": "Use WebVTT. Verify timing and accuracy before publishing. External videos use provider captions.",
+    "noCaptions": "Captions have not been provided for this video.",
+    "videoRule": "Watch at least 90% of the video, then mark the lesson complete. Seeking alone does not count as watching.",
+    "reviewRule": "Review the resource and confirm below. This records your acknowledgement, not proof of reading.",
+    "reviewed": "I have reviewed this resource",
+    "scormRule": "Complete this activity in the SCORM player. Progress comes from the activity runtime.",
+    "launchScorm": "Open SCORM activity",
+    "openDocument": "Open document in a new tab",
+    "openResource": "Open resource in a new tab",
+    "unsupported": "This content needs a supported player or author configuration. It cannot be completed here.",
+    "missingContent": "Content is unavailable. Contact the course author.",
+    "completionHint": "Your course rules may also require an assessment or administrator approval.",
+    "assessments": "View course assessments and details",
+    "skipLesson": "Skip to lesson content",
+    "lessonNavigation": "Lesson navigation",
+    "lessonCount": "{{done}} of {{total}} lessons completed",
+    "saved": "Playback position saved",
+    "saveFailed": "Progress could not be saved. Check your connection and retry before leaving.",
+    "saveHint": "Position saves every five seconds and when paused.",
+    "embeddedNotice": "Provider controls and captions are used here. Exact playback resume is for uploaded videos only.",
+    "mediaError": "The video could not be loaded. Check your connection and retry.",
+    "actionsError": "Learning actions could not be loaded. Retry to see required training and deadlines.",
+    "discoveryError": "Courses could not be loaded. Your filters are kept; retry safely.",
+    "uploadCaptions": "Upload WebVTT captions",
+    "captionUploadError": "Upload a valid WebVTT file smaller than 90 KB."
+  },
+  "application": {
+    "loadingPage": "Loading page…",
+    "usersCouldNotBeLoaded": "Users could not be loaded",
+    "pleaseTryAgain": "Please try again.",
+    "swipeToViewMoreColumns": "Swipe to view more columns",
+    "usersTableScrollHorizontallyToViewMoreColumns": "Users table; scroll horizontally to view more columns",
+    "analyticsCouldNotBeLoaded": "Analytics could not be loaded",
+    "lastUpdated": "Last updated",
+    "analyticsChartDataTables": "Analytics chart data tables",
+    "topCoursesByEnrollment": "Top courses by enrollment",
+    "certificatesCouldNotBeLoaded": "Certificates could not be loaded",
+    "filterCertificatesByStatus": "Filter certificates by status",
+    "browseCourses": "Browse courses",
+    "filterComplianceRecordsByEmployee": "Filter compliance records by employee",
+    "filterComplianceRecordsByCourse": "Filter compliance records by course",
+    "allCourses": "All courses",
+    "filterComplianceRecordsByDueDate": "Filter compliance records by due date",
+    "filterComplianceRecordsByType": "Filter compliance records by type",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "Compliance table; scroll horizontally to view more columns",
+    "dashboardDataCouldNotBeLoaded": "Dashboard data could not be loaded",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "Some values are unavailable. Check the backend connection and try again.",
+    "retry": "Retry",
+    "setUpYourLearningWorkspace": "Set up your learning workspace",
+    "startYourFirstCourse": "Start your first course",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "Create a course and invite learners to begin tracking activity here.",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "Browse the catalog and enroll to see progress and recommendations.",
+    "createYourFirstCourse": "Create your first course",
+    "inviteLearners": "Invite learners",
+    "createACourse": "Create a course",
+    "findACourse": "Find a course",
+    "leaderboardCouldNotBeLoaded": "Leaderboard could not be loaded",
+    "searchLeaderboard": "Search leaderboard",
+    "searchLearners": "Search learners",
+    "filterLeaderboardStandings": "Filter leaderboard standings",
+    "allStandings": "All standings",
+    "top10": "Top 10",
+    "activeStreak": "Active streak",
+    "searchLiveTraining": "Search live training",
+    "searchSessionsInstructorsOrLocations": "Search sessions, instructors, or locations",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "Failed to load learning paths. Please try again later.",
+    "allDifficulties": "All Difficulties",
+    "noLearningPathsFound": "No learning paths found.",
+    "noDescriptionAvailable": "No description available.",
+    "learningPathsCouldNotBeLoaded": "Learning paths could not be loaded",
+    "searchQuizzes": "Search quizzes",
+    "filterQuizzesByCourse": "Filter quizzes by course",
+    "filterQuizzesByType": "Filter quizzes by type",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "Quiz management table; scroll horizontally to view more columns",
+    "chapters": "Chapters ({{count}})",
+    "pageErrorTitle": "This page could not be displayed",
+    "pageErrorBody": "An unexpected page error occurred. Try again or return to the dashboard.",
+    "backendUnavailable": "The LMS could not be reached. Check your connection and try again.",
+    "httpError": "The request could not be completed (HTTP {{status}}). Try again.",
+    "sessionExpired": "Your session has expired. Sign in again.",
+    "accessDenied": "You do not have permission to perform this action.",
+    "productTitle": "Learning Management System",
+    "courseLearning": "Course Learning",
+    "liveTrainingSession": "Live Training Session",
+    "stars": "{{count}} stars",
+    "minuteShort": "{{count}} min",
+    "hourShort": "{{count}} h",
+    "skillSearch": "Search by skill",
+    "languageSelection": "Language selection",
+    "routeLearningPath": "Learning Path",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars"
   }
 }
