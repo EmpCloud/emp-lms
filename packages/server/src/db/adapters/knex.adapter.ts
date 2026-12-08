@@ -349,7 +349,19 @@ export class KnexAdapter implements IDBAdapter {
   async transaction<T>(fn: (trx: TransactionContext) => Promise<T>): Promise<T> {
     const db = this.getDb();
     return db.transaction(async (trx) => {
-      const ctx: TransactionContext = {
+      const ctx = {
+        findOne: async <R>(table: string, where: Record<string, any>, options?: { forUpdate?: boolean }): Promise<R | null> => {
+          const query = trx(table).where(keysToSnake(where));
+          if (options?.forUpdate) query.forUpdate();
+          const row = await query.first();
+          return row ? keysToCamel(row) as R : null;
+        },
+        count: async (table: string, where: Record<string, any> = {}) => {
+          const [row] = await trx(table).where(keysToSnake(where)).count("* as count");
+          return Number(row.count);
+        },
+        delete: async (table: string, id: string) => (await trx(table).where({ id }).del()) > 0,
+        deleteMany: async (table: string, where: Record<string, any>) => await trx(table).where(keysToSnake(where)).del(),
         commit: async () => { await trx.commit(); },
         rollback: async () => { await trx.rollback(); },
       };

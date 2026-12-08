@@ -579,7 +579,7 @@ export async function checkOverdue(orgId: number) {
   const overdueRecords = await db.raw<any[]>(
     `SELECT id, user_id, course_id
      FROM compliance_records
-     WHERE org_id = ? AND due_date < ? AND status NOT IN ('completed')`,
+     WHERE org_id = ? AND due_date < ? AND status IN ('not_started', 'in_progress')`,
     [orgId, now]
   );
 

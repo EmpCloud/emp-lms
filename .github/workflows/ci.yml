@@ -13,6 +13,65 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scheduled-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: integration-only
+        ports: [3306:3306]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pintegration-only"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: integration-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @emp-lms/server exec vitest run src/jobs/queue.test.ts
+      - run: pnpm --filter @emp-lms/server test:jobs:integration
+
+  # Informational until inherited failures are repaired. This is not a release gate.
+  server-regression-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Report full server regression debt
+        id: regression
+        continue-on-error: true
+        run: pnpm --filter @emp-lms/server exec vitest run --reporter=default --reporter=json --outputFile=../../server-regression.json
+      - name: Publish regression status
+        if: always()
+        env:
+          OUTCOME: ${{ steps.regression.outcome }}
+        run: echo "Full server regression outcome is $OUTCOME. This informational check does not certify release readiness." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-regression-baseline
+          path: server-regression.json
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20

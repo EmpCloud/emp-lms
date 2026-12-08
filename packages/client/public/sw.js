@@ -1,6 +1,5 @@
-const CACHE_VERSION = 'emp-lms-v1';
+const CACHE_VERSION = 'emp-lms-v2';
 const APP_SHELL_CACHE = `app-shell-${CACHE_VERSION}`;
-const API_CACHE = `api-${CACHE_VERSION}`;
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 
 const APP_SHELL_URLS = [
@@ -22,7 +21,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== APP_SHELL_CACHE && key !== API_CACHE && key !== STATIC_CACHE)
+          .filter((key) => /^(app-shell|api|static)-emp-lms-/.test(key) && key !== APP_SHELL_CACHE && key !== STATIC_CACHE)
           .map((key) => caches.delete(key))
       )
     )
@@ -38,18 +37,12 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (request.method !== 'GET') return;
 
-  // API requests: network-first strategy
-  if (url.pathname.startsWith('/api/courses') || url.pathname.startsWith('/api/enrollments')) {
-    event.respondWith(networkFirst(request, API_CACHE));
-    return;
-  }
+  // Never cache API responses, uploads, or external resources. In particular,
+  // /api/v1/* contains authenticated, tenant-specific learning data.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/')) return;
 
-  // Static assets (images, fonts, CSS, JS bundles): cache-first strategy
-  if (
-    request.destination === 'image' ||
-    request.destination === 'font' ||
-    url.pathname.match(/\.(css|js|woff2?|ttf|eot|svg|png|jpg|jpeg|gif|webp|ico)$/)
-  ) {
+  // Only build assets are shared safely between signed-in users.
+  if (url.pathname.startsWith('/assets/')) {
     event.respondWith(cacheFirst(request, STATIC_CACHE));
     return;
   }
@@ -67,7 +60,8 @@ async function networkFirst(request, cacheName) {
     const response = await fetch(request);
     if (response.ok) {
       const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
+      // Store the shell under a fixed key, never a navigation URL containing SSO tokens.
+      await cache.put('/index.html', response.clone());
     }
     return response;
   } catch {

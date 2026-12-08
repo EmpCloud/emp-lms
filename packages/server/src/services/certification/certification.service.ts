@@ -4,7 +4,7 @@
 // and template management.
 // ============================================================================
 
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import path from "path";
 import fs from "fs";
 import Handlebars from "handlebars";
@@ -458,6 +458,39 @@ export async function renewCertificate(orgId: number, certificateId: string) {
 // ---------------------------------------------------------------------------
 // Expiration Check
 // ---------------------------------------------------------------------------
+
+// Scheduled maintenance is separate from the read-only expiring-certificate API.
+// Deterministic notification IDs make retries safe after a status update succeeds.
+export async function processCertificateExpiry(orgId: number) {
+  const db = getDB();
+  const now = new Date();
+  const horizon = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const certificates = await db.raw<any[]>(
+    `SELECT id, user_id, course_id, expires_at, status FROM certificates
+     WHERE org_id = ? AND expires_at IS NOT NULL
+       AND ((status = 'active' AND expires_at <= ?) OR (status = 'expired' AND expires_at <= ?))`,
+    [orgId, horizon, now],
+  );
+  for (const certificate of certificates) {
+    const expired = new Date(certificate.expires_at).getTime() <= now.getTime();
+    if (expired && certificate.status === "active") {
+      await db.raw("UPDATE certificates SET status = 'expired', updated_at = NOW() WHERE id = ? AND org_id = ? AND status = 'active'", [certificate.id, orgId]);
+    }
+    const type = expired ? "certificate_expired" : "certificate_expiring";
+      const expiryDate = new Date(certificate.expires_at).toISOString();
+      const notificationId = uuidv5(`${orgId}:${certificate.id}:${type}:${expiryDate}`, uuidv5.URL);
+    await db.raw(
+      `INSERT INTO notifications (id, org_id, user_id, type, title, message, reference_id, reference_type, is_read)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'certificate', false)
+       ON DUPLICATE KEY UPDATE id = id`,
+      [notificationId, orgId, certificate.user_id, type,
+        expired ? "Certificate expired" : "Certificate expiring soon",
+        `Certificate ${certificate.id} ${expired ? "expired" : "expires"} on ${new Date(certificate.expires_at).toISOString().slice(0, 10)}.`,
+        certificate.id],
+    );
+  }
+  return { processed: certificates.length };
+}
 
 export async function checkExpiringCertificates(orgId: number) {
   const db = getDB();
