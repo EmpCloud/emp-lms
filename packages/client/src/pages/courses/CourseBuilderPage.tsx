@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -401,8 +402,7 @@ function ModuleSection({
     },
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.updateModuleFailed"),
+        localizedError(err, t("courseBuilder.updateModuleFailed")),
       ),
   });
 
@@ -414,8 +414,7 @@ function ModuleSection({
     },
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.deleteModuleFailed"),
+        localizedError(err, t("courseBuilder.deleteModuleFailed")),
       ),
   });
 
@@ -433,8 +432,7 @@ function ModuleSection({
     },
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.addLessonFailed"),
+        localizedError(err, t("courseBuilder.addLessonFailed")),
       ),
   });
 
@@ -448,8 +446,7 @@ function ModuleSection({
     },
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.updateLessonFailed"),
+        localizedError(err, t("courseBuilder.updateLessonFailed")),
       ),
   });
 
@@ -461,8 +458,7 @@ function ModuleSection({
     },
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.deleteLessonFailed"),
+        localizedError(err, t("courseBuilder.deleteLessonFailed")),
       ),
   });
 
@@ -475,8 +471,7 @@ function ModuleSection({
     onSuccess: () => invalidate(),
     onError: (err: any) =>
       toast.error(
-        err?.response?.data?.error?.message ||
-          t("courseBuilder.reorderLessonsFailed"),
+        localizedError(err, t("courseBuilder.reorderLessonsFailed")),
       ),
   });
 

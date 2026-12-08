@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -106,7 +107,7 @@ export default function ILTPage() {
         toast.success(t("ilt.registeredSuccess"));
         queryClient.invalidateQueries({ queryKey: ["ilt"] });
       } else {
-        toast.error(res.error?.message ?? t("ilt.registrationFailed"));
+        toast.error(localizedError(res, t("ilt.registrationFailed")));
       }
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t("ilt.registrationFailed")));
@@ -140,9 +141,9 @@ export default function ILTPage() {
       </div>
 
       <label className="relative block max-w-md">
-        <span className="sr-only">Search live training</span>
+        <span className="sr-only">{t("application.searchLiveTraining")}</span>
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search sessions, instructors, or locations" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("application.searchSessionsInstructorsOrLocations")} className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" />
       </label>
 
       {/* Tabs */}

@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { useMyEnrollments, useMyLearningSummary } from "@/api/hooks";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatNumber, formatPercent } from "@/lib/utils";
 import Pagination from "@/components/Pagination";
 
 type Tab = "in-progress" | "completed" | "all";
@@ -148,7 +148,7 @@ export default function MyLearningPage() {
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/50">
           <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">
-            {summary.isError ? "\u2014" : inProgressCount}
+            {summary.isError ? "\u2014" : formatNumber(inProgressCount)}
           </p>
           <p className="text-sm text-gray-500">
             {t("myLearning.tabInProgress")}
@@ -157,7 +157,7 @@ export default function MyLearningPage() {
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
           <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">
-            {summary.isError ? "\u2014" : completedCount}
+            {summary.isError ? "\u2014" : formatNumber(completedCount)}
           </p>
           <p className="text-sm text-gray-500">
             {t("myLearning.tabCompleted")}
@@ -166,7 +166,7 @@ export default function MyLearningPage() {
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/50">
           <Library className="h-5 w-5 text-indigo-600 dark:text-indigo-300" />
           <p className="mt-3 text-2xl font-bold text-gray-900">
-            {summary.isError ? "\u2014" : `${averageProgress}%`}
+            {summary.isError ? "\u2014" : formatPercent(averageProgress)}
           </p>
           <p className="text-sm text-gray-500">
             {t("myLearning.averageProgress")}
@@ -269,7 +269,7 @@ export default function MyLearningPage() {
                       {t("myLearning.progress")}
                     </span>
                     <span className="font-medium text-gray-900">
-                      {progress}%
+                      {formatPercent(progress)}
                     </span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">

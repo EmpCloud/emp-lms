@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { resolveLanguage } from "@/lib/locale";
 import { Globe } from "lucide-react";
 
 const LANGUAGES = [
@@ -19,7 +20,7 @@ export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentLang = LANGUAGES.find((l) => l.code === i18n.language) || LANGUAGES[0];
+  const currentLang = LANGUAGES.find((l) => l.code === resolveLanguage(i18n.language)) || LANGUAGES[0];
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -52,13 +53,16 @@ export default function LanguageSwitcher() {
       </button>
 
       {open && (
-        <div className="lms-language-menu absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden py-1">
+        <div role="menu" aria-label={t("application.languageSelection")} className="lms-language-menu absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden py-1">
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
+              role="menuitemradio"
+              aria-checked={resolveLanguage(i18n.language) === lang.code}
+              lang={lang.code}
               onClick={() => handleChange(lang.code)}
               className={`lms-language-option w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-gray-50 transition-colors ${
-                i18n.language === lang.code
+                resolveLanguage(i18n.language) === lang.code
                   ? "bg-brand-50 text-brand-700 font-medium"
                   : "text-gray-700"
               }`}

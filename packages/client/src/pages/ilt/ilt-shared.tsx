@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 // ============================================================================
 // Shared ILT helpers: session normalization, status badges, confirm modal,
 // and the create/edit session form modal (used by ILTPage + detail page).
@@ -67,9 +68,7 @@ export function isSessionFull(s: Pick<IltSession, "maxAttendees" | "enrolledCoun
 /** Extract a server error message from a thrown axios error. */
 export function apiErrorMessage(err: any, fallback: string): string {
   return (
-    err?.response?.data?.error?.message ??
-    err?.error?.message ??
-    fallback
+    localizedError(err, fallback)
   );
 }
 
@@ -380,7 +379,7 @@ export function SessionFormModal({
         onSaved();
         onClose();
       } else {
-        setError(res.error?.message ?? t("ilt.saveFailed"));
+        setError(localizedError(res, t("ilt.saveFailed")));
       }
     } catch (err: any) {
       setError(apiErrorMessage(err, t("ilt.saveFailed")));

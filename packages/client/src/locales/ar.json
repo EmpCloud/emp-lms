@@ -50,7 +50,8 @@
     "review": "مراجعة",
     "cancelInvitationTooltip": "إلغاء هذه الدعوة وإزالة المستخدم غير المُفعّل",
     "retry": "إعادة المحاولة",
-    "saved": "تم الحفظ"
+    "saved": "تم الحفظ",
+    "saving": "جارٍ الحفظ…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -92,17 +93,18 @@
     "super_admin": "مدير عام"
   },
   "theme": {
-    "colorTheme": "سمة اللون",
+    "colorTheme": "سمة الألوان",
     "useLight": "استخدام السمة الفاتحة",
     "useDark": "استخدام السمة الداكنة",
     "useSystem": "استخدام سمة النظام"
   },
   "pagination": {
-    "label": "ترقيم الصفحات",
-    "showing": "عرض {{first}}–{{last}} من {{total}}",
-    "rowsPerPage": "صفوف لكل صفحة",
+    "label": "التنقل بين الصفحات",
+    "showing": "{{first}}–{{last}} من {{total}}",
+    "rowsPerPage": "الصفوف في الصفحة",
     "previous": "السابق",
-    "next": "التالي"
+    "next": "التالي",
+    "page": "الصفحة {{count}}"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -150,16 +152,16 @@
     "courseCompletionsByMonth": "الدورات المكتملة حسب الشهر",
     "monthlyCompletionBreakdown": "تفصيل الإكمال الشهري",
     "courseProgressBreakdown": "تفصيل تقدم الدورات",
-    "monthlyCompletionCounts": "أعداد إكمال الدورات الشهرية",
-    "courseProgressPercentages": "نسب تقدم الدورة",
+    "monthlyCompletionCounts": "عدد الدورات المكتملة شهريًا",
+    "courseProgressPercentages": "نسب التقدم في الدورات",
     "courseOrPeriod": "الدورة أو الفترة",
     "completions": "مرات الإكمال",
     "previous": "السابق",
     "next": "التالي",
     "monthlyCompletionDescription": "عدد الدورات المكتملة كل شهر، وليس نسبة الإكمال.",
     "courseProgressDescription": "نسبة تقدم كل دورة خلال الفترة المحددة.",
-    "filtersAria": "مرشحات لوحة المعلومات",
-    "activityFilterAria": "تصفية النشاط الحديث حسب الحالة",
+    "filtersAria": "عوامل تصفية لوحة المعلومات",
+    "activityFilterAria": "تصفية النشاط الأخير حسب الحالة",
     "previousActivityPage": "صفحة النشاط السابقة",
     "nextActivityPage": "صفحة النشاط التالية",
     "workspace": "مساحة التعلم",
@@ -168,7 +170,13 @@
     "averageValue": "المتوسط: {{value}}",
     "completionChange": "{{value}} إكمال مقارنة بالفترة السابقة",
     "pointChange": "{{value}} نقطة مقارنة بالفترة السابقة",
-    "periodComparison": "يقارن النصف الثاني من الفترة المحددة بالنصف الأول"
+    "periodComparison": "يقارن النصف الثاني من الفترة المحددة بالنصف الأول",
+    "streakDays_zero": "{{count}} يوم",
+    "streakDays_two": "{{count}} يومان",
+    "streakDays_few": "{{count}} أيام",
+    "streakDays_many": "{{count}} يومًا",
+    "moveCardUp": "نقل {{title}} إلى الأعلى",
+    "moveCardDown": "نقل {{title}} إلى الأسفل"
   },
   "myLearning": {
     "title": "تعلّمي",
@@ -213,8 +221,11 @@
     "difficulty": {
       "beginner": "مبتدئ",
       "intermediate": "متوسط",
-      "advanced": "متقدم"
-    }
+      "advanced": "متقدم",
+      "expert": "خبير"
+    },
+    "viewCourse": "عرض الدورة",
+    "notAssigned": "غير معيّن"
   },
   "leaderboard": {
     "title": "لوحة المتصدرين",
@@ -233,7 +244,11 @@
     "emptyTitle": "لا توجد بيانات لوحة متصدرين بعد",
     "emptyBody": "ابدأ التعلم لتظهر في لوحة المتصدرين!",
     "you": "(أنت)",
-    "streakShort": "{{count}} ي"
+    "streakShort": "{{count}} ي",
+    "streakDays_zero": "{{count}} يوم",
+    "streakDays_two": "{{count}} يومان",
+    "streakDays_few": "{{count}} أيام",
+    "streakDays_many": "{{count}} يومًا"
   },
   "learningPaths": {
     "title": "مسارات التعلم",
@@ -249,7 +264,7 @@
     "required": "مطلوب",
     "noDescription": "لا يوجد وصف",
     "coursesCount_one": "{{count}} دورة",
-    "coursesCount_other": "{{count}} دورات",
+    "coursesCount_other": "{{count}} دورة",
     "completed": "مكتمل",
     "inProgress": "قيد التقدم",
     "review": "مراجعة",
@@ -299,7 +314,16 @@
       "draft": "مسودة",
       "published": "منشور",
       "archived": "مؤرشف"
-    }
+    },
+    "deleted": "تم حذف مسار التعلم",
+    "deleteFailed": "تعذر حذف مسار التعلم",
+    "deletePath": "حذف مسار التعلم؟",
+    "deleteConfirmation": "هل تريد حذف «{{title}}» وسجلات التسجيل في المسار نهائيًا؟ ستبقى الدورات. لا يمكن التراجع عن ذلك.",
+    "deleteNamedPath": "حذف {{title}}",
+    "coursesCount_zero": "{{count}} دورة",
+    "coursesCount_two": "{{count}} دورتان",
+    "coursesCount_few": "{{count}} دورات",
+    "coursesCount_many": "{{count}} دورة"
   },
   "analytics": {
     "accessRestricted": "الوصول مقيّد",
@@ -346,7 +370,15 @@
     "enrollSuccess_one": "تم تسجيل {{count}} مستخدم بنجاح",
     "enrollSuccess_other": "تم تسجيل {{count}} مستخدم بنجاح",
     "enrollFailed": "فشل التسجيل الجماعي",
-    "enrollRequestFailed": "فشل طلب التسجيل الجماعي"
+    "enrollRequestFailed": "فشل طلب التسجيل الجماعي",
+    "userCount_zero": "{{count}} مستخدم",
+    "userCount_two": "{{count}} مستخدمان",
+    "userCount_few": "{{count}} مستخدمين",
+    "userCount_many": "{{count}} مستخدمًا",
+    "enrollSuccess_zero": "تم تسجيل {{count}} مستخدم بنجاح",
+    "enrollSuccess_two": "تم تسجيل {{count}} مستخدمَين بنجاح",
+    "enrollSuccess_few": "تم تسجيل {{count}} مستخدمين بنجاح",
+    "enrollSuccess_many": "تم تسجيل {{count}} مستخدمًا بنجاح"
   },
   "certifications": {
     "title": "الشهادات",
@@ -379,13 +411,16 @@
       "active": "نشط",
       "expired": "منتهي",
       "revoked": "ملغى"
-    }
+    },
+    "certsIssued_zero": "تم إصدار {{count}} شهادة في مؤسستك",
+    "certsIssued_two": "تم إصدار {{count}} شهادتين في مؤسستك",
+    "certsIssued_few": "تم إصدار {{count}} شهادات في مؤسستك",
+    "certsIssued_many": "تم إصدار {{count}} شهادة في مؤسستك"
   },
   "courseDetail": {
     "backToCourses": "العودة إلى الدورات",
     "courseNotFound": "الدورة غير موجودة.",
     "instructorFallback": "المدرب",
-    "notAssigned": "غير معيّن",
     "progress": "التقدم",
     "continueLearning": "متابعة التعلم",
     "enrolling": "جارٍ التسجيل...",
@@ -410,11 +445,11 @@
     "noModules": "لا توجد وحدات متاحة بعد.",
     "noLessons": "لا توجد دروس في هذه الوحدة.",
     "lessonCount_one": "{{count}} درس",
-    "lessonCount_other": "{{count}} دروس",
+    "lessonCount_other": "{{count}} درس",
     "ratingCount_one": "{{count}} تقييم",
-    "ratingCount_other": "{{count}} تقييمات",
+    "ratingCount_other": "{{count}} تقييم",
     "questionCount_one": "{{count}} سؤال",
-    "questionCount_other": "{{count}} أسئلة",
+    "questionCount_other": "{{count}} سؤال",
     "minutesShort": "{{count}} دقيقة",
     "start": "ابدأ",
     "noQuizzes": "لا توجد اختبارات لهذه الدورة.",
@@ -437,7 +472,25 @@
       "draft": "مسودة",
       "published": "منشور",
       "archived": "مؤرشف"
-    }
+    },
+    "ratingSubmitted": "تم إرسال التقييم",
+    "ratingFailed": "تعذر إرسال التقييم",
+    "startDiscussion": "بدء نقاش",
+    "rateCourse": "تقييم هذه الدورة",
+    "ratingReview": "مراجعة (اختياري)",
+    "submitRating": "إرسال التقييم",
+    "lessonCount_zero": "{{count}} درس",
+    "lessonCount_two": "{{count}} درسان",
+    "lessonCount_few": "{{count}} دروس",
+    "lessonCount_many": "{{count}} درسًا",
+    "ratingCount_zero": "{{count}} تقييم",
+    "ratingCount_two": "{{count}} تقييمان",
+    "ratingCount_few": "{{count}} تقييمات",
+    "ratingCount_many": "{{count}} تقييمًا",
+    "questionCount_zero": "{{count}} سؤال",
+    "questionCount_two": "{{count}} سؤالان",
+    "questionCount_few": "{{count}} أسئلة",
+    "questionCount_many": "{{count}} سؤالًا"
   },
   "courseForm": {
     "validation": {
@@ -544,7 +597,7 @@
     "unknownAuthor": "غير معروف",
     "pageInfo": "الصفحة {{page}} من {{total}}",
     "replyCount_one": "{{count}} رد",
-    "replyCount_other": "{{count}} ردود",
+    "replyCount_other": "{{count}} رد",
     "discussionCreated": "تم إنشاء المناقشة",
     "createFailed": "فشل إنشاء المناقشة",
     "replyPosted": "تم نشر الرد",
@@ -559,7 +612,11 @@
     "deleteFailed": "فشل حذف المناقشة",
     "confirmDeleteReply": "حذف هذا الرد؟",
     "replyDeleted": "تم حذف الرد",
-    "deleteReplyFailed": "فشل حذف الرد"
+    "deleteReplyFailed": "فشل حذف الرد",
+    "replyCount_zero": "{{count}} رد",
+    "replyCount_two": "{{count}} ردّان",
+    "replyCount_few": "{{count}} ردود",
+    "replyCount_many": "{{count}} ردًا"
   },
   "learnerRuntime": {
     "failedToLoad": "تعذّر تحميل الدورة.",
@@ -669,7 +726,7 @@
       "editCategory": "تعديل الفئة",
       "deleteCategory": "حذف الفئة",
       "courseCount_one": "{{count}} دورة",
-      "courseCount_other": "{{count}} دورات",
+      "courseCount_other": "{{count}} دورة",
       "nameRequired": "اسم الفئة مطلوب",
       "created": "تم إنشاء الفئة",
       "createFailed": "فشل إنشاء الفئة",
@@ -679,11 +736,23 @@
       "deleteFailed": "فشل حذف الفئة",
       "deleteTitle": "حذف «{{name}}»؟",
       "deleteBodyWithCourses_one": "{{count}} دورة تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
-      "deleteBodyWithCourses_other": "{{count}} دورات تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
+      "deleteBodyWithCourses_other": "{{count}} دورة تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
       "deleteBodyNoCourses": "لا تحتوي هذه الفئة على أي دورات. لا يمكن التراجع عن هذا الإجراء.",
       "movedToParent": "سيتم نقلها إلى الفئة الأصلية.",
-      "leftUncategorized": "سيتم تركها غير مصنّفة."
-    }
+      "leftUncategorized": "سيتم تركها غير مصنّفة.",
+      "courseCount_zero": "{{count}} دورة",
+      "courseCount_two": "{{count}} دورتان",
+      "courseCount_few": "{{count}} دورات",
+      "courseCount_many": "{{count}} دورة",
+      "deleteBodyWithCourses_zero": "{{count}} دورة تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
+      "deleteBodyWithCourses_two": "{{count}} دورتان تستخدمان هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
+      "deleteBodyWithCourses_few": "{{count}} دورات تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء.",
+      "deleteBodyWithCourses_many": "{{count}} دورة تستخدم هذه الفئة حاليًا. {{consequence}} لا يمكن التراجع عن هذا الإجراء."
+    },
+    "loadFailed": "تعذر تحميل التفضيلات",
+    "loadBeforeSave": "تعذر تحميل التفضيلات. أعد المحاولة قبل الحفظ.",
+    "unsavedHint": "لديك تغييرات غير محفوظة.",
+    "savedHint": "تفضيلاتك محدّثة."
   },
   "auth": {
     "brandTagline": "عزّز التعلّم والتطوير",
@@ -819,7 +888,8 @@
     "done": "تم",
     "seeAbove": "انظر أعلاه",
     "start": "ابدأ",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "statusFilterLabel": "تصفية تدريبات الامتثال الخاصة بي حسب الحالة"
   },
   "courseBuilder": {
     "titleLabel": "العنوان",
@@ -848,7 +918,7 @@
     "alreadyAtBottom": "بالفعل في الأسفل",
     "modulePrefix": "الوحدة {{num}}: {{title}}",
     "lessonCount_one": "{{count}} درس",
-    "lessonCount_other": "{{count}} دروس",
+    "lessonCount_other": "{{count}} درس",
     "minutesShort": "{{count}} دقيقة",
     "confirmDeleteModule": "حذف الوحدة \"{{title}}\" وجميع دروسها؟ لا يمكن التراجع عن هذا الإجراء.",
     "confirmDeleteLesson": "حذف الدرس \"{{title}}\"؟ لا يمكن التراجع عن هذا الإجراء.",
@@ -890,7 +960,11 @@
       "scorm": "SCORM",
       "link": "رابط",
       "embed": "تضمين"
-    }
+    },
+    "lessonCount_zero": "{{count}} درس",
+    "lessonCount_two": "{{count}} درسان",
+    "lessonCount_few": "{{count}} دروس",
+    "lessonCount_many": "{{count}} درسًا"
   },
   "ilt": {
     "title": "تدريب بقيادة مدرب",
@@ -986,9 +1060,9 @@
     "backToPaths": "العودة إلى مسارات التعلم",
     "required": "مطلوب",
     "coursesCount_one": "{{count}} دورة",
-    "coursesCount_other": "{{count}} دورات",
+    "coursesCount_other": "{{count}} دورة",
     "enrolledCount_one": "{{count}} مسجّل",
-    "enrolledCount_other": "{{count}} مسجّلين",
+    "enrolledCount_other": "{{count}} مسجّل",
     "durationHours": "{{hours}} س",
     "durationMinutes": "{{minutes}} د",
     "enrollInPath": "التسجيل في المسار",
@@ -1016,7 +1090,15 @@
       "review": "مراجعة",
       "continue": "متابعة",
       "start": "ابدأ"
-    }
+    },
+    "coursesCount_zero": "{{count}} دورة",
+    "coursesCount_two": "{{count}} دورتان",
+    "coursesCount_few": "{{count}} دورات",
+    "coursesCount_many": "{{count}} دورة",
+    "enrolledCount_zero": "{{count}} مسجّل",
+    "enrolledCount_two": "{{count}} مسجّلان",
+    "enrolledCount_few": "{{count}} مسجّلين",
+    "enrolledCount_many": "{{count}} مسجّلًا"
   },
   "misc": {
     "notFoundTitle": "الصفحة غير موجودة",
@@ -1051,11 +1133,17 @@
     "submitQuizConfirm": "إرسال الاختبار؟",
     "answeredOfTotalQuestions": "لقد أجبت عن {{answered}} من {{total}} سؤالاً.",
     "unanswered_one": "{{count}} سؤال بدون إجابة.",
-    "unanswered_other": "{{count}} أسئلة بدون إجابة.",
+    "unanswered_other": "{{count}} سؤال بدون إجابة.",
     "boolean": {
       "true": "صحيح",
       "false": "خطأ"
-    }
+    },
+    "attemptLimitReached": "تم بلوغ الحد الأقصى للمحاولات",
+    "attemptLimitBody": "لقد استخدمت جميع المحاولات المسموح بها لهذا الاختبار وعددها {{count}}.",
+    "unanswered_zero": "{{count}} سؤال بدون إجابة.",
+    "unanswered_two": "{{count}} سؤالان بدون إجابة.",
+    "unanswered_few": "{{count}} أسئلة بدون إجابة.",
+    "unanswered_many": "{{count}} سؤالًا بدون إجابة."
   },
   "quizzes": {
     "title": "إدارة الاختبارات",
@@ -1087,7 +1175,7 @@
     "deleteQuestionConfirmBody": "سيتم حذف \"{{text}}\" نهائيًا من الاختبار. لا يمكن التراجع عن هذا الإجراء.",
     "explanationWithText": "الشرح: {{text}}",
     "points_one": "{{count}} نقطة",
-    "points_other": "{{count}} نقاط",
+    "points_other": "{{count}} نقطة",
     "trueLabel": "صحيح",
     "falseLabel": "خطأ",
     "table": {
@@ -1169,7 +1257,11 @@
       "provideAnswer": "قدّم نص الإجابة المقبولة.",
       "questionTextRequired": "نص السؤال مطلوب.",
       "pointsInvalid": "يجب أن تكون النقاط عددًا صحيحًا من 0 أو أكثر."
-    }
+    },
+    "points_zero": "{{count}} نقطة",
+    "points_two": "{{count}} نقطتان",
+    "points_few": "{{count}} نقاط",
+    "points_many": "{{count}} نقطة"
   },
   "scorm": {
     "defaultTitle": "محتوى SCORM",
@@ -1192,7 +1284,11 @@
     "noUsers": "لم يتم العثور على مستخدمين.",
     "you": "(أنت)",
     "showingCount_one": "عرض {{count}} مستخدم",
-    "showingCount_other": "عرض {{count}} مستخدم"
+    "showingCount_other": "عرض {{count}} مستخدم",
+    "showingCount_zero": "عرض {{count}} مستخدم",
+    "showingCount_two": "عرض {{count}} مستخدمَين",
+    "showingCount_few": "عرض {{count}} مستخدمين",
+    "showingCount_many": "عرض {{count}} مستخدمًا"
   },
   "certificate": {
     "download": "تنزيل",
@@ -1269,5 +1365,76 @@
     "discoveryError": "تعذر تحميل الدورات. تم الاحتفاظ بعوامل التصفية؛ أعد المحاولة.",
     "uploadCaptions": "رفع ترجمة WebVTT",
     "captionUploadError": "ارفع ملف WebVTT صالحًا أصغر من 90 كيلوبايت."
+  },
+  "application": {
+    "loadingPage": "جارٍ تحميل الصفحة…",
+    "usersCouldNotBeLoaded": "تعذر تحميل المستخدمين",
+    "pleaseTryAgain": "يرجى المحاولة مجددًا.",
+    "swipeToViewMoreColumns": "اسحب لعرض المزيد من الأعمدة",
+    "usersTableScrollHorizontallyToViewMoreColumns": "جدول المستخدمين؛ مرر أفقيًا لعرض المزيد من الأعمدة",
+    "analyticsCouldNotBeLoaded": "تعذر تحميل التحليلات",
+    "lastUpdated": "آخر تحديث",
+    "analyticsChartDataTables": "جداول بيانات مخططات التحليل",
+    "topCoursesByEnrollment": "الدورات الأكثر تسجيلًا",
+    "certificatesCouldNotBeLoaded": "تعذر تحميل الشهادات",
+    "filterCertificatesByStatus": "تصفية الشهادات حسب الحالة",
+    "browseCourses": "تصفح الدورات",
+    "filterComplianceRecordsByEmployee": "تصفية سجلات الامتثال حسب الموظف",
+    "filterComplianceRecordsByCourse": "تصفية سجلات الامتثال حسب الدورة",
+    "allCourses": "جميع الدورات",
+    "filterComplianceRecordsByDueDate": "تصفية سجلات الامتثال حسب تاريخ الاستحقاق",
+    "filterComplianceRecordsByType": "تصفية سجلات الامتثال حسب النوع",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "جدول الامتثال؛ مرر أفقيًا لعرض المزيد من الأعمدة",
+    "dashboardDataCouldNotBeLoaded": "تعذر تحميل بيانات لوحة المعلومات",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "بعض القيم غير متاحة. تحقق من الاتصال بالخادم وحاول مجددًا.",
+    "retry": "إعادة المحاولة",
+    "setUpYourLearningWorkspace": "إعداد مساحة التعلم",
+    "startYourFirstCourse": "ابدأ دورتك الأولى",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "أنشئ دورة وادعُ المتعلمين لبدء متابعة النشاط هنا.",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "تصفح الكتالوج وسجل للاطلاع على التقدم والتوصيات.",
+    "createYourFirstCourse": "أنشئ دورتك الأولى",
+    "inviteLearners": "دعوة المتعلمين",
+    "createACourse": "إنشاء دورة",
+    "findACourse": "البحث عن دورة",
+    "leaderboardCouldNotBeLoaded": "تعذر تحميل لوحة المتصدرين",
+    "searchLeaderboard": "البحث في لوحة المتصدرين",
+    "searchLearners": "البحث عن المتعلمين",
+    "filterLeaderboardStandings": "تصفية الترتيب",
+    "allStandings": "جميع المراكز",
+    "top10": "أفضل 10",
+    "activeStreak": "سلسلة مستمرة",
+    "searchLiveTraining": "البحث عن التدريب المباشر",
+    "searchSessionsInstructorsOrLocations": "البحث عن جلسات أو مدربين أو مواقع",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "تعذر تحميل مسارات التعلم. يرجى المحاولة لاحقًا.",
+    "allDifficulties": "جميع المستويات",
+    "noLearningPathsFound": "لم يتم العثور على مسارات تعلم.",
+    "noDescriptionAvailable": "لا يوجد وصف متاح.",
+    "learningPathsCouldNotBeLoaded": "تعذر تحميل مسارات التعلم",
+    "searchQuizzes": "البحث عن الاختبارات",
+    "filterQuizzesByCourse": "تصفية الاختبارات حسب الدورة",
+    "filterQuizzesByType": "تصفية الاختبارات حسب النوع",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "جدول إدارة الاختبارات؛ مرر أفقيًا لعرض المزيد من الأعمدة",
+    "chapters": "الفصول ({{count}})",
+    "pageErrorTitle": "تعذر عرض هذه الصفحة",
+    "pageErrorBody": "حدث خطأ غير متوقع. حاول مجددًا أو عد إلى لوحة المعلومات.",
+    "backendUnavailable": "تعذر الاتصال بنظام التعلم. تحقق من اتصالك وحاول مجددًا.",
+    "httpError": "تعذر إكمال الطلب (HTTP {{status}}). حاول مجددًا.",
+    "sessionExpired": "انتهت جلستك. سجّل الدخول مجددًا.",
+    "accessDenied": "ليس لديك إذن لتنفيذ هذا الإجراء.",
+    "productTitle": "نظام إدارة التعلم",
+    "courseLearning": "تعلم الدورة",
+    "liveTrainingSession": "جلسة تدريب مباشر",
+    "stars": "{{count}} نجوم",
+    "minuteShort": "{{count}} د",
+    "hourShort": "{{count}} س",
+    "skillSearch": "البحث حسب المهارة",
+    "languageSelection": "اختيار اللغة",
+    "routeLearningPath": "مسار التعلم",
+    "stars_one": "{{count}} نجمة",
+    "stars_other": "{{count}} نجمة",
+    "stars_zero": "{{count}} نجمة",
+    "stars_two": "{{count}} نجمتان",
+    "stars_few": "{{count}} نجوم",
+    "stars_many": "{{count}} نجمة"
   }
 }

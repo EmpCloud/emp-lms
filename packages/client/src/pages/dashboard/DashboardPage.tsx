@@ -27,7 +27,7 @@ import {
 } from "recharts";
 import { useTranslation } from "react-i18next";
 import { useOverviewAnalytics, useMyEnrollments, useMyCertificates, useMyPoints } from "@/api/hooks";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime, formatNumber, formatPercent } from "@/lib/utils";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 
 /* ── Skeleton ────────────────────────────────────────────────────────────── */
@@ -394,7 +394,7 @@ export default function DashboardPage() {
             </button>
             <span className="text-[11px] text-gray-500">
               {lastUpdatedAt
-                ? t("dashboard.updatedAt", { time: new Date(lastUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
+                ? t("dashboard.updatedAt", { time: formatTime(new Date(lastUpdatedAt)) })
                 : t("dashboard.notUpdatedYet")}
             </span>
           </div>
@@ -406,10 +406,9 @@ export default function DashboardPage() {
           <div className="flex gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
             <div>
-              <p className="text-sm font-semibold text-amber-900">Dashboard data could not be loaded</p>
+              <p className="text-sm font-semibold text-amber-900">{t("application.dashboardDataCouldNotBeLoaded")}</p>
               <p className="mt-0.5 text-sm text-amber-800">
-                Some values are unavailable. Check the backend connection and try again.
-              </p>
+                {t("application.someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain")}</p>
             </div>
           </div>
           <button
@@ -418,29 +417,27 @@ export default function DashboardPage() {
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
           >
             <RefreshCw className="h-4 w-4" />
-            Retry
-          </button>
+            {t("application.retry")}</button>
         </div>
       )}
 
       {!hasDataError && Number(stats.totalCourses) === 0 && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5">
           <h2 className="text-base font-semibold text-indigo-950">
-            {isAdmin ? "Set up your learning workspace" : "Start your first course"}
+            {isAdmin ? t("application.setUpYourLearningWorkspace") : t("application.startYourFirstCourse")}
           </h2>
           <p className="mt-1 text-sm text-indigo-800">
             {isAdmin
-              ? "Create a course and invite learners to begin tracking activity here."
-              : "Browse the catalog and enroll to see progress and recommendations."}
+              ? t("application.createACourseAndInviteLearnersToBeginTrackingActivityHere")
+              : t("application.browseTheCatalogAndEnrollToSeeProgressAndRecommendations")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link to={isAdmin ? "/courses/new" : "/courses"} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-              {isAdmin ? "Create your first course" : "Browse courses"}
+              {isAdmin ? t("application.createYourFirstCourse") : t("application.browseCourses")}
             </Link>
             {isAdmin && (
               <Link to="/users" className="rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
-                Invite learners
-              </Link>
+                {t("application.inviteLearners")}</Link>
             )}
           </div>
         </div>
@@ -461,8 +458,8 @@ export default function DashboardPage() {
             <li key={id} className="flex items-center gap-2 rounded-lg border border-gray-100 px-3 py-2">
               <input id={`dashboard-card-${id}`} type="checkbox" checked={!hiddenCards.includes(id)} onChange={() => setHiddenCards((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])} />
               <label htmlFor={`dashboard-card-${id}`} className="flex-1 text-sm text-gray-700">{cardLabels[id]}</label>
-              <button type="button" aria-label={`Move ${cardLabels[id]} up`} disabled={index === 0} onClick={() => moveCard(id, -1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↑</button>
-              <button type="button" aria-label={`Move ${cardLabels[id]} down`} disabled={index === cardOrder.length - 1} onClick={() => moveCard(id, 1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↓</button>
+              <button type="button" aria-label={t("dashboard.moveCardUp", { title: cardLabels[id] })} disabled={index === 0} onClick={() => moveCard(id, -1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↑</button>
+              <button type="button" aria-label={t("dashboard.moveCardDown", { title: cardLabels[id] })} disabled={index === cardOrder.length - 1} onClick={() => moveCard(id, 1)} className="rounded px-1.5 py-1 text-xs hover:bg-gray-100 disabled:opacity-30">↓</button>
             </li>
           ))}
         </ul>
@@ -559,11 +556,11 @@ export default function DashboardPage() {
                   axisLine={false}
                   tickLine={false}
                   width={40}
-                  tickFormatter={(v: number) => completionIsCount ? String(v) : `${v}%`}
+                  tickFormatter={(v: number) => completionIsCount ? formatNumber(v) : formatPercent(v)}
                 />
                 <Tooltip
                   labelFormatter={(name) => String(name)}
-                  formatter={(value: number) => [completionIsCount ? `${value} ${t("dashboard.completions")}` : `${value}%`, completionIsCount ? t("dashboard.completedCourses") : t("dashboard.completion")]}
+                  formatter={(value: number) => [completionIsCount ? `${formatNumber(value)} ${t("dashboard.completions")}` : formatPercent(value), completionIsCount ? t("dashboard.completedCourses") : t("dashboard.completion")]}
                   contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
                 />
                 <Bar
@@ -578,7 +575,7 @@ export default function DashboardPage() {
             <div className="flex h-64 flex-col items-center justify-center gap-3 text-center text-sm text-gray-400">
               <p>{t("dashboard.noCompletionData")}</p>
               <Link to={isAdmin ? "/courses/new" : "/courses"} className="font-medium text-indigo-600 hover:text-indigo-700">
-                {isAdmin ? "Create a course" : "Find a course"}
+                {isAdmin ? t("application.createACourse") : t("application.findACourse")}
               </Link>
             </div>
           )}

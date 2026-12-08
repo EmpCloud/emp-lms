@@ -50,7 +50,8 @@
     "review": "समीक्षा करें",
     "cancelInvitationTooltip": "इस निमंत्रण को रद्द करें और निष्क्रिय उपयोगकर्ता को हटाएं",
     "retry": "फिर कोशिश करें",
-    "saved": "सहेजा गया"
+    "saved": "सहेजा गया",
+    "saving": "सहेजा जा रहा है…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -94,15 +95,16 @@
   "theme": {
     "colorTheme": "रंग थीम",
     "useLight": "हल्की थीम का उपयोग करें",
-    "useDark": "डार्क थीम का उपयोग करें",
+    "useDark": "गहरी थीम का उपयोग करें",
     "useSystem": "सिस्टम थीम का उपयोग करें"
   },
   "pagination": {
-    "label": "पृष्ठांकन",
-    "showing": "{{total}} में से {{first}}–{{last}} दिखाए जा रहे हैं",
+    "label": "पृष्ठ नेविगेशन",
+    "showing": "{{total}} में से {{first}}–{{last}}",
     "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ",
     "previous": "पिछला",
-    "next": "अगला"
+    "next": "अगला",
+    "page": "पृष्ठ {{count}}"
   },
   "dashboard": {
     "title": "डैशबोर्ड",
@@ -150,9 +152,9 @@
     "courseCompletionsByMonth": "हर महीने पूर्ण किए गए पाठ्यक्रम",
     "monthlyCompletionBreakdown": "मासिक पूर्णता का विवरण",
     "courseProgressBreakdown": "पाठ्यक्रम की प्रगति का विवरण",
-    "monthlyCompletionCounts": "मासिक कोर्स पूर्णता संख्या",
-    "courseProgressPercentages": "कोर्स प्रगति प्रतिशत",
-    "courseOrPeriod": "कोर्स या अवधि",
+    "monthlyCompletionCounts": "मासिक पाठ्यक्रम पूर्णता संख्या",
+    "courseProgressPercentages": "पाठ्यक्रम प्रगति प्रतिशत",
+    "courseOrPeriod": "पाठ्यक्रम या अवधि",
     "completions": "पूर्णताएँ",
     "previous": "पिछला",
     "next": "अगला",
@@ -168,7 +170,9 @@
     "averageValue": "औसत: {{value}}",
     "completionChange": "पिछली अवधि की तुलना में {{value}} पूर्णताएँ",
     "pointChange": "पिछली अवधि की तुलना में {{value}} अंक",
-    "periodComparison": "चुनी गई अवधि के दूसरे आधे भाग की तुलना पहले आधे भाग से करता है"
+    "periodComparison": "चुनी गई अवधि के दूसरे आधे भाग की तुलना पहले आधे भाग से करता है",
+    "moveCardUp": "{{title}} ऊपर ले जाएँ",
+    "moveCardDown": "{{title}} नीचे ले जाएँ"
   },
   "myLearning": {
     "title": "मेरी शिक्षा",
@@ -214,8 +218,10 @@
     "difficulty": {
       "beginner": "शुरुआती",
       "intermediate": "मध्यवर्ती",
-      "advanced": "उन्नत"
-    }
+      "advanced": "उन्नत",
+      "expert": "विशेषज्ञ"
+    },
+    "viewCourse": "पाठ्यक्रम देखें"
   },
   "leaderboard": {
     "title": "लीडरबोर्ड",
@@ -300,7 +306,12 @@
       "draft": "ड्राफ़्ट",
       "published": "प्रकाशित",
       "archived": "संग्रहित"
-    }
+    },
+    "deleted": "शिक्षण पथ हटाया गया",
+    "deleteFailed": "शिक्षण पथ हटाया नहीं जा सका",
+    "deletePath": "शिक्षण पथ हटाएँ?",
+    "deleteConfirmation": "“{{title}}” और उसके पथ नामांकन रिकॉर्ड स्थायी रूप से हटाएँ? पाठ्यक्रम रखे जाएँगे। इसे पूर्ववत नहीं किया जा सकता।",
+    "deleteNamedPath": "{{title}} हटाएँ"
   },
   "analytics": {
     "accessRestricted": "पहुँच प्रतिबंधित",
@@ -437,7 +448,13 @@
       "draft": "ड्राफ़्ट",
       "published": "प्रकाशित",
       "archived": "संग्रहित"
-    }
+    },
+    "ratingSubmitted": "रेटिंग भेजी गई",
+    "ratingFailed": "रेटिंग भेजी नहीं जा सकी",
+    "startDiscussion": "चर्चा शुरू करें",
+    "rateCourse": "इस पाठ्यक्रम को रेट करें",
+    "ratingReview": "समीक्षा (वैकल्पिक)",
+    "submitRating": "रेटिंग भेजें"
   },
   "courseForm": {
     "validation": {
@@ -683,7 +700,11 @@
       "deleteBodyNoCourses": "इस श्रेणी में कोई पाठ्यक्रम नहीं है। यह क्रिया पूर्ववत नहीं की जा सकती।",
       "movedToParent": "उन्हें मूल श्रेणी में स्थानांतरित कर दिया जाएगा।",
       "leftUncategorized": "उन्हें अवर्गीकृत छोड़ दिया जाएगा।"
-    }
+    },
+    "loadFailed": "प्राथमिकताएँ लोड नहीं हो सकीं",
+    "loadBeforeSave": "प्राथमिकताएँ लोड नहीं हो सकीं। सहेजने से पहले फिर प्रयास करें।",
+    "unsavedHint": "आपके परिवर्तन सहेजे नहीं गए हैं।",
+    "savedHint": "आपकी प्राथमिकताएँ अद्यतन हैं।"
   },
   "auth": {
     "brandTagline": "सीखने और विकास को सशक्त बनाएं",
@@ -819,7 +840,8 @@
     "done": "पूर्ण",
     "seeAbove": "ऊपर देखें",
     "start": "शुरू करें",
-    "continue": "जारी रखें"
+    "continue": "जारी रखें",
+    "statusFilterLabel": "स्थिति के अनुसार मेरा अनुपालन प्रशिक्षण फ़िल्टर करें"
   },
   "courseBuilder": {
     "titleLabel": "शीर्षक",
@@ -1055,7 +1077,9 @@
     "boolean": {
       "true": "सही",
       "false": "गलत"
-    }
+    },
+    "attemptLimitReached": "प्रयास सीमा पूरी हो गई",
+    "attemptLimitBody": "आपने इस प्रश्नोत्तरी के सभी {{count}} अनुमत प्रयास उपयोग कर लिए हैं।"
   },
   "quizzes": {
     "title": "क्विज़ प्रबंधन",
@@ -1269,5 +1293,72 @@
     "discoveryError": "पाठ्यक्रम लोड नहीं हुए। फ़िल्टर सुरक्षित हैं; फिर कोशिश करें।",
     "uploadCaptions": "WebVTT कैप्शन अपलोड करें",
     "captionUploadError": "90 KB से छोटी मान्य WebVTT फ़ाइल दें।"
+  },
+  "application": {
+    "loadingPage": "पृष्ठ लोड हो रहा है…",
+    "usersCouldNotBeLoaded": "उपयोगकर्ता लोड नहीं हो सके",
+    "pleaseTryAgain": "कृपया फिर से प्रयास करें।",
+    "swipeToViewMoreColumns": "और कॉलम देखने के लिए स्वाइप करें",
+    "usersTableScrollHorizontallyToViewMoreColumns": "उपयोगकर्ता तालिका; और कॉलम देखने के लिए क्षैतिज स्क्रॉल करें",
+    "analyticsCouldNotBeLoaded": "विश्लेषण लोड नहीं हो सका",
+    "lastUpdated": "अंतिम अपडेट",
+    "analyticsChartDataTables": "विश्लेषण चार्ट की डेटा तालिकाएँ",
+    "topCoursesByEnrollment": "सर्वाधिक नामांकन वाले पाठ्यक्रम",
+    "certificatesCouldNotBeLoaded": "प्रमाणपत्र लोड नहीं हो सके",
+    "filterCertificatesByStatus": "स्थिति के अनुसार प्रमाणपत्र फ़िल्टर करें",
+    "browseCourses": "पाठ्यक्रम देखें",
+    "filterComplianceRecordsByEmployee": "कर्मचारी के अनुसार अनुपालन रिकॉर्ड फ़िल्टर करें",
+    "filterComplianceRecordsByCourse": "पाठ्यक्रम के अनुसार अनुपालन रिकॉर्ड फ़िल्टर करें",
+    "allCourses": "सभी पाठ्यक्रम",
+    "filterComplianceRecordsByDueDate": "नियत तिथि के अनुसार अनुपालन रिकॉर्ड फ़िल्टर करें",
+    "filterComplianceRecordsByType": "प्रकार के अनुसार अनुपालन रिकॉर्ड फ़िल्टर करें",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "अनुपालन तालिका; और कॉलम देखने के लिए क्षैतिज स्क्रॉल करें",
+    "dashboardDataCouldNotBeLoaded": "डैशबोर्ड डेटा लोड नहीं हो सका",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "कुछ मान उपलब्ध नहीं हैं। सर्वर कनेक्शन जाँचें और फिर प्रयास करें।",
+    "retry": "फिर प्रयास करें",
+    "setUpYourLearningWorkspace": "अपना शिक्षण कार्यक्षेत्र सेट करें",
+    "startYourFirstCourse": "अपना पहला पाठ्यक्रम शुरू करें",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "यहाँ गतिविधि देखने के लिए पाठ्यक्रम बनाएँ और शिक्षार्थियों को आमंत्रित करें।",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "प्रगति और सुझाव देखने के लिए कैटलॉग देखें और नामांकन करें।",
+    "createYourFirstCourse": "अपना पहला पाठ्यक्रम बनाएँ",
+    "inviteLearners": "शिक्षार्थियों को आमंत्रित करें",
+    "createACourse": "पाठ्यक्रम बनाएँ",
+    "findACourse": "पाठ्यक्रम खोजें",
+    "leaderboardCouldNotBeLoaded": "लीडरबोर्ड लोड नहीं हो सका",
+    "searchLeaderboard": "लीडरबोर्ड में खोजें",
+    "searchLearners": "शिक्षार्थी खोजें",
+    "filterLeaderboardStandings": "लीडरबोर्ड फ़िल्टर करें",
+    "allStandings": "सभी रैंक",
+    "top10": "शीर्ष 10",
+    "activeStreak": "सक्रिय क्रम",
+    "searchLiveTraining": "लाइव प्रशिक्षण खोजें",
+    "searchSessionsInstructorsOrLocations": "सत्र, प्रशिक्षक या स्थान खोजें",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "शिक्षण पथ लोड नहीं हो सके। कृपया बाद में प्रयास करें।",
+    "allDifficulties": "सभी कठिनाई स्तर",
+    "noLearningPathsFound": "कोई शिक्षण पथ नहीं मिला।",
+    "noDescriptionAvailable": "विवरण उपलब्ध नहीं है।",
+    "learningPathsCouldNotBeLoaded": "शिक्षण पथ लोड नहीं हो सके",
+    "searchQuizzes": "प्रश्नोत्तरी खोजें",
+    "filterQuizzesByCourse": "पाठ्यक्रम के अनुसार प्रश्नोत्तरी फ़िल्टर करें",
+    "filterQuizzesByType": "प्रकार के अनुसार प्रश्नोत्तरी फ़िल्टर करें",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "प्रश्नोत्तरी तालिका; और कॉलम देखने के लिए क्षैतिज स्क्रॉल करें",
+    "chapters": "अध्याय ({{count}})",
+    "pageErrorTitle": "यह पृष्ठ प्रदर्शित नहीं हो सका",
+    "pageErrorBody": "अनपेक्षित त्रुटि हुई। फिर प्रयास करें या डैशबोर्ड पर लौटें।",
+    "backendUnavailable": "LMS से संपर्क नहीं हो सका। कनेक्शन जाँचें और फिर प्रयास करें।",
+    "httpError": "अनुरोध पूरा नहीं हो सका (HTTP {{status}})। फिर प्रयास करें।",
+    "sessionExpired": "आपका सत्र समाप्त हो गया है। फिर से साइन इन करें।",
+    "accessDenied": "आपको यह कार्य करने की अनुमति नहीं है।",
+    "productTitle": "शिक्षण प्रबंधन प्रणाली",
+    "courseLearning": "पाठ्यक्रम अध्ययन",
+    "liveTrainingSession": "लाइव प्रशिक्षण सत्र",
+    "stars": "{{count}} सितारे",
+    "minuteShort": "{{count}} मिनट",
+    "hourShort": "{{count}} घं.",
+    "skillSearch": "कौशल के अनुसार खोजें",
+    "languageSelection": "भाषा चयन",
+    "routeLearningPath": "शिक्षण पथ",
+    "stars_one": "{{count}} सितारा",
+    "stars_other": "{{count}} सितारे"
   }
 }

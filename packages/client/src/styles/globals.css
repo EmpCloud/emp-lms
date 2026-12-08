@@ -68,8 +68,16 @@
     border-left-width: 1px;
   }
 
-  [dir="rtl"] .lms-sidebar.lms-sidebar-closed {
-    transform: translateX(100%);
+  @media (max-width: 1023px) {
+    [dir="rtl"] .lms-sidebar.lms-sidebar-closed {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [dir="rtl"] .lms-sidebar {
+      transform: none;
+    }
   }
 
   [dir="rtl"] .lms-sidebar .ml-auto {

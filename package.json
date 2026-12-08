@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.34.5",
-  "description": "EmpCloud Learning Management System — Courses, learning paths, SCORM, certifications, compliance training, AI recommendations",
+  "description": "EmpCloud Learning Management System \u2014 Courses, learning paths, SCORM, certifications, compliance training, AI recommendations",
   "engines": {
     "node": ">=22.19.0",
     "pnpm": ">=9.0.0"
@@ -20,12 +20,13 @@
     "test:watch": "corepack pnpm --filter @emp-lms/server test:watch",
     "test:coverage": "corepack pnpm --filter @emp-lms/server test:coverage",
     "lint": "corepack pnpm -r lint",
-    "verify:phase1": "corepack pnpm lint && corepack pnpm test:client && corepack pnpm test:security && corepack pnpm build",
+    "verify:phase1": "corepack pnpm check:localization && corepack pnpm lint && corepack pnpm test:client && corepack pnpm test:security && corepack pnpm build",
     "db:migrate": "corepack pnpm --filter @emp-lms/server db:migrate",
     "db:seed": "corepack pnpm --filter @emp-lms/server db:seed",
     "db:rollback": "corepack pnpm --filter @emp-lms/server db:rollback",
     "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "check:localization": "node --test scripts/audit-localization.test.cjs && node scripts/audit-localization.cjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

@@ -1,3 +1,4 @@
+import { formatPercent } from "@/lib/utils";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -200,7 +201,7 @@ export default function ScormPlayerPage() {
               />
             </div>
             <span className="text-xs font-medium text-gray-300">
-              {progress}%
+              {formatPercent(progress)}
             </span>
           </div>
 

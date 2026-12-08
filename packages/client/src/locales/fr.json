@@ -50,7 +50,8 @@
     "review": "Examiner",
     "cancelInvitationTooltip": "Annuler cette invitation et supprimer l'utilisateur non activé",
     "retry": "Réessayer",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "saving": "Enregistrement…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -150,7 +151,14 @@
     "averageValue": "{{value}} en moyenne",
     "completionChange": "{{value}} cours terminés par rapport à la période précédente",
     "pointChange": "{{value}} points par rapport à la période précédente",
-    "periodComparison": "Compare la seconde moitié de la période sélectionnée à la première"
+    "periodComparison": "Compare la seconde moitié de la période sélectionnée à la première",
+    "monthlyCompletionCounts": "Nombre de cours terminés par mois",
+    "courseProgressPercentages": "Pourcentages de progression des cours",
+    "courseOrPeriod": "Cours ou période",
+    "filtersAria": "Filtres du tableau de bord",
+    "activityFilterAria": "Filtrer l'activité récente par statut",
+    "moveCardUp": "Déplacer {{title}} vers le haut",
+    "moveCardDown": "Déplacer {{title}} vers le bas"
   },
   "myLearning": {
     "title": "Mon apprentissage",
@@ -196,8 +204,10 @@
     "difficulty": {
       "beginner": "Débutant",
       "intermediate": "Intermédiaire",
-      "advanced": "Avancé"
-    }
+      "advanced": "Avancé",
+      "expert": "Expert"
+    },
+    "viewCourse": "Voir le cours"
   },
   "leaderboard": {
     "title": "Classement",
@@ -282,7 +292,12 @@
       "draft": "Brouillon",
       "published": "Publié",
       "archived": "Archivé"
-    }
+    },
+    "deleted": "Parcours supprimé",
+    "deleteFailed": "Impossible de supprimer le parcours",
+    "deletePath": "Supprimer le parcours ?",
+    "deleteConfirmation": "Supprimer définitivement « {{title}} » et ses inscriptions ? Les cours seront conservés. Cette action est irréversible.",
+    "deleteNamedPath": "Supprimer {{title}}"
   },
   "analytics": {
     "accessRestricted": "Accès restreint",
@@ -419,7 +434,13 @@
       "draft": "Brouillon",
       "published": "Publié",
       "archived": "Archivé"
-    }
+    },
+    "ratingSubmitted": "Évaluation envoyée",
+    "ratingFailed": "Impossible d'envoyer l'évaluation",
+    "startDiscussion": "Lancer une discussion",
+    "rateCourse": "Évaluer ce cours",
+    "ratingReview": "Avis (facultatif)",
+    "submitRating": "Envoyer l'évaluation"
   },
   "courseForm": {
     "validation": {
@@ -665,7 +686,11 @@
       "deleteBodyNoCourses": "Cette catégorie ne contient aucun cours. Cette action est irréversible.",
       "movedToParent": "Ils seront déplacés vers la catégorie parente.",
       "leftUncategorized": "Ils seront laissés sans catégorie."
-    }
+    },
+    "loadFailed": "Impossible de charger les préférences",
+    "loadBeforeSave": "Impossible de charger les préférences. Réessayez avant d'enregistrer.",
+    "unsavedHint": "Vous avez des modifications non enregistrées.",
+    "savedHint": "Vos préférences sont à jour."
   },
   "auth": {
     "brandTagline": "Stimulez la formation et le développement",
@@ -801,7 +826,8 @@
     "done": "Terminé",
     "seeAbove": "Voir ci-dessus",
     "start": "Commencer",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "statusFilterLabel": "Filtrer mes formations de conformité par statut"
   },
   "courseBuilder": {
     "titleLabel": "Titre",
@@ -1037,7 +1063,9 @@
     "boolean": {
       "true": "Vrai",
       "false": "Faux"
-    }
+    },
+    "attemptLimitReached": "Limite de tentatives atteinte",
+    "attemptLimitBody": "Vous avez utilisé les {{count}} tentatives autorisées pour ce quiz."
   },
   "quizzes": {
     "title": "Gestion des quiz",
@@ -1062,7 +1090,7 @@
     "editQuestionTitle": "Modifier la question",
     "editQuestion": "Modifier la question",
     "deleteQuestion": "Supprimer la question",
-    "questionsCount": "Questions ({{count}})",
+    "questionsCount": "{{count}} questions",
     "noQuestions": "Aucune question pour l'instant. Ajoutez la première question pour rendre ce quiz réalisable.",
     "loadQuestionsFailed": "Échec du chargement des questions.",
     "deleteQuestionConfirmTitle": "Supprimer cette question ?",
@@ -1251,5 +1279,86 @@
     "discoveryError": "Cours non chargés. Vos filtres sont conservés ; réessayez.",
     "uploadCaptions": "Téléverser des sous-titres WebVTT",
     "captionUploadError": "Fichier WebVTT valide de moins de 90 Ko requis."
+  },
+  "application": {
+    "loadingPage": "Chargement de la page…",
+    "usersCouldNotBeLoaded": "Impossible de charger les utilisateurs",
+    "pleaseTryAgain": "Veuillez réessayer.",
+    "swipeToViewMoreColumns": "Balayez pour afficher les autres colonnes",
+    "usersTableScrollHorizontallyToViewMoreColumns": "Tableau des utilisateurs ; faites défiler horizontalement pour voir les autres colonnes",
+    "analyticsCouldNotBeLoaded": "Impossible de charger les analyses",
+    "lastUpdated": "Dernière mise à jour",
+    "analyticsChartDataTables": "Tableaux de données des graphiques d'analyse",
+    "topCoursesByEnrollment": "Cours les plus suivis",
+    "certificatesCouldNotBeLoaded": "Impossible de charger les certificats",
+    "filterCertificatesByStatus": "Filtrer les certificats par statut",
+    "browseCourses": "Parcourir les cours",
+    "filterComplianceRecordsByEmployee": "Filtrer les dossiers de conformité par employé",
+    "filterComplianceRecordsByCourse": "Filtrer les dossiers de conformité par cours",
+    "allCourses": "Tous les cours",
+    "filterComplianceRecordsByDueDate": "Filtrer les dossiers de conformité par échéance",
+    "filterComplianceRecordsByType": "Filtrer les dossiers de conformité par type",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "Tableau de conformité ; faites défiler horizontalement pour voir les autres colonnes",
+    "dashboardDataCouldNotBeLoaded": "Impossible de charger le tableau de bord",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "Certaines données sont indisponibles. Vérifiez la connexion au serveur et réessayez.",
+    "retry": "Réessayer",
+    "setUpYourLearningWorkspace": "Configurez votre espace de formation",
+    "startYourFirstCourse": "Commencez votre premier cours",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "Créez un cours et invitez des apprenants pour suivre leur activité ici.",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "Parcourez le catalogue et inscrivez-vous pour voir votre progression et les recommandations.",
+    "createYourFirstCourse": "Créez votre premier cours",
+    "inviteLearners": "Inviter des apprenants",
+    "createACourse": "Créer un cours",
+    "findACourse": "Trouver un cours",
+    "leaderboardCouldNotBeLoaded": "Impossible de charger le classement",
+    "searchLeaderboard": "Rechercher dans le classement",
+    "searchLearners": "Rechercher des apprenants",
+    "filterLeaderboardStandings": "Filtrer le classement",
+    "allStandings": "Tout le classement",
+    "top10": "Les 10 premiers",
+    "activeStreak": "Série active",
+    "searchLiveTraining": "Rechercher une formation en direct",
+    "searchSessionsInstructorsOrLocations": "Rechercher des sessions, des formateurs ou des lieux",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "Impossible de charger les parcours. Réessayez plus tard.",
+    "allDifficulties": "Tous les niveaux",
+    "noLearningPathsFound": "Aucun parcours trouvé.",
+    "noDescriptionAvailable": "Aucune description disponible.",
+    "learningPathsCouldNotBeLoaded": "Impossible de charger les parcours",
+    "searchQuizzes": "Rechercher des quiz",
+    "filterQuizzesByCourse": "Filtrer les quiz par cours",
+    "filterQuizzesByType": "Filtrer les quiz par type",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "Tableau des quiz ; faites défiler horizontalement pour voir les autres colonnes",
+    "chapters": "Chapitres ({{count}})",
+    "pageErrorTitle": "Impossible d'afficher cette page",
+    "pageErrorBody": "Une erreur inattendue s'est produite. Réessayez ou revenez au tableau de bord.",
+    "backendUnavailable": "Impossible de joindre le LMS. Vérifiez votre connexion et réessayez.",
+    "httpError": "La requête a échoué (HTTP {{status}}). Réessayez.",
+    "sessionExpired": "Votre session a expiré. Reconnectez-vous.",
+    "accessDenied": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+    "productTitle": "Système de gestion de l'apprentissage",
+    "courseLearning": "Apprentissage du cours",
+    "liveTrainingSession": "Session de formation en direct",
+    "stars": "{{count}} étoiles",
+    "minuteShort": "{{count}} min",
+    "hourShort": "{{count}} h",
+    "skillSearch": "Rechercher par compétence",
+    "languageSelection": "Choix de la langue",
+    "routeLearningPath": "Parcours d'apprentissage",
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles"
+  },
+  "theme": {
+    "colorTheme": "Thème de couleurs",
+    "useLight": "Utiliser le thème clair",
+    "useDark": "Utiliser le thème sombre",
+    "useSystem": "Utiliser le thème du système"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "showing": "{{first}}–{{last}} sur {{total}}",
+    "rowsPerPage": "Lignes par page",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{count}}"
   }
 }

@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -22,7 +23,7 @@ import dayjs from "dayjs";
 import toast from "react-hot-toast";
 import { apiGet, apiPost } from "@/api/client";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
-import { formatDateTime, formatTime } from "@/lib/utils";
+import { formatDateTime, formatTime, formatPercent } from "@/lib/utils";
 import {
   IltSession,
   normalizeSession,
@@ -134,7 +135,7 @@ export function ILTSessionDetailPage() {
         toast.success(t("ilt.registeredSuccess"));
         refresh();
       } else {
-        toast.error(res.error?.message ?? t("ilt.registrationFailed"));
+        toast.error(localizedError(res, t("ilt.registrationFailed")));
       }
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t("ilt.registrationFailed")));
@@ -151,7 +152,7 @@ export function ILTSessionDetailPage() {
         toast.success(t("ilt.registrationCancelled"));
         refresh();
       } else {
-        toast.error(res.error?.message ?? t("ilt.unregisterFailed"));
+        toast.error(localizedError(res, t("ilt.unregisterFailed")));
       }
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t("ilt.unregisterFailed")));
@@ -170,7 +171,7 @@ export function ILTSessionDetailPage() {
         setConfirmAction(null);
         refresh();
       } else {
-        toast.error(res.error?.message ?? t("ilt.actionFailed"));
+        toast.error(localizedError(res, t("ilt.actionFailed")));
       }
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t("ilt.actionFailed")));
@@ -189,7 +190,7 @@ export function ILTSessionDetailPage() {
         toast.success(t("ilt.attendanceUpdated"));
         refresh();
       } else {
-        toast.error(res.error?.message ?? t("ilt.markAttendanceFailed"));
+        toast.error(localizedError(res, t("ilt.markAttendanceFailed")));
       }
     } catch (err: any) {
       toast.error(apiErrorMessage(err, t("ilt.markAttendanceFailed")));
@@ -378,7 +379,7 @@ export function ILTSessionDetailPage() {
             { label: t("ilt.attendanceStatus.attended"), value: stats.attended_count, color: "text-green-700" },
             { label: t("ilt.attendanceStatus.absent"), value: stats.absent_count, color: "text-red-700" },
             { label: t("ilt.attendanceStatus.excused"), value: stats.excused_count, color: "text-amber-700" },
-            { label: t("ilt.attendanceRate"), value: `${stats.attendance_rate}%`, color: "text-brand-600" },
+            { label: t("ilt.attendanceRate"), value: formatPercent(stats.attendance_rate), color: "text-brand-600" },
           ].map((s) => (
             <div
               key={s.label}

@@ -50,7 +50,8 @@
     "review": "確認",
     "cancelInvitationTooltip": "この招待をキャンセルし、未有効化のユーザーを削除します",
     "retry": "再試行",
-    "saved": "保存しました"
+    "saved": "保存しました",
+    "saving": "保存中…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -150,7 +151,14 @@
     "averageValue": "平均：{{value}}",
     "completionChange": "前期間比 {{value}} 件の修了",
     "pointChange": "前期間比 {{value}} ポイント",
-    "periodComparison": "選択した期間の後半と前半を比較します"
+    "periodComparison": "選択した期間の後半と前半を比較します",
+    "monthlyCompletionCounts": "月別のコース修了数",
+    "courseProgressPercentages": "コースの進捗率",
+    "courseOrPeriod": "コースまたは期間",
+    "filtersAria": "ダッシュボードの絞り込み",
+    "activityFilterAria": "状態で最近のアクティビティを絞り込む",
+    "moveCardUp": "{{title}}を上に移動",
+    "moveCardDown": "{{title}}を下に移動"
   },
   "myLearning": {
     "title": "マイラーニング",
@@ -196,8 +204,10 @@
     "difficulty": {
       "beginner": "初級",
       "intermediate": "中級",
-      "advanced": "上級"
-    }
+      "advanced": "上級",
+      "expert": "エキスパート"
+    },
+    "viewCourse": "コースを表示"
   },
   "leaderboard": {
     "title": "リーダーボード",
@@ -282,7 +292,12 @@
       "draft": "下書き",
       "published": "公開済み",
       "archived": "アーカイブ済み"
-    }
+    },
+    "deleted": "学習パスを削除しました",
+    "deleteFailed": "学習パスを削除できませんでした",
+    "deletePath": "学習パスを削除しますか？",
+    "deleteConfirmation": "「{{title}}」とそのパスの登録記録を完全に削除しますか？コースは保持されます。この操作は取り消せません。",
+    "deleteNamedPath": "{{title}}を削除"
   },
   "analytics": {
     "accessRestricted": "アクセスが制限されています",
@@ -419,7 +434,13 @@
       "draft": "下書き",
       "published": "公開済み",
       "archived": "アーカイブ済み"
-    }
+    },
+    "ratingSubmitted": "評価を送信しました",
+    "ratingFailed": "評価を送信できませんでした",
+    "startDiscussion": "ディスカッションを開始",
+    "rateCourse": "このコースを評価",
+    "ratingReview": "レビュー（任意）",
+    "submitRating": "評価を送信"
   },
   "courseForm": {
     "validation": {
@@ -665,7 +686,11 @@
       "deleteBodyNoCourses": "このカテゴリにはコースがありません。この操作は元に戻せません。",
       "movedToParent": "それらは親カテゴリに移動されます。",
       "leftUncategorized": "それらは未分類のままになります。"
-    }
+    },
+    "loadFailed": "設定を読み込めませんでした",
+    "loadBeforeSave": "設定を読み込めませんでした。保存前に再試行してください。",
+    "unsavedHint": "未保存の変更があります。",
+    "savedHint": "設定は最新の状態です。"
   },
   "auth": {
     "brandTagline": "学習と成長を後押しする",
@@ -801,7 +826,8 @@
     "done": "完了",
     "seeAbove": "上記を参照",
     "start": "開始",
-    "continue": "続ける"
+    "continue": "続ける",
+    "statusFilterLabel": "状態で自分のコンプライアンス研修を絞り込む"
   },
   "courseBuilder": {
     "titleLabel": "タイトル",
@@ -1037,7 +1063,9 @@
     "boolean": {
       "true": "正しい",
       "false": "誤り"
-    }
+    },
+    "attemptLimitReached": "受験回数の上限に達しました",
+    "attemptLimitBody": "このクイズで許可された{{count}}回の受験回数をすべて使用しました。"
   },
   "quizzes": {
     "title": "クイズ管理",
@@ -1251,5 +1279,86 @@
     "discoveryError": "コースを読み込めません。条件は保持されています。再試行してください。",
     "uploadCaptions": "WebVTT字幕をアップロード",
     "captionUploadError": "90 KB未満の有効なWebVTTファイルが必要です。"
+  },
+  "application": {
+    "loadingPage": "ページを読み込み中…",
+    "usersCouldNotBeLoaded": "ユーザーを読み込めませんでした",
+    "pleaseTryAgain": "もう一度お試しください。",
+    "swipeToViewMoreColumns": "スワイプして他の列を表示",
+    "usersTableScrollHorizontallyToViewMoreColumns": "ユーザー一覧。横にスクロールして他の列を表示",
+    "analyticsCouldNotBeLoaded": "分析を読み込めませんでした",
+    "lastUpdated": "最終更新",
+    "analyticsChartDataTables": "分析グラフのデータ表",
+    "topCoursesByEnrollment": "登録者数の多いコース",
+    "certificatesCouldNotBeLoaded": "証明書を読み込めませんでした",
+    "filterCertificatesByStatus": "状態で証明書を絞り込む",
+    "browseCourses": "コースを探す",
+    "filterComplianceRecordsByEmployee": "従業員でコンプライアンス記録を絞り込む",
+    "filterComplianceRecordsByCourse": "コースでコンプライアンス記録を絞り込む",
+    "allCourses": "すべてのコース",
+    "filterComplianceRecordsByDueDate": "期限でコンプライアンス記録を絞り込む",
+    "filterComplianceRecordsByType": "種類でコンプライアンス記録を絞り込む",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "コンプライアンス一覧。横にスクロールして他の列を表示",
+    "dashboardDataCouldNotBeLoaded": "ダッシュボードのデータを読み込めませんでした",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "一部の値を取得できません。サーバーへの接続を確認して再試行してください。",
+    "retry": "再試行",
+    "setUpYourLearningWorkspace": "学習ワークスペースを設定",
+    "startYourFirstCourse": "最初のコースを開始",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "コースを作成して学習者を招待すると、ここで活動を確認できます。",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "カタログから登録すると、進捗とおすすめを確認できます。",
+    "createYourFirstCourse": "最初のコースを作成",
+    "inviteLearners": "学習者を招待",
+    "createACourse": "コースを作成",
+    "findACourse": "コースを検索",
+    "leaderboardCouldNotBeLoaded": "ランキングを読み込めませんでした",
+    "searchLeaderboard": "ランキングを検索",
+    "searchLearners": "学習者を検索",
+    "filterLeaderboardStandings": "ランキングを絞り込む",
+    "allStandings": "すべての順位",
+    "top10": "上位10名",
+    "activeStreak": "継続中の連続記録",
+    "searchLiveTraining": "ライブ研修を検索",
+    "searchSessionsInstructorsOrLocations": "セッション、講師、場所を検索",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "学習パスを読み込めませんでした。後でもう一度お試しください。",
+    "allDifficulties": "すべての難易度",
+    "noLearningPathsFound": "学習パスが見つかりません。",
+    "noDescriptionAvailable": "説明はありません。",
+    "learningPathsCouldNotBeLoaded": "学習パスを読み込めませんでした",
+    "searchQuizzes": "クイズを検索",
+    "filterQuizzesByCourse": "コースでクイズを絞り込む",
+    "filterQuizzesByType": "種類でクイズを絞り込む",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "クイズ管理一覧。横にスクロールして他の列を表示",
+    "chapters": "チャプター ({{count}})",
+    "pageErrorTitle": "このページを表示できませんでした",
+    "pageErrorBody": "予期しないエラーが発生しました。再試行するか、ダッシュボードに戻ってください。",
+    "backendUnavailable": "LMSに接続できません。接続を確認して再試行してください。",
+    "httpError": "リクエストを完了できませんでした（HTTP {{status}}）。再試行してください。",
+    "sessionExpired": "セッションが終了しました。再度ログインしてください。",
+    "accessDenied": "この操作を行う権限がありません。",
+    "productTitle": "学習管理システム",
+    "courseLearning": "コース学習",
+    "liveTrainingSession": "ライブ研修セッション",
+    "stars": "星{{count}}つ",
+    "minuteShort": "{{count}}分",
+    "hourShort": "{{count}}時間",
+    "skillSearch": "スキルで検索",
+    "languageSelection": "言語の選択",
+    "routeLearningPath": "学習パス",
+    "stars_one": "星{{count}}つ",
+    "stars_other": "星{{count}}つ"
+  },
+  "theme": {
+    "colorTheme": "カラーテーマ",
+    "useLight": "ライトテーマを使用",
+    "useDark": "ダークテーマを使用",
+    "useSystem": "システムのテーマを使用"
+  },
+  "pagination": {
+    "label": "ページ切り替え",
+    "showing": "{{total}}件中{{first}}–{{last}}件",
+    "rowsPerPage": "1ページの行数",
+    "previous": "前へ",
+    "next": "次へ",
+    "page": "{{count}}ページ"
   }
 }

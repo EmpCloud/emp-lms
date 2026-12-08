@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation, Trans } from "react-i18next";
@@ -141,11 +142,10 @@ export default function UsersPage() {
       ) : isError ? (
         <div className="rounded-lg border border-red-200 bg-red-50 p-8 text-center" role="alert">
           <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
-          <p className="mt-3 font-medium text-red-800">Users could not be loaded</p>
-          <p className="mt-1 text-sm text-red-600">{error instanceof Error ? error.message : "Please try again."}</p>
+          <p className="mt-3 font-medium text-red-800">{t("application.usersCouldNotBeLoaded")}</p>
+          <p className="mt-1 text-sm text-red-600">{localizedError(error, t("application.pleaseTryAgain"))}</p>
           <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
-            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Try again
-          </button>
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> {t("common.retry")}</button>
         </div>
       ) : users.length === 0 ? (
         <div className="rounded-lg border border-gray-200 bg-white p-12 text-center">
@@ -156,8 +156,8 @@ export default function UsersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Users table; scroll horizontally to view more columns">
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">{t("application.swipeToViewMoreColumns")}</p>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("application.usersTableScrollHorizontallyToViewMoreColumns")}>
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>

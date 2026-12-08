@@ -1,3 +1,4 @@
+import { formatPercent } from "@/lib/utils";
 import { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -137,9 +138,9 @@ export default function QuizManagePage() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
-        <label className="relative"><span className="sr-only">Search quizzes</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search quizzes" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
-        <select aria-label="Filter quizzes by course" value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All courses</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
-        <select aria-label="Filter quizzes by type" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All types</option><option value="graded">Graded</option><option value="practice">Practice</option><option value="survey">Survey</option></select>
+        <label className="relative"><span className="sr-only">{t("application.searchQuizzes")}</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("application.searchQuizzes")} className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
+        <select aria-label={t("application.filterQuizzesByCourse")} value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("application.allCourses")}</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
+        <select aria-label={t("application.filterQuizzesByType")} value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("marketplace.type.all")}</option><option value="graded">{t("quizzes.quizType.graded")}</option><option value="practice">{t("quizzes.quizType.practice")}</option><option value="survey">{t("quizzes.quizType.survey")}</option></select>
       </div>
 
       {loadError ? (
@@ -163,8 +164,8 @@ export default function QuizManagePage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Quiz management table; scroll horizontally to view more columns">
-          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label={t("application.quizManagementTableScrollHorizontallyToViewMoreColumns")}>
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">{t("application.swipeToViewMoreColumns")}</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -208,7 +209,7 @@ export default function QuizManagePage() {
                         <TypeBadge type={quiz.type ?? "graded"} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
-                        {getField(quiz, "passing_score") ?? 70}%
+                        {formatPercent(getField(quiz, "passing_score") ?? 70)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
                         {timeLimit ? t("quizzes.minutesShort", { minutes: timeLimit }) : t("quizzes.noLimit")}

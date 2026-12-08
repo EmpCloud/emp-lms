@@ -46,7 +46,7 @@ export default function LeaderboardPage() {
   if (lbError || ptsError) {
     return (
       <PageQueryError
-        title="Leaderboard could not be loaded"
+        title={t("application.leaderboardCouldNotBeLoaded")}
         error={leaderboardError ?? pointsError}
         onRetry={() => { void refetchLeaderboard(); void refetchPoints(); }}
       />
@@ -70,8 +70,8 @@ export default function LeaderboardPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
-        <label className="relative"><span className="sr-only">Search leaderboard</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search learners" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
-        <select aria-label="Filter leaderboard standings" value={standingFilter} onChange={(e) => { setStandingFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All standings</option><option value="top10">Top 10</option><option value="active">Active streak</option></select>
+        <label className="relative"><span className="sr-only">{t("application.searchLeaderboard")}</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" /><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("application.searchLearners")} className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm" /></label>
+        <select aria-label={t("application.filterLeaderboardStandings")} value={standingFilter} onChange={(e) => { setStandingFilter(e.target.value); setPage(1); }} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("application.allStandings")}</option><option value="top10">{t("application.top10")}</option><option value="active">{t("application.activeStreak")}</option></select>
       </div>
 
       {/* Current User Stats */}

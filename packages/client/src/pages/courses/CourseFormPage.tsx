@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useEffect, useMemo } from "react";
 import { useParams, useNavigate, Navigate, Link } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
@@ -290,7 +291,7 @@ function CourseFormContent() {
               {Object.entries(errors).map(([field, err]: [string, any]) => (
                 <li key={field}>
                   <span className="font-medium">{field}</span>:{" "}
-                  {err?.message || t("courseForm.invalid")}
+                  {localizedError(err, t("courseForm.invalid"))}
                 </li>
               ))}
             </ul>

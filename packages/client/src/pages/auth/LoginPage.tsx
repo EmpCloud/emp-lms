@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useNavigate, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -49,7 +50,7 @@ export default function LoginPage() {
     mutationFn: async () => {
       const res = await apiPost<LoginResponse>("/auth/login", { email, password });
       if (!res.success || !res.data) {
-        throw new Error(res.error?.message || t("auth.loginFailed"));
+        throw new Error(localizedError(res, t("auth.loginFailed")));
       }
       return res.data;
     },
@@ -61,7 +62,7 @@ export default function LoginPage() {
       navigate("/dashboard", { replace: true });
     },
     onError: (err: Error) => {
-      toast.error(err.message || t("auth.invalidCredentials"));
+      toast.error(localizedError(err, t("auth.invalidCredentials")));
     },
   });
 

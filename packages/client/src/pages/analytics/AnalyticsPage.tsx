@@ -18,7 +18,7 @@ import {
 import { useOverviewAnalytics } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import PageQueryError from "@/components/PageQueryError";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, formatTime, formatPercent } from "@/lib/utils";
 
 const PIE_COLORS = ["#6366f1", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899"];
 
@@ -71,7 +71,7 @@ export default function AnalyticsPage() {
   }
 
   if (isError) {
-    return <PageQueryError title="Analytics could not be loaded" error={error} onRetry={() => void refetch()} />;
+    return <PageQueryError title={t("application.analyticsCouldNotBeLoaded")} error={error} onRetry={() => void refetch()} />;
   }
 
   const stats = [
@@ -84,13 +84,13 @@ export default function AnalyticsPage() {
     {
       icon: Target,
       label: t("analytics.completionRate"),
-      value: `${analytics?.completionRate ?? 0}%`,
+      value: formatPercent(analytics?.completionRate ?? 0),
       color: "bg-green-500",
     },
     {
       icon: TrendingUp,
       label: t("analytics.averageScore"),
-      value: `${analytics?.avgScore ?? 0}%`,
+      value: formatPercent(analytics?.avgScore ?? 0),
       color: "bg-amber-500",
     },
     {
@@ -113,19 +113,19 @@ export default function AnalyticsPage() {
           <h1 className="text-2xl font-bold text-gray-900">{t("analytics.title")}</h1>
         </div>
         <p className="text-xs text-gray-500">
-          Last updated {new Date(dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          {t("dashboard.updatedAt", { time: formatTime(new Date(dataUpdatedAt)) })}
         </p>
       </div>
 
-      <div className="sr-only" aria-label="Analytics chart data tables">
+      <div className="sr-only" aria-label={t("application.analyticsChartDataTables")}>
         <table>
-          <caption>Completion trend</caption>
-          <thead><tr><th scope="col">Period</th><th scope="col">Completions</th></tr></thead>
+          <caption>{t("analytics.completionTrend")}</caption>
+          <thead><tr><th scope="col">{t("dashboard.period")}</th><th scope="col">{t("dashboard.completions")}</th></tr></thead>
           <tbody>{completionTrend.map((item: any, index: number) => <tr key={`trend-${index}`}><th scope="row">{item.name ?? item.month}</th><td>{item.completion ?? item.completions ?? 0}</td></tr>)}</tbody>
         </table>
         <table>
-          <caption>Top courses by enrollment</caption>
-          <thead><tr><th scope="col">Course</th><th scope="col">Enrollments</th></tr></thead>
+          <caption>{t("application.topCoursesByEnrollment")}</caption>
+          <thead><tr><th scope="col">{t("dashboard.courseFallback")}</th><th scope="col">{t("dashboard.enrollments")}</th></tr></thead>
           <tbody>{topCourses.map((item: any, index: number) => <tr key={`course-${index}`}><th scope="row">{item.name ?? item.title}</th><td>{item.enrollments ?? 0}</td></tr>)}</tbody>
         </table>
       </div>
@@ -218,7 +218,7 @@ export default function AnalyticsPage() {
                     cy="50%"
                     outerRadius={100}
                     label={({ department, percent }: any) =>
-                      `${department} (${((percent ?? 0) * 100).toFixed(0)}%)`
+                      `${department} (${formatPercent((percent ?? 0) * 100)})`
                     }
                   >
                     {departmentData.map((_: any, i: number) => (

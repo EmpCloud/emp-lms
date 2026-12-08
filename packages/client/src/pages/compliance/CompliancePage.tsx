@@ -41,7 +41,7 @@ import {
 } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
 import { apiGet } from "@/api/client";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatPercent } from "@/lib/utils";
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "Super Admin",
@@ -602,7 +602,7 @@ function AdminComplianceDashboard() {
     {
       icon: Target,
       label: t("compliance.stats.completionRate"),
-      value: `${dashboard?.completion_rate ?? 0}%`,
+      value: formatPercent(dashboard?.completion_rate ?? 0),
       color: "bg-green-500",
     },
     {
@@ -691,7 +691,7 @@ function AdminComplianceDashboard() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-xs font-medium text-gray-600">{pct}%</span>
+                    <span className="text-xs font-medium text-gray-600">{formatPercent(pct)}</span>
                   </div>
                   <div className="mt-1 flex gap-3 text-xs text-gray-500">
                     <span>{t("compliance.deptDone", { completed, total })}</span>
@@ -766,10 +766,10 @@ function AdminComplianceDashboard() {
             </option>
           ))}
         </select>
-        <select aria-label="Filter compliance records by employee" value={employeeFilter} onChange={(e) => { setEmployeeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All employees</option>{employees.map((employee: any) => <option key={employee.id} value={employee.id}>{employee.first_name ?? employee.firstName} {employee.last_name ?? employee.lastName}</option>)}</select>
-        <select aria-label="Filter compliance records by course" value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All courses</option>{complianceCourses.map((course: any) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
-        <input type="date" aria-label="Filter compliance records by due date" value={dueDateFilter} onChange={(e) => { setDueDateFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm" />
-        <select aria-label="Filter compliance records by type" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">All types</option>{Object.entries(COMPLIANCE_TYPE_MAP).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}</select>
+        <select aria-label={t("application.filterComplianceRecordsByEmployee")} value={employeeFilter} onChange={(e) => { setEmployeeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("compliance.allEmployees")}</option>{employees.map((employee: any) => <option key={employee.id} value={employee.id}>{employee.first_name ?? employee.firstName} {employee.last_name ?? employee.lastName}</option>)}</select>
+        <select aria-label={t("application.filterComplianceRecordsByCourse")} value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("application.allCourses")}</option>{complianceCourses.map((course: any) => <option key={course.id} value={course.id}>{course.title}</option>)}</select>
+        <input type="date" aria-label={t("application.filterComplianceRecordsByDueDate")} value={dueDateFilter} onChange={(e) => { setDueDateFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm" />
+        <select aria-label={t("application.filterComplianceRecordsByType")} value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setRecordsPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"><option value="all">{t("marketplace.type.all")}</option>{Object.entries(COMPLIANCE_TYPE_MAP).map(([value, option]) => <option key={value} value={value}>{t(`compliance.type.${value}`)}</option>)}</select>
         </div>
       </div>
 
@@ -780,8 +780,8 @@ function AdminComplianceDashboard() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noRecordsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
-          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label={t("application.complianceTableScrollHorizontallyToViewMoreColumns")}>
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">{t("application.swipeToViewMoreColumns")}</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -846,7 +846,7 @@ function AdminComplianceDashboard() {
                             style={{ width: `${record.progress ?? 0}%` }}
                           />
                         </div>
-                        <span className="text-xs">{record.progress ?? 0}%</span>
+                        <span className="text-xs">{formatPercent(record.progress ?? 0)}</span>
                       </div>
                     </td>
                   </tr>
@@ -1057,8 +1057,8 @@ function EmployeeComplianceView() {
           <p className="mt-1 text-sm text-gray-500">{t("compliance.noAssignmentsBody")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label="Compliance table; scroll horizontally to view more columns">
-          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">Swipe to view more columns</p>
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm" tabIndex={0} role="region" aria-label={t("application.complianceTableScrollHorizontallyToViewMoreColumns")}>
+          <p className="px-4 pt-3 text-xs text-gray-500 sm:hidden">{t("application.swipeToViewMoreColumns")}</p>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -1122,7 +1122,7 @@ function EmployeeComplianceView() {
                             style={{ width: `${item.progress ?? 0}%` }}
                           />
                         </div>
-                        <span className="text-xs">{item.progress ?? 0}%</span>
+                        <span className="text-xs">{formatPercent(item.progress ?? 0)}</span>
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right text-sm">

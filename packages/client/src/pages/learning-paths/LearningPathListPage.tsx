@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -11,6 +12,8 @@ import {
 import toast from "react-hot-toast";
 import { useLearningPaths, useEnroll } from "@/api/hooks";
 
+import { formatDuration, formatPercent } from "@/lib/utils";
+
 const DIFFICULTY_OPTIONS = ["All", "Beginner", "Intermediate", "Advanced"] as const;
 
 const difficultyColor: Record<string, string> = {
@@ -20,6 +23,7 @@ const difficultyColor: Record<string, string> = {
 };
 
 export default function LearningPathListPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState<string>("All");
 
@@ -48,9 +52,9 @@ export default function LearningPathListPage() {
   const handleEnroll = async (pathId: string) => {
     try {
       await enrollMutation.mutateAsync({ learning_path_id: pathId });
-      toast.success("Enrolled in learning path!");
+      toast.success(t("learningPaths.enrolled"));
     } catch {
-      toast.error("Failed to enroll. Please try again.");
+      toast.error(t("courseDetail.enrollFailed"));
     }
   };
 
@@ -65,14 +69,13 @@ export default function LearningPathListPage() {
   if (isError) {
     return (
       <div className="text-center py-20 text-red-600">
-        Failed to load learning paths. Please try again later.
-      </div>
+        {t("application.failedToLoadLearningPathsPleaseTryAgainLater")}</div>
     );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Learning Paths</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">{t("nav.learningPaths")}</h1>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -82,7 +85,7 @@ export default function LearningPathListPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search learning paths..."
+            placeholder={t("learningPaths.searchPlaceholder")}
             className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
           />
         </div>
@@ -93,7 +96,7 @@ export default function LearningPathListPage() {
         >
           {DIFFICULTY_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>
-              {opt === "All" ? "All Difficulties" : opt}
+              {opt === "All" ? t("application.allDifficulties") : t(`courseList.difficulty.${opt.toLowerCase()}`)}
             </option>
           ))}
         </select>
@@ -103,7 +106,7 @@ export default function LearningPathListPage() {
       {filtered.length === 0 && (
         <div className="text-center py-20">
           <Route className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-          <p className="text-gray-600">No learning paths found.</p>
+          <p className="text-gray-600">{t("application.noLearningPathsFound")}</p>
         </div>
       )}
 
@@ -125,26 +128,25 @@ export default function LearningPathListPage() {
                       difficultyColor[path.difficulty.toLowerCase()] ?? "bg-gray-100 text-gray-600"
                     }`}
                   >
-                    {path.difficulty}
+                    {t(`courseList.difficulty.${path.difficulty.toLowerCase()}`)}
                   </span>
                 )}
               </div>
 
               <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                {path.description ?? "No description available."}
+                {path.description ?? t("application.noDescriptionAvailable")}
               </p>
 
               <div className="flex flex-wrap gap-3 text-sm text-gray-500 mb-4">
                 {path.course_count != null && (
                   <span className="flex items-center gap-1.5">
                     <BookOpen className="h-4 w-4" />
-                    {path.course_count} courses
-                  </span>
+                    {t("learningPaths.coursesCount", { count: path.course_count })}</span>
                 )}
                 {path.estimated_duration != null && (
                   <span className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4" />
-                    {path.estimated_duration}h
+                    {formatDuration(path.estimated_duration * 60)}
                   </span>
                 )}
               </div>
@@ -153,8 +155,8 @@ export default function LearningPathListPage() {
               {path.progress != null && (
                 <div className="mb-4">
                   <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="text-gray-500">Progress</span>
-                    <span className="font-medium text-gray-900">{path.progress}%</span>
+                    <span className="text-gray-500">{t("myLearning.progress")}</span>
+                    <span className="font-medium text-gray-900">{formatPercent(path.progress)}</span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
@@ -172,8 +174,7 @@ export default function LearningPathListPage() {
                   to={`/learning-paths/${path.id}`}
                   className="flex-1 text-center px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
                 >
-                  View Details
-                </Link>
+                  {t("learningPaths.viewDetails")}</Link>
                 {path.progress == null && (
                   <button
                     onClick={() => handleEnroll(path.id)}
@@ -185,8 +186,7 @@ export default function LearningPathListPage() {
                     ) : (
                       <BarChart3 className="h-4 w-4" />
                     )}
-                    Enroll
-                  </button>
+                    {t("learningPaths.enroll")}</button>
                 )}
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 import { useCourses, useCategories, useDeleteCourse } from "@/api/hooks";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
-import { formatDuration, cn } from "@/lib/utils";
+import { formatDuration, formatNumber, cn } from "@/lib/utils";
 import Pagination from "@/components/Pagination";
 
 const DIFFICULTIES = [
@@ -56,7 +57,7 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <span className="inline-flex items-center gap-1 text-sm text-gray-600">
       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-      {rating?.toFixed(1) ?? t("courseList.na")}
+      {rating == null ? t("courseList.na") : formatNumber(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
     </span>
   );
 }
@@ -549,8 +550,7 @@ export default function CourseListPage() {
                     },
                     onError: (err: any) => {
                       toast.error(
-                        err?.response?.data?.error?.message ||
-                          t("courseList.deleteFailed"),
+                        localizedError(err, t("courseList.deleteFailed")),
                       );
                     },
                   })

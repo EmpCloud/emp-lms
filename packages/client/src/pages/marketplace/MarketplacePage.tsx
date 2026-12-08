@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Store, Search, Import, Loader2, ExternalLink, X } from "lucide-react";
@@ -224,7 +225,7 @@ function ImportModal({
       {
         loading: t("marketplace.importing"),
         success: t("marketplace.importSuccess"),
-        error: (e: any) => e?.message ?? t("marketplace.importFailed"),
+        error: (e: any) => localizedError(e, t("marketplace.importFailed")),
       }
     );
     onClose();

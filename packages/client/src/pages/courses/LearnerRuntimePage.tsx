@@ -1,3 +1,5 @@
+import { formatPercent } from "@/lib/utils";
+import { localizedError } from "@/lib/localized-error";
 import { useMemo, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams, Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -135,8 +137,7 @@ export default function LearnerRuntimePage() {
       if (lessons[index + 1]) select(lessons[index + 1].id);
     } catch (error: any) {
       setCompletionError(
-        error?.response?.data?.error?.message ||
-          t("learnerRuntime.markCompleteFailed"),
+        localizedError(error, t("learnerRuntime.markCompleteFailed")),
       );
     }
   };
@@ -210,7 +211,7 @@ export default function LearnerRuntimePage() {
             max={100}
             className="mt-2 h-3 w-40"
           />
-          <span className="ml-2">{percent}%</span>
+          <span className="ml-2">{formatPercent(percent)}</span>
         </div>
       </header>
       {saveError && (

@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Settings,
@@ -203,9 +204,7 @@ export default function SettingsPage() {
       setSavedPrefs(loaded);
     } catch (error: any) {
       const message =
-        error?.response?.data?.message ??
-        error?.message ??
-        t("settings.loadFailed", { defaultValue: "Failed to load preferences" });
+        localizedError(error, t("settings.loadFailed", { defaultValue: "Failed to load preferences" }));
       setLoadError(message);
     } finally {
       setLoading(false);

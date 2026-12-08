@@ -1,3 +1,4 @@
+import { localizedError } from "@/lib/localized-error";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, Printer, ShieldCheck, Loader2, X, CheckCircle, XCircle } from "lucide-react";
@@ -59,7 +60,7 @@ export default function CertificateDownload({ certificateId, className = "", sho
       if (!win) toast.error(t("certificate.popupBlocked"));
     } catch (err: any) {
       toast.error(
-        err?.response?.data?.error?.message || t("certificate.openFailed"),
+        localizedError(err, t("certificate.openFailed")),
       );
     } finally {
       setDownloading(false);

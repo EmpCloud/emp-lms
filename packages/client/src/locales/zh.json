@@ -50,7 +50,8 @@
     "review": "查看",
     "cancelInvitationTooltip": "取消此邀请并移除未激活的用户",
     "retry": "重试",
-    "saved": "已保存"
+    "saved": "已保存",
+    "saving": "正在保存…"
   },
   "nav": {
     "brand": "EmpCloud LMS",
@@ -150,7 +151,14 @@
     "averageValue": "平均值：{{value}}",
     "completionChange": "与上一时段相比完成数变化 {{value}}",
     "pointChange": "与上一时段相比变化 {{value}} 分",
-    "periodComparison": "比较所选时段的后半段与前半段"
+    "periodComparison": "比较所选时段的后半段与前半段",
+    "monthlyCompletionCounts": "每月课程完成数量",
+    "courseProgressPercentages": "课程进度百分比",
+    "courseOrPeriod": "课程或时段",
+    "filtersAria": "仪表板筛选条件",
+    "activityFilterAria": "按状态筛选最近活动",
+    "moveCardUp": "上移{{title}}",
+    "moveCardDown": "下移{{title}}"
   },
   "myLearning": {
     "title": "我的学习",
@@ -196,8 +204,10 @@
     "difficulty": {
       "beginner": "初级",
       "intermediate": "中级",
-      "advanced": "高级"
-    }
+      "advanced": "高级",
+      "expert": "专家"
+    },
+    "viewCourse": "查看课程"
   },
   "leaderboard": {
     "title": "排行榜",
@@ -282,7 +292,12 @@
       "draft": "草稿",
       "published": "已发布",
       "archived": "已归档"
-    }
+    },
+    "deleted": "学习路径已删除",
+    "deleteFailed": "无法删除学习路径",
+    "deletePath": "删除学习路径？",
+    "deleteConfirmation": "永久删除“{{title}}”及其路径注册记录？课程将被保留。此操作无法撤销。",
+    "deleteNamedPath": "删除{{title}}"
   },
   "analytics": {
     "accessRestricted": "访问受限",
@@ -419,7 +434,13 @@
       "draft": "草稿",
       "published": "已发布",
       "archived": "已归档"
-    }
+    },
+    "ratingSubmitted": "评分已提交",
+    "ratingFailed": "无法提交评分",
+    "startDiscussion": "发起讨论",
+    "rateCourse": "评价此课程",
+    "ratingReview": "评价内容（可选）",
+    "submitRating": "提交评分"
   },
   "courseForm": {
     "validation": {
@@ -665,7 +686,11 @@
       "deleteBodyNoCourses": "此类别没有课程。此操作无法撤消。",
       "movedToParent": "它们将被移至父类别。",
       "leftUncategorized": "它们将保持未分类状态。"
-    }
+    },
+    "loadFailed": "无法加载偏好设置",
+    "loadBeforeSave": "无法加载偏好设置。请重试后再保存。",
+    "unsavedHint": "您有尚未保存的更改。",
+    "savedHint": "您的偏好设置已更新。"
   },
   "auth": {
     "brandTagline": "赋能学习与发展",
@@ -801,7 +826,8 @@
     "done": "已完成",
     "seeAbove": "见上方",
     "start": "开始",
-    "continue": "继续"
+    "continue": "继续",
+    "statusFilterLabel": "按状态筛选我的合规培训"
   },
   "courseBuilder": {
     "titleLabel": "标题",
@@ -1037,7 +1063,9 @@
     "boolean": {
       "true": "正确",
       "false": "错误"
-    }
+    },
+    "attemptLimitReached": "已达到尝试次数上限",
+    "attemptLimitBody": "您已用完此测验允许的全部{{count}}次尝试。"
   },
   "quizzes": {
     "title": "测验管理",
@@ -1251,5 +1279,86 @@
     "discoveryError": "无法加载课程。筛选条件已保留，请重试。",
     "uploadCaptions": "上传WebVTT字幕",
     "captionUploadError": "请上传小于90 KB的有效WebVTT文件。"
+  },
+  "application": {
+    "loadingPage": "正在加载页面…",
+    "usersCouldNotBeLoaded": "无法加载用户",
+    "pleaseTryAgain": "请重试。",
+    "swipeToViewMoreColumns": "滑动查看更多列",
+    "usersTableScrollHorizontallyToViewMoreColumns": "用户表格；横向滚动以查看更多列",
+    "analyticsCouldNotBeLoaded": "无法加载分析数据",
+    "lastUpdated": "最后更新",
+    "analyticsChartDataTables": "分析图表数据表",
+    "topCoursesByEnrollment": "注册人数最多的课程",
+    "certificatesCouldNotBeLoaded": "无法加载证书",
+    "filterCertificatesByStatus": "按状态筛选证书",
+    "browseCourses": "浏览课程",
+    "filterComplianceRecordsByEmployee": "按员工筛选合规记录",
+    "filterComplianceRecordsByCourse": "按课程筛选合规记录",
+    "allCourses": "所有课程",
+    "filterComplianceRecordsByDueDate": "按截止日期筛选合规记录",
+    "filterComplianceRecordsByType": "按类型筛选合规记录",
+    "complianceTableScrollHorizontallyToViewMoreColumns": "合规表格；横向滚动以查看更多列",
+    "dashboardDataCouldNotBeLoaded": "无法加载仪表板数据",
+    "someValuesAreUnavailableCheckTheBackendConnectionAndTryAgain": "部分数据不可用。请检查服务器连接后重试。",
+    "retry": "重试",
+    "setUpYourLearningWorkspace": "设置学习工作区",
+    "startYourFirstCourse": "开始您的第一门课程",
+    "createACourseAndInviteLearnersToBeginTrackingActivityHere": "创建课程并邀请学员，即可在此跟踪学习活动。",
+    "browseTheCatalogAndEnrollToSeeProgressAndRecommendations": "浏览目录并注册课程，即可查看进度和推荐。",
+    "createYourFirstCourse": "创建您的第一门课程",
+    "inviteLearners": "邀请学员",
+    "createACourse": "创建课程",
+    "findACourse": "查找课程",
+    "leaderboardCouldNotBeLoaded": "无法加载排行榜",
+    "searchLeaderboard": "搜索排行榜",
+    "searchLearners": "搜索学员",
+    "filterLeaderboardStandings": "筛选排名",
+    "allStandings": "所有排名",
+    "top10": "前10名",
+    "activeStreak": "当前连续学习",
+    "searchLiveTraining": "搜索直播培训",
+    "searchSessionsInstructorsOrLocations": "搜索场次、讲师或地点",
+    "failedToLoadLearningPathsPleaseTryAgainLater": "无法加载学习路径。请稍后重试。",
+    "allDifficulties": "所有难度",
+    "noLearningPathsFound": "未找到学习路径。",
+    "noDescriptionAvailable": "暂无描述。",
+    "learningPathsCouldNotBeLoaded": "无法加载学习路径",
+    "searchQuizzes": "搜索测验",
+    "filterQuizzesByCourse": "按课程筛选测验",
+    "filterQuizzesByType": "按类型筛选测验",
+    "quizManagementTableScrollHorizontallyToViewMoreColumns": "测验管理表格；横向滚动以查看更多列",
+    "chapters": "章节（{{count}}）",
+    "pageErrorTitle": "无法显示此页面",
+    "pageErrorBody": "发生意外错误。请重试或返回仪表板。",
+    "backendUnavailable": "无法连接学习管理系统。请检查连接后重试。",
+    "httpError": "无法完成请求（HTTP {{status}}）。请重试。",
+    "sessionExpired": "您的会话已过期。请重新登录。",
+    "accessDenied": "您没有执行此操作的权限。",
+    "productTitle": "学习管理系统",
+    "courseLearning": "课程学习",
+    "liveTrainingSession": "直播培训场次",
+    "stars": "{{count}}星",
+    "minuteShort": "{{count}}分钟",
+    "hourShort": "{{count}}小时",
+    "skillSearch": "按技能搜索",
+    "languageSelection": "语言选择",
+    "routeLearningPath": "学习路径",
+    "stars_one": "{{count}}星",
+    "stars_other": "{{count}}星"
+  },
+  "theme": {
+    "colorTheme": "颜色主题",
+    "useLight": "使用浅色主题",
+    "useDark": "使用深色主题",
+    "useSystem": "使用系统主题"
+  },
+  "pagination": {
+    "label": "分页",
+    "showing": "第{{first}}–{{last}}项，共{{total}}项",
+    "rowsPerPage": "每页行数",
+    "previous": "上一页",
+    "next": "下一页",
+    "page": "第{{count}}页"
   }
 }

@@ -96,6 +96,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Localization integrity
+        run: pnpm check:localization
+
       - name: Client regression tests
         run: pnpm test:client
 

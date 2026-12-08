@@ -9,7 +9,7 @@ import fr from "@/locales/fr.json";
 import MyLearningPage from "./MyLearningPage";
 
 vi.mock("@/api/hooks", () => ({ useMyLearningSummary: () => ({ data: { data: { completed: 0, in_progress: 0, average_progress: 0 } } }), useMyEnrollments: () => ({ data: { data: [] }, refetch: vi.fn() }) }));
-vi.mock("@/lib/utils", () => ({ formatDate: (value: string) => value }));
+vi.mock("@/lib/utils", () => ({ formatDate: (value: string) => value, formatNumber: (value: number) => String(value), formatPercent: (value: number) => `${value}%` }));
 const locales = import.meta.glob<{ default: { myLearning: Record<string, string> } }>("../../locales/*.json", { eager: true });
 
 describe("My Learning translations", () => {

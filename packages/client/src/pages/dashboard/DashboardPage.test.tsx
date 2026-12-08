@@ -11,7 +11,7 @@ vi.mock("@/lib/auth-store", () => ({
   isAdminRole: (role: string) => role === "org_admin",
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string, options?: any) => options?.defaultValue || key }) }));
-vi.mock("@/lib/utils", () => ({ formatDate: (value: string) => value.slice(0, 10) }));
+vi.mock("@/lib/utils", () => ({ formatDate: (value: string) => value.slice(0, 10), formatTime: () => "12:00", formatNumber: (value: number) => String(value), formatPercent: (value: number) => `${value}%` }));
 vi.mock("@/api/hooks", () => ({
   useOverviewAnalytics: () => ({ data: { data: { total_courses: 12, total_enrollments: 10, completed_enrollments: 10, completion_by_month: [{ month: "2026-12", completions: 1 }] } }, refetch: state.refresh, dataUpdatedAt: 1 }),
   useMyEnrollments: () => ({ data: { data: [{ id: "enrollment-1", course_id: "course-1", courseTitle: "Safety essentials", status: "in_progress", progress: 50, updated_at: new Date().toISOString() }] }, refetch: state.refresh, dataUpdatedAt: 1 }),

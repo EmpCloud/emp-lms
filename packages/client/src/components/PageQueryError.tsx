@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 interface PageQueryErrorProps {
@@ -7,11 +8,11 @@ interface PageQueryErrorProps {
 }
 
 export default function PageQueryError({ title, error, onRetry }: PageQueryErrorProps) {
+  const { t } = useTranslation();
   const status = error?.response?.status;
-  const serverMessage = error?.response?.data?.error?.message;
   const detail = status
-    ? `The request returned HTTP ${status}${serverMessage ? `: ${serverMessage}` : "."}`
-    : "The LMS API could not be reached. Confirm that the backend and database are running.";
+    ? t("application.httpError", { status })
+    : t("application.backendUnavailable");
 
   return (
     <div role="alert" className="mx-auto my-10 max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
@@ -24,8 +25,7 @@ export default function PageQueryError({ title, error, onRetry }: PageQueryError
         className="mt-5 inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100"
       >
         <RefreshCw className="h-4 w-4" aria-hidden="true" />
-        Try again
-      </button>
+        {t("common.retry")}</button>
     </div>
   );
 }
