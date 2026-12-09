@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -26,6 +26,7 @@ import { BackToDashboard } from "@/components/BackToDashboard";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 interface NavItem {
   // i18n key under the `nav` namespace, resolved via t() at render.
@@ -151,7 +152,7 @@ export default function DashboardLayout() {
     : t("nav.defaultRole");
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-slate-950">
+    <div className="fixed inset-0 flex h-dvh min-h-0 overflow-hidden bg-gray-50 dark:bg-slate-950">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -162,7 +163,7 @@ export default function DashboardLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-slate-900 lg:relative lg:translate-x-0 ${
+        className={`lms-sidebar fixed inset-y-0 left-0 z-40 flex min-h-0 w-64 shrink-0 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-slate-900 lg:relative lg:translate-x-0 ${
           sidebarCollapsed ? "lg:w-20" : "lg:w-64"
         } ${
           sidebarOpen ? "translate-x-0" : "lms-sidebar-closed -translate-x-full"
@@ -170,7 +171,7 @@ export default function DashboardLayout() {
       >
         {/* Brand */}
         <div
-          className={`flex h-16 items-center border-b border-gray-200 dark:border-slate-800 ${
+          className={`flex h-16 shrink-0 items-center border-b border-gray-200 dark:border-slate-800 ${
             sidebarCollapsed ? "lg:justify-center lg:px-3" : "px-4"
           }`}
         >
@@ -213,7 +214,7 @@ export default function DashboardLayout() {
         </button>
 
         {/* Nav links */}
-        <nav className={`flex-1 overflow-y-auto px-3 py-4 ${sidebarCollapsed ? "lg:px-2" : ""}`}>
+        <nav className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 ${sidebarCollapsed ? "lg:px-2" : ""}`}>
           {visibleSections.map((section, sIdx) => (
             <div key={section.heading ?? `section-${sIdx}`} className={sIdx > 0 ? "mt-5" : ""}>
               {section.heading && (
@@ -258,7 +259,7 @@ export default function DashboardLayout() {
         </nav>
 
         {/* User section */}
-        <div className={`border-t border-gray-200 p-4 ${sidebarCollapsed ? "lg:p-3" : ""}`}>
+        <div className={`shrink-0 border-t border-gray-200 p-4 ${sidebarCollapsed ? "lg:p-3" : ""}`}>
           <div className={`flex items-center gap-3 ${sidebarCollapsed ? "lg:flex-col lg:gap-2" : ""}`}>
             <UserAvatar firstName={firstName} lastName={lastName} />
             <div className={`min-w-0 flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
@@ -278,9 +279,9 @@ export default function DashboardLayout() {
       </aside>
 
       {/* Main content area */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="flex h-16 items-center gap-4 border-b border-gray-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:px-6">
+        <header className="flex h-16 shrink-0 items-center gap-4 border-b border-gray-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:px-6">
           <button
             className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 lg:hidden"
             onClick={() => setSidebarOpen(true)}
@@ -301,9 +302,11 @@ export default function DashboardLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 lg:p-6">
           <RouteErrorBoundary resetKey={location.pathname}>
-            <Outlet />
+            <Suspense fallback={<LoadingSpinner />}>
+              <Outlet />
+            </Suspense>
           </RouteErrorBoundary>
         </main>
       </div>

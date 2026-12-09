@@ -26,6 +26,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useTranslation } from "react-i18next";
+import { chartTooltipProps } from "@/lib/chart-theme";
 import { useOverviewAnalytics, useMyEnrollments, useMyCertificates, useMyPoints } from "@/api/hooks";
 import { formatDate, formatTime, formatNumber, formatPercent } from "@/lib/utils";
 import { useAuthStore, isAdminRole } from "@/lib/auth-store";
@@ -533,11 +534,11 @@ export default function DashboardPage() {
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={320}>
               <BarChart data={chartData} margin={{ bottom: 48 }}>
-                <CartesianGrid vertical={false} strokeDasharray="3 5" stroke="#e2e8f0" />
+                <CartesianGrid vertical={false} strokeDasharray="3 5" stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 11 }}
-                  stroke="#9ca3af"
+                  stroke="var(--chart-axis)"
                   interval={0}
                   angle={0}
                   textAnchor="middle"
@@ -550,7 +551,7 @@ export default function DashboardPage() {
                 />
                 <YAxis
                   tick={{ fontSize: 12 }}
-                  stroke="#9ca3af"
+                  stroke="var(--chart-axis)"
                   domain={completionIsCount ? [0, (max: number) => Math.max(4, Math.ceil(max))] : [0, 100]}
                   allowDecimals={!completionIsCount}
                   axisLine={false}
@@ -559,9 +560,10 @@ export default function DashboardPage() {
                   tickFormatter={(v: number) => completionIsCount ? formatNumber(v) : formatPercent(v)}
                 />
                 <Tooltip
+                  cursor={{ fill: "var(--chart-hover)" }}
                   labelFormatter={(name) => String(name)}
                   formatter={(value: number) => [completionIsCount ? `${formatNumber(value)} ${t("dashboard.completions")}` : formatPercent(value), completionIsCount ? t("dashboard.completedCourses") : t("dashboard.completion")]}
-                  contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
+                  {...chartTooltipProps}
                 />
                 <Bar
                   dataKey="completion"

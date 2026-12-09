@@ -172,7 +172,7 @@ export default function VideoPlayer({ videoUrl, chapters = [], onProgress }: Vid
               className="relative h-full rounded-full bg-brand-500 transition-all"
               style={{ width: `${progressPct}%` }}
             >
-              <div className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-white opacity-0 shadow group-hover:opacity-100 transition" />
+              <div className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-white opacity-0 shadow group-hover:opacity-100 transition dark:bg-slate-100" />
             </div>
 
             {/* Chapter markers */}

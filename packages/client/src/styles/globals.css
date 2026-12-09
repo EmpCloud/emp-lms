@@ -24,6 +24,162 @@
 }
 
 @layer base {
+
+  /* Shared chart tokens also theme tooltips rendered with inline Recharts styles. */
+  :root {
+    --chart-grid: #e5e7eb;
+    --chart-axis: #6b7280;
+    --chart-tooltip-bg: #ffffff;
+    --chart-tooltip-text: #111827;
+    --chart-tooltip-border: #d1d5db;
+    --chart-hover: #eef2ff;
+  }
+
+  .dark {
+    --chart-grid: #334155;
+    --chart-axis: #94a3b8;
+    --chart-tooltip-bg: #1e293b;
+    --chart-tooltip-text: #f1f5f9;
+    --chart-tooltip-border: #475569;
+    --chart-hover: #1e293b;
+  }
+
+  .dark .bg-white\/95 { @apply bg-slate-900/95; }
+  .dark .bg-gray-300 { @apply bg-slate-600; }
+  .dark .hover\:bg-gray-200:hover { @apply bg-slate-700; }
+  .dark :is(.hover\:text-gray-600, .hover\:text-gray-700, .hover\:text-gray-800, .hover\:text-gray-900):hover { @apply text-slate-100; }
+  .dark :is(.hover\:border-gray-200, .hover\:border-gray-300):hover { @apply border-slate-500; }
+  .dark :is(.divide-gray-50, .divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) { @apply border-slate-700; }
+  .dark :is(.ring-gray-200, .ring-gray-400) { --tw-ring-color: #475569; }
+
+  /* Keep tinted badges, notices, links and selection states readable on dark surfaces.
+     Base-layer mappings let explicit dark: utilities on individual components win. */
+
+  .dark :is(.bg-brand-50, .bg-brand-50\/30, .bg-brand-50\/40, .bg-brand-50\/50) { @apply bg-blue-950/50; }
+  .dark .bg-brand-100 { @apply bg-blue-900/60; }
+  .dark :is(.text-brand-500, .text-brand-600) { @apply text-blue-300; }
+  .dark :is(.text-brand-700, .text-brand-800, .text-brand-900, .text-brand-950) { @apply text-blue-200; }
+  .dark :is(.border-brand-100, .border-brand-200, .border-brand-300) { @apply border-blue-800; }
+  .dark :is(.hover\:bg-brand-50, .hover\:bg-brand-100):hover { @apply bg-blue-900/80; }
+  .dark :is(.hover\:text-brand-600, .hover\:text-brand-700):hover { @apply text-blue-200; }
+  .dark .hover\:border-brand-200:hover { @apply border-blue-600; }
+
+  .dark :is(.bg-indigo-50, .bg-indigo-50\/30, .bg-indigo-50\/40, .bg-indigo-50\/50) { @apply bg-indigo-950/50; }
+  .dark .bg-indigo-100 { @apply bg-indigo-900/60; }
+  .dark :is(.text-indigo-500, .text-indigo-600) { @apply text-indigo-300; }
+  .dark :is(.text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-950) { @apply text-indigo-200; }
+  .dark :is(.border-indigo-100, .border-indigo-200, .border-indigo-300) { @apply border-indigo-800; }
+  .dark :is(.hover\:bg-indigo-50, .hover\:bg-indigo-100):hover { @apply bg-indigo-900/80; }
+  .dark :is(.hover\:text-indigo-600, .hover\:text-indigo-700):hover { @apply text-indigo-200; }
+  .dark .hover\:border-indigo-200:hover { @apply border-indigo-600; }
+
+  .dark :is(.bg-blue-50, .bg-blue-50\/30, .bg-blue-50\/40, .bg-blue-50\/50) { @apply bg-blue-950/50; }
+  .dark .bg-blue-100 { @apply bg-blue-900/60; }
+  .dark :is(.text-blue-500, .text-blue-600) { @apply text-blue-300; }
+  .dark :is(.text-blue-700, .text-blue-800, .text-blue-900, .text-blue-950) { @apply text-blue-200; }
+  .dark :is(.border-blue-100, .border-blue-200, .border-blue-300) { @apply border-blue-800; }
+  .dark :is(.hover\:bg-blue-50, .hover\:bg-blue-100):hover { @apply bg-blue-900/80; }
+  .dark :is(.hover\:text-blue-600, .hover\:text-blue-700):hover { @apply text-blue-200; }
+  .dark .hover\:border-blue-200:hover { @apply border-blue-600; }
+
+  .dark :is(.bg-sky-50, .bg-sky-50\/30, .bg-sky-50\/40, .bg-sky-50\/50) { @apply bg-sky-950/50; }
+  .dark .bg-sky-100 { @apply bg-sky-900/60; }
+  .dark :is(.text-sky-500, .text-sky-600) { @apply text-sky-300; }
+  .dark :is(.text-sky-700, .text-sky-800, .text-sky-900, .text-sky-950) { @apply text-sky-200; }
+  .dark :is(.border-sky-100, .border-sky-200, .border-sky-300) { @apply border-sky-800; }
+  .dark :is(.hover\:bg-sky-50, .hover\:bg-sky-100):hover { @apply bg-sky-900/80; }
+  .dark :is(.hover\:text-sky-600, .hover\:text-sky-700):hover { @apply text-sky-200; }
+  .dark .hover\:border-sky-200:hover { @apply border-sky-600; }
+
+  .dark :is(.bg-cyan-50, .bg-cyan-50\/30, .bg-cyan-50\/40, .bg-cyan-50\/50) { @apply bg-cyan-950/50; }
+  .dark .bg-cyan-100 { @apply bg-cyan-900/60; }
+  .dark :is(.text-cyan-500, .text-cyan-600) { @apply text-cyan-300; }
+  .dark :is(.text-cyan-700, .text-cyan-800, .text-cyan-900, .text-cyan-950) { @apply text-cyan-200; }
+  .dark :is(.border-cyan-100, .border-cyan-200, .border-cyan-300) { @apply border-cyan-800; }
+  .dark :is(.hover\:bg-cyan-50, .hover\:bg-cyan-100):hover { @apply bg-cyan-900/80; }
+  .dark :is(.hover\:text-cyan-600, .hover\:text-cyan-700):hover { @apply text-cyan-200; }
+  .dark .hover\:border-cyan-200:hover { @apply border-cyan-600; }
+
+  .dark :is(.bg-teal-50, .bg-teal-50\/30, .bg-teal-50\/40, .bg-teal-50\/50) { @apply bg-teal-950/50; }
+  .dark .bg-teal-100 { @apply bg-teal-900/60; }
+  .dark :is(.text-teal-500, .text-teal-600) { @apply text-teal-300; }
+  .dark :is(.text-teal-700, .text-teal-800, .text-teal-900, .text-teal-950) { @apply text-teal-200; }
+  .dark :is(.border-teal-100, .border-teal-200, .border-teal-300) { @apply border-teal-800; }
+  .dark :is(.hover\:bg-teal-50, .hover\:bg-teal-100):hover { @apply bg-teal-900/80; }
+  .dark :is(.hover\:text-teal-600, .hover\:text-teal-700):hover { @apply text-teal-200; }
+  .dark .hover\:border-teal-200:hover { @apply border-teal-600; }
+
+  .dark :is(.bg-emerald-50, .bg-emerald-50\/30, .bg-emerald-50\/40, .bg-emerald-50\/50) { @apply bg-emerald-950/50; }
+  .dark .bg-emerald-100 { @apply bg-emerald-900/60; }
+  .dark :is(.text-emerald-500, .text-emerald-600) { @apply text-emerald-300; }
+  .dark :is(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) { @apply text-emerald-200; }
+  .dark :is(.border-emerald-100, .border-emerald-200, .border-emerald-300) { @apply border-emerald-800; }
+  .dark :is(.hover\:bg-emerald-50, .hover\:bg-emerald-100):hover { @apply bg-emerald-900/80; }
+  .dark :is(.hover\:text-emerald-600, .hover\:text-emerald-700):hover { @apply text-emerald-200; }
+  .dark .hover\:border-emerald-200:hover { @apply border-emerald-600; }
+
+  .dark :is(.bg-green-50, .bg-green-50\/30, .bg-green-50\/40, .bg-green-50\/50) { @apply bg-green-950/50; }
+  .dark .bg-green-100 { @apply bg-green-900/60; }
+  .dark :is(.text-green-500, .text-green-600) { @apply text-green-300; }
+  .dark :is(.text-green-700, .text-green-800, .text-green-900, .text-green-950) { @apply text-green-200; }
+  .dark :is(.border-green-100, .border-green-200, .border-green-300) { @apply border-green-800; }
+  .dark :is(.hover\:bg-green-50, .hover\:bg-green-100):hover { @apply bg-green-900/80; }
+  .dark :is(.hover\:text-green-600, .hover\:text-green-700):hover { @apply text-green-200; }
+  .dark .hover\:border-green-200:hover { @apply border-green-600; }
+
+  .dark :is(.bg-amber-50, .bg-amber-50\/30, .bg-amber-50\/40, .bg-amber-50\/50) { @apply bg-amber-950/50; }
+  .dark .bg-amber-100 { @apply bg-amber-900/60; }
+  .dark :is(.text-amber-500, .text-amber-600) { @apply text-amber-300; }
+  .dark :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950) { @apply text-amber-200; }
+  .dark :is(.border-amber-100, .border-amber-200, .border-amber-300) { @apply border-amber-800; }
+  .dark :is(.hover\:bg-amber-50, .hover\:bg-amber-100):hover { @apply bg-amber-900/80; }
+  .dark :is(.hover\:text-amber-600, .hover\:text-amber-700):hover { @apply text-amber-200; }
+  .dark .hover\:border-amber-200:hover { @apply border-amber-600; }
+
+  .dark :is(.bg-yellow-50, .bg-yellow-50\/30, .bg-yellow-50\/40, .bg-yellow-50\/50) { @apply bg-yellow-950/50; }
+  .dark .bg-yellow-100 { @apply bg-yellow-900/60; }
+  .dark :is(.text-yellow-500, .text-yellow-600) { @apply text-yellow-300; }
+  .dark :is(.text-yellow-700, .text-yellow-800, .text-yellow-900, .text-yellow-950) { @apply text-yellow-200; }
+  .dark :is(.border-yellow-100, .border-yellow-200, .border-yellow-300) { @apply border-yellow-800; }
+  .dark :is(.hover\:bg-yellow-50, .hover\:bg-yellow-100):hover { @apply bg-yellow-900/80; }
+  .dark :is(.hover\:text-yellow-600, .hover\:text-yellow-700):hover { @apply text-yellow-200; }
+  .dark .hover\:border-yellow-200:hover { @apply border-yellow-600; }
+
+  .dark :is(.bg-orange-50, .bg-orange-50\/30, .bg-orange-50\/40, .bg-orange-50\/50) { @apply bg-orange-950/50; }
+  .dark .bg-orange-100 { @apply bg-orange-900/60; }
+  .dark :is(.text-orange-500, .text-orange-600) { @apply text-orange-300; }
+  .dark :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-orange-950) { @apply text-orange-200; }
+  .dark :is(.border-orange-100, .border-orange-200, .border-orange-300) { @apply border-orange-800; }
+  .dark :is(.hover\:bg-orange-50, .hover\:bg-orange-100):hover { @apply bg-orange-900/80; }
+  .dark :is(.hover\:text-orange-600, .hover\:text-orange-700):hover { @apply text-orange-200; }
+  .dark .hover\:border-orange-200:hover { @apply border-orange-600; }
+
+  .dark :is(.bg-red-50, .bg-red-50\/30, .bg-red-50\/40, .bg-red-50\/50) { @apply bg-red-950/50; }
+  .dark .bg-red-100 { @apply bg-red-900/60; }
+  .dark :is(.text-red-500, .text-red-600) { @apply text-red-300; }
+  .dark :is(.text-red-700, .text-red-800, .text-red-900, .text-red-950) { @apply text-red-200; }
+  .dark :is(.border-red-100, .border-red-200, .border-red-300) { @apply border-red-800; }
+  .dark :is(.hover\:bg-red-50, .hover\:bg-red-100):hover { @apply bg-red-900/80; }
+  .dark :is(.hover\:text-red-600, .hover\:text-red-700):hover { @apply text-red-200; }
+  .dark .hover\:border-red-200:hover { @apply border-red-600; }
+
+  .dark :is(.bg-rose-50, .bg-rose-50\/30, .bg-rose-50\/40, .bg-rose-50\/50) { @apply bg-rose-950/50; }
+  .dark .bg-rose-100 { @apply bg-rose-900/60; }
+  .dark :is(.text-rose-500, .text-rose-600) { @apply text-rose-300; }
+  .dark :is(.text-rose-700, .text-rose-800, .text-rose-900, .text-rose-950) { @apply text-rose-200; }
+  .dark :is(.border-rose-100, .border-rose-200, .border-rose-300) { @apply border-rose-800; }
+  .dark :is(.hover\:bg-rose-50, .hover\:bg-rose-100):hover { @apply bg-rose-900/80; }
+  .dark :is(.hover\:text-rose-600, .hover\:text-rose-700):hover { @apply text-rose-200; }
+  .dark .hover\:border-rose-200:hover { @apply border-rose-600; }
+
+  .dark :is(.bg-purple-50, .bg-purple-50\/30, .bg-purple-50\/40, .bg-purple-50\/50) { @apply bg-purple-950/50; }
+  .dark .bg-purple-100 { @apply bg-purple-900/60; }
+  .dark :is(.text-purple-500, .text-purple-600) { @apply text-purple-300; }
+  .dark :is(.text-purple-700, .text-purple-800, .text-purple-900, .text-purple-950) { @apply text-purple-200; }
+  .dark :is(.border-purple-100, .border-purple-200, .border-purple-300) { @apply border-purple-800; }
+  .dark :is(.hover\:bg-purple-50, .hover\:bg-purple-100):hover { @apply bg-purple-900/80; }
+  .dark :is(.hover\:text-purple-600, .hover\:text-purple-700):hover { @apply text-purple-200; }
+  .dark .hover\:border-purple-200:hover { @apply border-purple-600; }
   body {
     @apply bg-gray-50 text-gray-900 font-sans;
   }
@@ -53,7 +209,7 @@
     @apply border-slate-700 bg-slate-900 text-slate-100;
   }
   .dark input::placeholder,
-  .dark textarea::placeholder { @apply text-slate-500; }
+  .dark textarea::placeholder { @apply text-slate-400; }
 
   [dir="rtl"] body {
     text-align: right;
@@ -77,6 +233,12 @@
   @media (min-width: 1024px) {
     [dir="rtl"] .lms-sidebar {
       transform: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [dir="rtl"] .lms-sidebar.lms-sidebar-closed {
+      transform: translateX(0);
     }
   }
 
