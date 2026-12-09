@@ -10,6 +10,18 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     envDir,
+    build: {
+      rollupOptions: {
+        output: {
+          // Cache the framework independently of application and translation edits.
+          manualChunks(id) {
+            if (/\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) {
+              return "framework";
+            }
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

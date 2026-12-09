@@ -1,93 +1,73 @@
 const CACHE_VERSION = 'emp-lms-v2';
 const APP_SHELL_CACHE = `app-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
+const CURRENT_CACHES = new Set([APP_SHELL_CACHE, STATIC_CACHE]);
 
-const APP_SHELL_URLS = [
-  '/',
-  '/index.html',
-];
-
-// ---- Install: pre-cache app shell ----
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(APP_SHELL_CACHE).then((cache) => cache.addAll(APP_SHELL_URLS))
+    caches.open(APP_SHELL_CACHE)
+      .then((cache) => cache.add(new Request('/index.html', { cache: 'reload' })))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// ---- Activate: clean old caches ----
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => /^(app-shell|api|static)-emp-lms-/.test(key) && key !== APP_SHELL_CACHE && key !== STATIC_CACHE)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys().catch(() => []);
+    // Remove only this application's caches, including the old API cache.
+    await Promise.all(keys
+      .filter((key) => /^(app-shell|api|static)-emp-lms-v/.test(key) && !CURRENT_CACHES.has(key))
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-// ---- Fetch strategies ----
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') return;
+  // Keep authenticated responses and uploaded learning content out of shared caches.
+  if (url.pathname.startsWith('/api/') || request.headers.has('Authorization')) return;
 
-  // Never cache API responses, uploads, or external resources. In particular,
-  // /api/v1/* contains authenticated, tenant-specific learning data.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/')) return;
-
-  // Only build assets are shared safely between signed-in users.
-  if (url.pathname.startsWith('/assets/')) {
-    event.respondWith(cacheFirst(request, STATIC_CACHE));
-    return;
-  }
-
-  // Navigation requests (SPA): serve cached app shell
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, APP_SHELL_CACHE));
-    return;
+    event.respondWith(navigate(request));
+  } else if (/^\/assets\/[^/]+-[\w-]{8,}\.(js|css|woff2?|png|jpe?g|svg|webp)$/.test(url.pathname)) {
+    // Only production assets with content hashes can use cache-first fetching.
+    event.respondWith(cacheAsset(request));
   }
 });
 
-// Network-first: try network, fall back to cache
-async function networkFirst(request, cacheName) {
+async function navigate(request) {
+  const cache = await caches.open(APP_SHELL_CACHE).catch(() => null);
   try {
     const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(cacheName);
-      // Store the shell under a fixed key, never a navigation URL containing SSO tokens.
-      await cache.put('/index.html', response.clone());
+    if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+      // One canonical shell avoids accumulating route URLs and SSO query strings.
+      await cache?.put('/index.html', response.clone()).catch(() => {});
     }
     return response;
   } catch {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    // For navigation, fall back to cached index.html
-    if (request.mode === 'navigate') {
-      const shell = await caches.match('/index.html');
-      if (shell) return shell;
-    }
-    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+    return await cache?.match('/index.html').catch(() => undefined) || offline();
   }
 }
 
-// Cache-first: try cache, fall back to network
-async function cacheFirst(request, cacheName) {
-  const cached = await caches.match(request);
+async function cacheAsset(request) {
+  const cache = await caches.open(STATIC_CACHE).catch(() => null);
+  const cached = await cache?.match(request).catch(() => undefined);
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
+    if (response.ok && !response.headers.get('content-type')?.includes('text/html')) {
+      await cache?.put(request, response.clone()).catch(() => {});
     }
     return response;
   } catch {
-    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+    return offline();
   }
+}
+
+function offline() {
+  return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
