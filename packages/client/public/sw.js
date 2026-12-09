@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'emp-lms-v2';
+const CACHE_VERSION = 'emp-lms-v3';
 const APP_SHELL_CACHE = `app-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const CURRENT_CACHES = new Set([APP_SHELL_CACHE, STATIC_CACHE]);
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   // Keep authenticated responses and uploaded learning content out of shared caches.
-  if (url.pathname.startsWith('/api/') || request.headers.has('Authorization')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/') || request.headers.has('Authorization')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(navigate(request));

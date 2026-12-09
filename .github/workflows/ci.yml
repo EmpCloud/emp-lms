@@ -106,6 +106,9 @@ jobs:
       - name: Client regression tests
         run: pnpm test:client
 
+      - name: Service worker runtime tests
+        run: pnpm --filter @emp-lms/client test:runtime
+
       - name: Security regression tests
         run: pnpm test:security
 

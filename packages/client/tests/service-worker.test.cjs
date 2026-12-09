@@ -66,7 +66,7 @@ test('leaves API, authenticated, cross-origin, mutation and development requests
     ['/assets/app-12345678.js', { headers: new Headers({ Authorization: 'Bearer test' }) }],
     ['https://other.example/assets/app-12345678.js', {}],
     ['/courses', { method: 'POST' }], ['/src/main.tsx', {}],
-    ['/sw.js', {}], ['/uploads/private.pdf', {}],
+    ['/sw.js', {}], ['/uploads/private.pdf', {}], ['/uploads/private.html', {mode: 'navigate'}],
   ]) assert.equal(sw.request(path, options), undefined);
   assert.equal(sw.stores.size, 0);
 });
@@ -83,7 +83,7 @@ test('keeps one canonical shell and falls back to it offline', async () => {
   const sw = worker();
   await sw.lifecycle('install');
   await sw.request('/dashboard?sso_token=test', { mode: 'navigate' });
-  const shell = sw.stores.get('app-shell-emp-lms-v2');
+  const shell = sw.stores.get('app-shell-emp-lms-v3');
   assert.deepEqual([...shell.keys()], ['https://lms.example/index.html']);
   sw.setOnline(false);
   assert.equal(await (await sw.request('/courses', { mode: 'navigate' })).text(), 'network');
@@ -96,7 +96,7 @@ test('removes obsolete LMS caches and preserves other applications', async () =>
   }
   await sw.lifecycle('install');
   await sw.lifecycle('activate');
-  assert.deepEqual([...sw.stores.keys()].sort(), ['app-shell-emp-lms-v2', 'other-app']);
+  assert.deepEqual([...sw.stores.keys()].sort(), ['app-shell-emp-lms-v3', 'other-app']);
 });
 
 test('returns an explicit offline response when no cached asset exists', async () => {

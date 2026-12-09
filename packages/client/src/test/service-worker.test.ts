@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 
 function worker() {
   const listeners: Record<string, (event: any) => void> = {};
-  const fetch = vi.fn().mockResolvedValue(new Response("ok"));
-  const put = vi.fn();
-  const caches = { open: vi.fn().mockResolvedValue({ put, addAll: vi.fn() }), match: vi.fn(), keys: vi.fn().mockResolvedValue(["api-emp-lms-v1", "static-emp-lms-v1", "another-app-cache"]), delete: vi.fn().mockResolvedValue(true) };
+  const fetch = vi.fn().mockResolvedValue(new Response("ok", { headers: { "content-type": "text/html" } }));
+  const put = vi.fn().mockResolvedValue(undefined);
+  const caches = { open: vi.fn().mockResolvedValue({ put, match: vi.fn().mockResolvedValue(undefined), add: vi.fn() }), match: vi.fn(), keys: vi.fn().mockResolvedValue(["api-emp-lms-v1", "static-emp-lms-v2", "another-app-cache"]), delete: vi.fn().mockResolvedValue(true) };
   runInNewContext(readFileSync(resolve(process.cwd(), "public/sw.js"), "utf8"), {
     self: { location: { origin: "https://lms.example" }, addEventListener: (name: string, fn: any) => { listeners[name] = fn; }, clients: { claim: vi.fn() }, skipWaiting: vi.fn() },
     caches, fetch, URL, Response,
@@ -23,13 +23,13 @@ describe("app-shell-only offline policy", () => {
   });
   it("caches only public build assets", async () => {
     const { listeners, caches } = worker(); const respondWith = vi.fn();
-    listeners.fetch({ request: { method: "GET", url: "https://lms.example/assets/app.js" }, respondWith });
+    listeners.fetch({ request: { method: "GET", url: "https://lms.example/assets/app-12345678.js", headers: new Headers() }, respondWith });
     await respondWith.mock.calls[0][0];
-    expect(caches.open).toHaveBeenCalledWith("static-emp-lms-v2");
+    expect(caches.open).toHaveBeenCalledWith("static-emp-lms-v3");
   });
   it("stores navigation shells without retaining SSO query tokens", async () => {
     const { listeners, put } = worker(); const respondWith = vi.fn();
-    listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://lms.example/dashboard?sso_token=secret" }, respondWith });
+    listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://lms.example/dashboard?sso_token=secret", headers: new Headers() }, respondWith });
     await respondWith.mock.calls[0][0];
     expect(put).toHaveBeenCalledWith("/index.html", expect.anything());
   });

@@ -365,6 +365,8 @@ export default function CourseListPage() {
                       course.thumbnail_url ?? course.thumbnailUrl,
                     ) ? (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={course.thumbnail_url ?? course.thumbnailUrl}
                         alt={course.title}
                         onError={() =>
