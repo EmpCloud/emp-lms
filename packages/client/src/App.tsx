@@ -3,7 +3,7 @@ import { localizedError } from "@/lib/localized-error";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
+import LoadingSpinner from "@/components/LoadingSpinner";
 import toast from "react-hot-toast";
 import { useAuthStore, extractSSOToken } from "@/lib/auth-store";
 import { apiPost } from "@/api/client";
@@ -39,21 +39,6 @@ const BulkEnrollPage = lazy(() => import("@/pages/courses/BulkEnrollPage"));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"));
 const LeaderboardPage = lazy(() => import("@/pages/dashboard/LeaderboardPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
-
-// ---------- Spinner fallback ----------
-function LoadingSpinner() {
-  const { t } = useTranslation();
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 p-6"
-    >
-      <Loader2 className="h-8 w-8 animate-spin text-brand-600" aria-hidden="true" />
-      <p className="text-sm font-medium text-gray-600">{t("application.loadingPage")}</p>
-    </div>
-  );
-}
 
 // ---------- SSO Gate ----------
 function SSOGate({ children }: { children: React.ReactNode }) {

@@ -27,6 +27,7 @@ async function refreshAccessToken(): Promise<string | null> {
     const { data } = await axios.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
       `${API_BASE}/auth/refresh`,
       { refreshToken },
+      { timeout: 15000 },
     );
     if (!data.success || !data.data) return null;
     localStorage.setItem("access_token", data.data.accessToken);
@@ -47,6 +48,9 @@ function redirectToLogin() {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (axios.isCancel(error) || error.config?.signal?.aborted) {
+      return Promise.reject(error);
+    }
     const requestUrl: string = error.config?.url || "";
     const isAuthRoute =
       requestUrl.includes("/auth/login") ||
@@ -61,6 +65,7 @@ api.interceptors.response.use(
         refreshPromise = refreshPromise ?? refreshAccessToken();
         const newToken = await refreshPromise;
         refreshPromise = null;
+        if (original.signal?.aborted) return Promise.reject(error);
         if (newToken) {
           original.headers.Authorization = `Bearer ${newToken}`;
           return api.request(original);
@@ -79,8 +84,8 @@ export interface ApiResponse<T> {
   meta?: { page: number; limit: number; total: number; totalPages: number };
 }
 
-export async function apiGet<T>(url: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
-  const { data } = await api.get<ApiResponse<T>>(url, { params });
+export async function apiGet<T>(url: string, params?: Record<string, any>, signal?: AbortSignal): Promise<ApiResponse<T>> {
+  const { data } = await api.get<ApiResponse<T>>(url, { params, signal, timeout: 30000 });
   return data;
 }
 
