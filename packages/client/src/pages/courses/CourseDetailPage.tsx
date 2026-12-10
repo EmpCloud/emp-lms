@@ -322,7 +322,7 @@ export default function CourseDetailPage() {
                 className="h-64 w-full object-cover"
               />
             ) : (
-              <div className="flex h-64 items-center justify-center bg-gradient-to-br from-indigo-50 to-sky-50">
+              <div className="flex h-64 items-center justify-center bg-gradient-to-br from-indigo-50 to-sky-50 dark:from-indigo-950 dark:to-slate-900">
                 <BookOpen className="h-16 w-16 text-indigo-200" />
               </div>
             )}

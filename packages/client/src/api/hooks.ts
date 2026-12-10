@@ -11,7 +11,10 @@ export function useSSOLogin() {
 
 // ── Courses ───────────────────────────────────────────────────────────────
 export function useCourses(params?: Record<string, any>) {
-  return useQuery({ queryKey: ["courses", params], queryFn: () => apiGet<any>("/courses", params) });
+  return useQuery({
+    queryKey: ["courses", params],
+    queryFn: ({ signal }) => apiGet<any>("/courses", params, signal),
+  });
 }
 export function useCourse(id: string) {
   return useQuery({ queryKey: ["courses", id], queryFn: () => apiGet<any>(`/courses/${id}`), enabled: !!id });

@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/build.mjs",
     "preview": "vite preview",
+    "test:runtime": "node --test tests/service-worker.test.cjs",
     "lint": "eslint src/",
     "test": "vitest run",
     "test:watch": "vitest"

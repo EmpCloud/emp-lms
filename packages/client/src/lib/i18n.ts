@@ -1,35 +1,45 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import { resolveLanguage, SUPPORTED_LANGUAGES } from "./locale";
 
 import en from "@/locales/en.json";
-import hi from "@/locales/hi.json";
-import es from "@/locales/es.json";
-import fr from "@/locales/fr.json";
-import de from "@/locales/de.json";
-import ar from "@/locales/ar.json";
-import pt from "@/locales/pt.json";
-import ja from "@/locales/ja.json";
-import zh from "@/locales/zh.json";
 
 const RTL_LANGUAGES = ["ar"];
 
-const resources = {
-  en: { translation: en },
-  hi: { translation: hi },
-  es: { translation: es },
-  fr: { translation: fr },
-  de: { translation: de },
-  ar: { translation: ar },
-  pt: { translation: pt },
-  ja: { translation: ja },
-  zh: { translation: zh },
+const languageLoaders = {
+  hi: () => import("@/locales/hi.json"),
+  es: () => import("@/locales/es.json"),
+  fr: () => import("@/locales/fr.json"),
+  de: () => import("@/locales/de.json"),
+  ar: () => import("@/locales/ar.json"),
+  pt: () => import("@/locales/pt.json"),
+  ja: () => import("@/locales/ja.json"),
+  zh: () => import("@/locales/zh.json"),
+};
+
+const languageBackend: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language, _namespace, callback) {
+    const load = Object.hasOwn(languageLoaders, language)
+      ? languageLoaders[language as keyof typeof languageLoaders]
+      : undefined;
+    if (!load) {
+      callback(null, language === "en" ? en : {});
+      return;
+    }
+    load().then(
+      (resource) => callback(null, resource.default),
+      (error: Error) => callback(error, false),
+    );
+  },
 };
 
 const savedLanguage = resolveLanguage(localStorage.getItem("emp-lms-language") || navigator.language);
 
-i18n.use(initReactI18next).init({
-  resources,
+i18n.use(languageBackend).use(initReactI18next).init({
+  resources: { en: { translation: en } },
+  partialBundledLanguages: true,
   lng: savedLanguage,
   fallbackLng: "en",
   supportedLngs: [...SUPPORTED_LANGUAGES],

@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import App from "./App";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import RouteErrorBoundary from "@/components/RouteErrorBoundary";
+import { shouldRetryQuery } from "@/lib/query-policy";
 import { useAuthStore } from "@/lib/auth-store";
 import { initializeTheme } from "@/lib/theme";
 import "@/lib/i18n";
@@ -17,7 +20,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes
-      retry: 1,
+      retry: shouldRetryQuery,
     },
   },
 });
@@ -26,7 +29,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        <RouteErrorBoundary resetKey="app">
+          <React.Suspense fallback={<LoadingSpinner />}>
+            <App />
+          </React.Suspense>
+        </RouteErrorBoundary>
         <Toaster
           position="top-right"
           toastOptions={{
@@ -43,7 +50,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   </React.StrictMode>,
 );
 
-if ('serviceWorker' in navigator) {
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });

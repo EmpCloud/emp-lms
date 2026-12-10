@@ -126,7 +126,7 @@ export default function LearningPathDetailPage() {
       </Link>
 
       {/* Hero header */}
-      <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 border border-gray-200 rounded-2xl p-6 mb-6">
+      <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 border border-gray-200 rounded-2xl p-6 mb-6 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950">
         <div className="flex flex-col md:flex-row md:items-start gap-6">
           {/* Left: info */}
           <div className="flex-1 min-w-0">

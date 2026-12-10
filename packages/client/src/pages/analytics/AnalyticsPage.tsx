@@ -1,5 +1,6 @@
 import { BarChart3, Loader2, Users, GraduationCap, TrendingUp, Target } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { chartTooltipProps } from "@/lib/chart-theme";
 import {
   LineChart,
   Line,
@@ -146,10 +147,10 @@ export default function AnalyticsPage() {
             {completionTrend.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={completionTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#9ca3af" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#9ca3af" allowDecimals={false} />
-                  <Tooltip contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="var(--chart-axis)" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="var(--chart-axis)" allowDecimals={false} />
+                  <Tooltip {...chartTooltipProps} />
                   <Line
                     type="monotone"
                     dataKey="completions"
@@ -175,22 +176,23 @@ export default function AnalyticsPage() {
             {topCourses.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topCourses} layout="vertical" margin={{ left: 16, right: 24 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="#9ca3af" allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="var(--chart-axis)" allowDecimals={false} />
                   <YAxis
                     dataKey="name"
                     type="category"
                     width={190}
                     tick={{ fontSize: 11 }}
-                    stroke="#9ca3af"
+                    stroke="var(--chart-axis)"
                     interval={0}
                     tickFormatter={(name: string) =>
                       name.length > 24 ? `${name.slice(0, 23)}…` : name
                     }
                   />
                   <Tooltip
+                    cursor={{ fill: "var(--chart-hover)" }}
                     labelFormatter={(name) => String(name)}
-                    contentStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
+                    {...chartTooltipProps}
                   />
                   <Bar dataKey="enrollments" fill="#6366f1" radius={[0, 4, 4, 0]} name={t("analytics.enrollments")} />
                 </BarChart>
@@ -211,22 +213,25 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
+                    stroke="var(--chart-grid)"
                     data={departmentData}
                     dataKey="count"
                     nameKey="department"
                     cx="50%"
                     cy="50%"
                     outerRadius={100}
-                    label={({ department, percent }: any) =>
-                      `${department} (${formatPercent((percent ?? 0) * 100)})`
-                    }
+                    label={({ department, percent, x, y, textAnchor }: any) => (
+                      <text x={x} y={y} textAnchor={textAnchor} fill="var(--chart-tooltip-text)" dominantBaseline="central">
+                        {`${department} (${formatPercent((percent ?? 0) * 100)})`}
+                      </text>
+                    )}
                   >
                     {departmentData.map((_: any, i: number) => (
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip {...chartTooltipProps} />
+                  <Legend formatter={(value) => <span style={{ color: "var(--chart-tooltip-text)" }}>{value}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (

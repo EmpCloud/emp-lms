@@ -25,6 +25,10 @@ function applyTheme(mode: ThemeMode) {
   const resolved = resolveTheme(mode);
   document.documentElement.classList.toggle("dark", resolved === "dark");
   document.documentElement.style.colorScheme = resolved;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    "content",
+    resolved === "dark" ? "#020617" : "#f9fafb",
+  );
 }
 
 export function initializeTheme() {

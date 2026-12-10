@@ -93,7 +93,7 @@ function Toggle({
         }`}
       >
         <span
-          className={`pointer-events-none absolute top-0.5 inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+          className={`pointer-events-none absolute top-0.5 inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform dark:bg-slate-100 ${
             checked ? "translate-x-5" : "translate-x-0.5"
           }`}
         />

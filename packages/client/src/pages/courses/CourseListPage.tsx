@@ -158,15 +158,26 @@ export default function CourseListPage() {
     setParam("search", searchInput);
   }
 
-  // BUG-06: search previously only applied on Enter, so typing "did not
-  // filter". Debounce the input into the query param so results filter as
-  // the user types (Enter still works via handleSearch).
+  // Keep the input aligned with browser back/forward navigation.
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  // Use the latest URL when the timer fires so a concurrent filter change
+  // is retained. Replace history while typing; Enter still submits directly.
   useEffect(() => {
     if (searchInput === search) return;
-    const t = setTimeout(() => setParam("search", searchInput), 350);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput]);
+    const timer = setTimeout(() => {
+      setSearchParams((current) => {
+        const next = new URLSearchParams(current);
+        if (searchInput.trim()) next.set("search", searchInput.trim());
+        else next.delete("search");
+        next.delete("page");
+        return next;
+      }, { replace: true });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchInput, search, setSearchParams]);
 
   /* ── render ────────────────────────────────────────────────────────── */
   return (
@@ -354,6 +365,8 @@ export default function CourseListPage() {
                       course.thumbnail_url ?? course.thumbnailUrl,
                     ) ? (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={course.thumbnail_url ?? course.thumbnailUrl}
                         alt={course.title}
                         onError={() =>
