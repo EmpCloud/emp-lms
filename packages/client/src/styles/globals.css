@@ -217,6 +217,16 @@
 }
 
 @layer utilities {
+  .lms-navigation {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .dark .lms-navigation {
+    scrollbar-color: #334155 transparent;
+  }
+
   [dir="rtl"] .lms-sidebar {
     left: auto;
     right: 0;
